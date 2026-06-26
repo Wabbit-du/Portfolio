@@ -163,7 +163,45 @@
     setVar(root, "--site-logo-h", h + "px");
   }
 
+  function siteCreditOverlayOpen(doc) {
+    return Boolean(
+      doc.querySelector(
+        ".imgbox.open, .overlay-root.open, .music-overlay.open, .flipbook.open, .flip-overlay.open, .vn-stage.open, .art-tip.open"
+      )
+    );
+  }
+
+  function collapseSiteCredit(doc) {
+    doc.body.classList.remove("site-credit-focus", "site-credit-spread-done");
+    const dim = doc.getElementById("site-credit-dim");
+    if (dim) dim.hidden = true;
+  }
+
+  function syncSiteCreditOverlayBlock(doc) {
+    if (!doc.body.classList.contains("room-home")) return;
+    if (siteCreditOverlayOpen(doc)) {
+      doc.body.classList.add("site-credit-blocked");
+      collapseSiteCredit(doc);
+    } else {
+      doc.body.classList.remove("site-credit-blocked");
+    }
+  }
+
+  function watchSiteCreditOverlays(doc) {
+    if (!doc.body.classList.contains("room-home") || doc.documentElement.dataset.siteCreditWatch) return;
+    doc.documentElement.dataset.siteCreditWatch = "1";
+    const overlaySelector =
+      ".imgbox, .overlay-root, .music-overlay, .flipbook, .flip-overlay, .vn-stage, .art-tip";
+    const observer = new MutationObserver(() => syncSiteCreditOverlayBlock(doc));
+    doc.querySelectorAll(overlaySelector).forEach((node) => {
+      observer.observe(node, { attributes: true, attributeFilter: ["class"] });
+    });
+    observer.observe(doc.body, { childList: true, subtree: true });
+    syncSiteCreditOverlayBlock(doc);
+  }
+
   function ensureSiteCredit(doc, cfg) {
+    if (!doc.body.classList.contains("room-home")) return;
     const text = cfg?.text || "The Room · Indrani Sinha";
     let dim = doc.getElementById("site-credit-dim");
     if (!dim) {
@@ -177,7 +215,7 @@
     if (!el) {
       el = doc.createElement("p");
       el.id = "site-credit";
-      el.className = "site-credit subtle-prompt";
+      el.className = "site-credit";
       el.tabIndex = 0;
       doc.body.appendChild(el);
     }
@@ -189,6 +227,8 @@
       el.appendChild(span);
     }
     span.textContent = text;
+    el.classList.remove("subtle-prompt");
+    watchSiteCreditOverlays(doc);
     if (el.dataset.creditWired) return;
     el.dataset.creditWired = "1";
     span.addEventListener("animationend", (e) => {
@@ -200,12 +240,18 @@
     let creditOpen = false;
 
     const setFocus = (on) => {
+      if (!doc.body.classList.contains("site-credit-focus")) creditOpen = false;
       if (doc.body.classList.contains("intro-active")) {
         if (!on) {
           creditOpen = false;
           doc.body.classList.remove("site-credit-focus", "site-credit-spread-done");
           dim.hidden = true;
         }
+        return;
+      }
+      if (siteCreditOverlayOpen(doc) || doc.body.classList.contains("site-credit-blocked")) {
+        creditOpen = false;
+        collapseSiteCredit(doc);
         return;
       }
       clearTimeout(focusTimer);

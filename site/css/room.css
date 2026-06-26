@@ -160,12 +160,19 @@ body.site-credit-focus .site-credit-dim {
   pointer-events: auto;
   text-align: center;
   white-space: nowrap;
+  opacity: 1;
   color: var(--type-site-credit-color, var(--muted, #9aa8c4));
   font-size: var(--type-site-credit-size, 11px);
   transition:
     top 1s cubic-bezier(0.22, 1, 0.36, 1),
     transform 1s cubic-bezier(0.22, 1, 0.36, 1),
     color 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Room home only — other pages must not show a hidden but clickable credit. */
+body:not(.room-home) .site-credit,
+body:not(.room-home) .site-credit-dim {
+  display: none !important;
 }
 
 /* Intro playing — keep label visible but block hover/focus zoom */
@@ -185,16 +192,37 @@ body.intro-active .site-credit-dim {
 }
 
 /* Overlays open — fully hide the site credit so it can't toggle/spread or
-   steal clicks from overlay controls. Visible everywhere else. */
+   steal clicks from overlay controls. Visible on room home at all other times. */
 body:has(.imgbox.open) .site-credit,
 body:has(.overlay-root.open) .site-credit,
 body:has(.music-overlay.open) .site-credit,
 body:has(.flipbook.open) .site-credit,
+body:has(.flip-overlay.open) .site-credit,
+body:has(.vn-stage.open) .site-credit,
+body:has(.art-tip.open) .site-credit,
 body:has(.imgbox.open) .site-credit-dim,
 body:has(.overlay-root.open) .site-credit-dim,
 body:has(.music-overlay.open) .site-credit-dim,
-body:has(.flipbook.open) .site-credit-dim {
+body:has(.flipbook.open) .site-credit-dim,
+body:has(.flip-overlay.open) .site-credit-dim,
+body:has(.vn-stage.open) .site-credit-dim,
+body:has(.art-tip.open) .site-credit-dim,
+body.site-credit-blocked .site-credit,
+body.site-credit-blocked .site-credit-dim {
   display: none !important;
+  pointer-events: none !important;
+}
+
+body:has(.imgbox.open).site-credit-focus .site-credit-dim,
+body:has(.overlay-root.open).site-credit-focus .site-credit-dim,
+body:has(.music-overlay.open).site-credit-focus .site-credit-dim,
+body:has(.flipbook.open).site-credit-focus .site-credit-dim,
+body:has(.flip-overlay.open).site-credit-focus .site-credit-dim,
+body:has(.vn-stage.open).site-credit-focus .site-credit-dim,
+body:has(.art-tip.open).site-credit-focus .site-credit-dim,
+body.site-credit-blocked.site-credit-focus .site-credit-dim {
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 body.intro-active.site-credit-focus .site-credit,
@@ -219,6 +247,10 @@ body.intro-active .site-credit-focus .site-credit__text {
   display: inline-block;
   transform-origin: center center;
   clip-path: inset(0 0 0 0);
+  color: inherit;
+  background-image: var(--type-site-credit-fill, none);
+  -webkit-background-clip: text;
+  background-clip: text;
   transition:
     clip-path 1s cubic-bezier(0.22, 1, 0.36, 1),
     font-size 1s cubic-bezier(0.22, 1, 0.36, 1),
