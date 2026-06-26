@@ -192,9 +192,10 @@
       case "miniPlayerMeta":
         return el("p", "mini-player__playlist", text);
       case "overlayBack": {
-        const link = el("a", "overlay-back", text);
+        const link = el("a", "overlay-back", null);
         link.href = "#";
         link.addEventListener("click", (e) => e.preventDefault());
+        link.appendChild(el("span", "overlay-back__label", text));
         return link;
       }
       case "soundMixerTitle":
@@ -251,26 +252,56 @@
     const host = doc.getElementById("typo-role-specimens");
     if (!host || !TT) return;
     const keys = TT.ROLE_KEYS;
-    if (host.dataset.built === keys.join(",")) return;
-    host.dataset.built = keys.join(",");
-    host.replaceChildren();
-    keys.forEach((roleKey) => {
-      const role = typography.roles?.[roleKey] || TT.ROLE_DEFAULTS[roleKey] || {};
-      const section = doc.createElement("section");
-      section.className = "typo-specimen__section";
-      if (roleKey === "dialogueLine" || roleKey === "dialogueButton") {
-        section.classList.add("typo-specimen__dialogue");
-      }
-      if (roleKey === "introLine") section.classList.add("typo-specimen__intro");
-      if (roleKey === "siteCredit") section.classList.add("typo-specimen__credit");
-      section.dataset.typoSection = `role-${roleKey}`;
-      const label = doc.createElement("p");
-      label.className = "typo-specimen__label";
-      label.textContent = role.label || roleKey;
-      section.appendChild(label);
-      section.appendChild(createRoleSpecimenContent(doc, roleKey));
-      host.appendChild(section);
+    if (host.dataset.built !== keys.join(",")) {
+      host.dataset.built = keys.join(",");
+      host.replaceChildren();
+      keys.forEach((roleKey) => {
+        const role = typography.roles?.[roleKey] || TT.ROLE_DEFAULTS[roleKey] || {};
+        const section = doc.createElement("section");
+        section.className = "typo-specimen__section";
+        if (roleKey === "dialogueLine" || roleKey === "dialogueButton") {
+          section.classList.add("typo-specimen__dialogue");
+        }
+        if (roleKey === "introLine") section.classList.add("typo-specimen__intro");
+        if (roleKey === "siteCredit") section.classList.add("typo-specimen__credit");
+        if (roleKey === "overlayBack") section.classList.add("typo-specimen__overlay-back");
+        section.dataset.typoSection = `role-${roleKey}`;
+        const label = doc.createElement("p");
+        label.className = "typo-specimen__label";
+        label.textContent = role.label || roleKey;
+        section.appendChild(label);
+        section.appendChild(createRoleSpecimenContent(doc, roleKey));
+        host.appendChild(section);
+      });
+    }
+  }
+
+  function syncSpecimenCopy(doc, theme) {
+    const dlg = theme.dialogue;
+    const firstLine = dlg?.lines?.[0];
+    const copyMap = [
+      [".typo-specimen__credit .site-credit__text", theme.siteCredit?.text],
+      [".typo-specimen__intro .intro__line", theme.intro?.line?.text],
+      [".typo-specimen__dialogue-box .vn-line", firstLine?.text],
+      [".typo-specimen__dialogue-box .vn-actions button", dlg?.hintsLabel],
+      [".typo-specimen__tip .music-tip__title", SPECIMEN_TEXT.tooltipTitle],
+      [".typo-specimen__tip .music-tip__text", SPECIMEN_TEXT.tooltipBody],
+    ];
+    copyMap.forEach(([sel, text]) => {
+      if (text == null || text === "") return;
+      doc.querySelectorAll(sel).forEach((el) => {
+        el.textContent = text;
+      });
     });
+    const TT = window.ThemeTypography;
+    if (TT && theme.typography?.roles) {
+      doc.querySelectorAll("[data-typo-section^='role-']").forEach((section) => {
+        const roleKey = section.dataset.typoSection?.replace(/^role-/, "");
+        const role = theme.typography.roles[roleKey];
+        const label = section.querySelector(".typo-specimen__label");
+        if (label && role?.label) label.textContent = role.label;
+      });
+    }
   }
 
   function applyTypoSpecimens(doc, theme) {
@@ -282,6 +313,7 @@
     if (window.ThemeTypography?.applyTypography) {
       ThemeTypography.applyTypography(theme, doc);
     }
+    syncSpecimenCopy(doc, theme);
     const defaultFont = TT.fontById(theme.typography, theme.typography.defaultFontId || "atkinson");
     const defaultEl = doc.getElementById("typo-default-font");
     if (defaultEl && defaultFont) defaultEl.style.fontFamily = TT.familyCss(defaultFont);
@@ -387,8 +419,15 @@
     applyMusicIconsAgain(doc, theme);
     if (window.SiteSounds?.applyMixerIcon) window.SiteSounds.applyMixerIcon(theme);
     wirePreviewSoundMixers(doc);
+    if (window.ThemeTypography?.applyTypography) {
+      ThemeTypography.applyTypography(theme, doc);
+    }
     showPane(doc, mode, submode);
-    if (mode === "typography") applyTypoSpecimens(doc, theme);
+    if (mode === "typography") {
+      applyTypoSpecimens(doc, theme);
+    } else if (theme.typography) {
+      syncSpecimenCopy(doc, theme);
+    }
   }
 
   window.ThemePreview = {

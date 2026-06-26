@@ -38,13 +38,13 @@
 .sound-mixer__toggle:hover,
 .sound-mixer__toggle:focus-visible {
   color: var(--text, #e8ecf4);
-  border-color: var(--accent, #8fa8ff);
+  border-color: var(--prompt-pink, #e8b8cc);
   transform: scale(1.05);
 }
 
 .sound-mixer.open .sound-mixer__toggle {
-  border-color: var(--accent, #8fa8ff);
-  color: var(--accent, #8fa8ff);
+  border-color: var(--prompt-pink, #e8b8cc);
+  color: var(--prompt-pink-soft, #f0c8d8);
 }
 
 .sound-mixer__panel {
@@ -101,7 +101,32 @@
 
 .sound-mixer__row input[type="range"] {
   width: 100%;
-  accent-color: var(--accent, #8fa8ff);
+  accent-color: var(--prompt-pink, #e8b8cc);
+}
+
+.sound-mixer__save {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(232, 184, 204, 0.35);
+  background: rgba(232, 184, 204, 0.12);
+  color: var(--prompt-pink-soft, #f0c8d8);
+  font-family: var(--type-sound-mixer-label-font, var(--font));
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, opacity 0.2s;
+}
+.sound-mixer__save:hover:not(:disabled) {
+  background: rgba(232, 184, 204, 0.22);
+  border-color: rgba(232, 184, 204, 0.55);
+}
+.sound-mixer__save:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .sound-mixer__hint {
@@ -111,6 +136,9 @@
   font-weight: var(--type-sound-mixer-hint-weight, 400);
   line-height: var(--type-sound-mixer-hint-line-height, 1.45);
   color: var(--type-sound-mixer-hint-color, var(--muted, #9aa8c4));
+  background-image: var(--type-sound-mixer-hint-fill, none);
+  -webkit-background-clip: text;
+  background-clip: text;
   text-transform: none;
   letter-spacing: 0;
 }

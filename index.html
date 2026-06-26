@@ -6,11 +6,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+  <link rel="preload" href="theme/assets/fonts/montserratalternates-regular-400.ttf" as="font" type="font/ttf" crossorigin>
+  <style>
+    @font-face {
+      font-family: "MontserratAlternates-Regular";
+      src: url("theme/assets/fonts/montserratalternates-regular-400.ttf") format("truetype");
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: block;
+    }
+  </style>
   <title>The Room — Portfolio</title>
-  <link rel="stylesheet" href="site/css/room.css?v=29">
-  <link rel="stylesheet" href="site/css/music.css?v=20">
+  <link rel="stylesheet" href="site/css/room.css?v=35">
+  <link rel="stylesheet" href="site/css/music.css?v=23">
   <link rel="stylesheet" href="site/css/responsive.css?v=3">
-  <link rel="stylesheet" href="site/css/sounds.css?v=4">
+  <link rel="stylesheet" href="site/css/sounds.css?v=5">
   <script src="site/js/page-nav-head.js"></script>
 </head>
 <body class="intro-active room-home room-has-art" data-page="room">
@@ -49,8 +59,8 @@
         <img class="layer" id="layer-cd"        alt="" decoding="async" hidden>
         <img class="layer" id="layer-cabinet"   alt="" decoding="async" hidden>
         <img class="layer" id="layer-desk"      alt="" decoding="async" hidden>
-        <img class="layer" id="layer-bed"       alt="" decoding="async" hidden>
         <img class="layer" id="layer-character" alt="" decoding="async" hidden>
+        <img class="layer" id="layer-bed"       alt="" decoding="async" hidden>
         <img class="layer" id="layer-cat"       alt="" decoding="async" hidden>
         <img class="layer" id="layer-lights"    alt="" decoding="async" hidden>
       </div>
@@ -71,10 +81,10 @@
         <span class="hit__label">CD player · Music</span>
       </button>
       <button type="button" class="hit hit-character" id="hs-character" data-layer="layer-character" aria-label="Character — click to talk">
-        <span class="hit__label">click to talk</span>
+        <span class="hit__label">Click to talk</span>
       </button>
       <button type="button" class="hit hit-cat" id="hs-cat" data-layer="layer-cat" aria-label="Cat — click to pet">
-        <span class="hit__label">pet the cat</span>
+        <span class="hit__label">Pet the cat</span>
       </button>
     </div>
   </main>
@@ -104,7 +114,7 @@
   </div>
 
   <div class="music-overlay" id="music-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="CD collection">
-    <button type="button" class="overlay-back" id="music-back">Back</button>
+    <button type="button" class="overlay-back" id="music-back"><span class="overlay-back__label">Back</span></button>
     <div class="music-gallery">
       <div class="cd-ring" id="cd-ring">
         <div class="cd-ring__stage" id="cd-ring-stage">
@@ -128,15 +138,15 @@
 
   <div class="mini-player" id="mini-player" aria-live="polite"></div>
 
-  <script src="site/js/core.js?v=9" defer></script>
-  <script src="site/js/sounds.js?v=3" defer></script>
+  <script src="site/js/core.js?v=10" defer></script>
+  <script src="site/js/sounds.js?v=5" defer></script>
   <script src="site/js/theme-typography.js?v=6"></script>
   <script src="site/js/gradient-utils.js?v=22"></script>
-  <script src="site/js/theme.js?v=24" defer></script>
+  <script src="site/js/theme.js?v=25" defer></script>
   <script src="site/js/responsive.js?v=2" defer></script>
-  <script src="site/js/room-loader.js?v=16" defer></script>
+  <script src="site/js/room-loader.js?v=20" defer></script>
   <script src="site/js/music-icons.js?v=16" defer></script>
-  <script src="site/js/music-player.js?v=17" defer></script>
+  <script src="site/js/music-player.js?v=19" defer></script>
   <script src="site/js/room.js?v=22" defer></script>
 </body>
 </html>

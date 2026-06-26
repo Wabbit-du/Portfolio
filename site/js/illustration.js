@@ -32,8 +32,8 @@
       .sort((a, b) => (a.order || 0) - (b.order || 0));
     return arr.map((it) => ({
       src: it.image || it.src || "",
-      title: it.title || "",
-      description: it.description || "",
+      title: it.title || it.name || "",
+      description: it.description || it.caption || it.text || it.body || "",
     }));
   }
 

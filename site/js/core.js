@@ -35,6 +35,7 @@ window.Site = (function () {
     try {
       sessionStorage.setItem(NAV_KEY, "1");
     } catch (_) {}
+    window.MusicPlayer?.fadeOutForNav?.(280);
     document.body.classList.add("page-leaving");
     const target = new URL(normalizePageUrl(url), window.location.href).href;
     setTimeout(() => {
@@ -202,7 +203,10 @@ window.Overlay = (function () {
     backBtn.className = "overlay-back";
     backBtn.type = "button";
     backBtn.setAttribute("aria-label", "Back to page");
-    backBtn.textContent = "Back";
+    const backLabel = document.createElement("span");
+    backLabel.className = "overlay-back__label";
+    backLabel.textContent = "Back";
+    backBtn.appendChild(backLabel);
     backBtn.addEventListener("click", () => {
       SiteSounds?.play?.("ui.back.click");
       dismiss();

@@ -542,11 +542,30 @@
     return res.json();
   }
 
+  async function markThemeReady(doc) {
+    const body = doc.body;
+    if (!body) return;
+    try {
+      const root = doc.documentElement;
+      const family = root.style.getPropertyValue("--type-site-credit-font").trim();
+      if (doc.fonts?.load && family) {
+        await Promise.race([
+          doc.fonts.load(`500 11px ${family}`),
+          new Promise((r) => setTimeout(r, 1200)),
+        ]);
+      } else if (doc.fonts?.ready) {
+        await Promise.race([doc.fonts.ready, new Promise((r) => setTimeout(r, 1200))]);
+      }
+    } catch (_) {}
+    body.classList.add("theme-ready");
+  }
+
   async function loadAndApply() {
     try {
       const data = await loadThemeCatalog();
       if (!data) {
         console.warn("Site theme: theme/catalog.json could not be loaded.");
+        document.body?.classList.add("theme-ready");
         return;
       }
       if (window.ThemeTypography) ThemeTypography.migrateTypography(data);
@@ -554,8 +573,10 @@
       applyTheme(data, document);
       window.SiteTheme = { data, buildSurfaceBg, rgba, applyTheme };
       document.dispatchEvent(new CustomEvent("site:theme", { detail: data }));
+      await markThemeReady(document);
     } catch (err) {
       console.error("Site theme failed to apply:", err);
+      document.body?.classList.add("theme-ready");
     }
   }
 
@@ -567,5 +588,10 @@
     } else {
       loadAndApply();
     }
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted && document.body?.classList.contains("room-home")) {
+        document.body.classList.add("theme-ready");
+      }
+    });
   }
 })();

@@ -6,13 +6,13 @@
   <title>Theme preview</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
   <link rel="stylesheet" href="site/css/typography.css">
-  <link rel="stylesheet" href="site/css/room.css?v=29">
+  <link rel="stylesheet" href="site/css/room.css?v=30">
   <link rel="stylesheet" href="site/css/illustration.css">
   <link rel="stylesheet" href="site/css/about.css">
   <link rel="stylesheet" href="site/css/project.css?v=4">
   <link rel="stylesheet" href="site/css/responsive.css?v=3">
-  <link rel="stylesheet" href="site/css/music.css?v=20">
-  <link rel="stylesheet" href="site/css/sounds.css?v=4">
+  <link rel="stylesheet" href="site/css/music.css?v=22">
+  <link rel="stylesheet" href="site/css/sounds.css?v=6">
   <style>
     html, body { margin: 0; height: 100%; background: #050608; overflow: hidden; }
     #preview-host { position: relative; width: 100%; height: 100%; min-height: 480px; }
@@ -308,6 +308,41 @@
       left: auto;
       transform: none;
     }
+    [data-preview="typography"] .typo-specimen__overlay-back .overlay-back {
+      position: relative;
+      bottom: auto;
+      left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      background-color: rgba(0, 0, 0, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      text-decoration: none;
+      pointer-events: none;
+      -webkit-background-clip: border-box;
+      background-clip: border-box;
+      background-image: none;
+      color: inherit;
+    }
+    [data-preview="typography"] .typo-specimen__overlay-back .overlay-back__label {
+      background-image: var(--type-overlay-back-fill, none);
+      color: var(--type-overlay-back-color, var(--muted));
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+    [data-preview="typography"] .typo-specimen__overlay-back .overlay-back::before {
+      color: var(--type-overlay-back-color, var(--muted));
+      -webkit-text-fill-color: var(--type-overlay-back-color, var(--muted));
+    }
+    [data-preview="typography"] .mini-player__track,
+    [data-preview="typography"] .mini-player__playlist {
+      max-width: 100%;
+    }
+    [data-preview="typography"] .sound-mixer__hint {
+      max-width: 100%;
+    }
   </style>
 </head>
 <body>
@@ -433,13 +468,13 @@
       </div>
     </div>
     <div data-preview="skyCompass">
-      <div class="sky-compass is-on" style="position:absolute;bottom:80px;right:24px;">
+      <div class="sky-compass is-on" style="position:absolute;bottom:80px;left:24px;">
         <div class="sky-compass__dial" aria-hidden="true"><span class="sky-compass__needle" style="transform:rotate(35deg)"></span></div>
         <p class="sky-compass__label"><span class="sky-compass__hint">Nearest star</span><strong id="preview-compass-name">Lyra</strong></p>
       </div>
     </div>
     <div data-preview="skyCompassDial">
-      <div class="sky-compass is-on" style="position:absolute;bottom:80px;right:24px;">
+      <div class="sky-compass is-on" style="position:absolute;bottom:80px;left:24px;">
         <div class="sky-compass__dial" aria-hidden="true"><span class="sky-compass__needle" style="transform:rotate(-20deg)"></span></div>
         <p class="sky-compass__label"><span class="sky-compass__hint">Nearest star</span><strong>Orion</strong></p>
       </div>
@@ -512,10 +547,10 @@
     </div>
   </div>
   <script src="site/js/music-icons.js"></script>
-  <script src="site/js/sounds.js?v=3"></script>
+  <script src="site/js/sounds.js?v=4"></script>
   <script src="site/js/gradient-utils.js?v=22"></script>
   <script src="site/js/theme-typography.js?v=6"></script>
   <script src="site/js/theme.js?v=24"></script>
-  <script src="site/js/theme-preview.js?v=19"></script>
+  <script src="site/js/theme-preview.js?v=22"></script>
 </body>
 </html>

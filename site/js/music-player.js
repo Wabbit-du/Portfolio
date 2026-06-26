@@ -5,6 +5,8 @@ window.MusicPlayer = (function () {
   const VISIBLE_ARC_SLOTS = 7;
   const VOL_STEP = 0.08;
   const DEFAULT_VOLUME = 0.75;
+  const FADE_IN_MS = 450;
+  const FADE_OUT_MS = 280;
 
   const audio = new Audio();
   audio.preload = "metadata";
@@ -13,6 +15,7 @@ window.MusicPlayer = (function () {
   let state = { playlistId: null, trackIndex: 0, shuffle: false, playing: false, volume: DEFAULT_VOLUME };
   let intentPlaying = false;
   let pausedForTab = false;
+  let pendingSeek = 0;
   let shuffleOrder = [];
   let shufflePos = 0;
 
@@ -26,7 +29,44 @@ window.MusicPlayer = (function () {
   let dragStartFocus = 0;
 
   let overlayEl, tipEl, tipTitle, tipDesc, miniEl;
+  let fadeRaf = null;
+  let fadeToken = 0;
   const listeners = new Set();
+
+  function cancelFade() {
+    fadeToken += 1;
+    if (fadeRaf) cancelAnimationFrame(fadeRaf);
+    fadeRaf = null;
+  }
+
+  function fadeVolumeTo(target, ms, onDone) {
+    cancelFade();
+    const token = fadeToken;
+    const from = audio.volume;
+    const start = performance.now();
+    const tick = (now) => {
+      if (token !== fadeToken) return;
+      const p = Math.min(1, (now - start) / ms);
+      audio.volume = from + (target - from) * p;
+      if (p < 1) fadeRaf = requestAnimationFrame(tick);
+      else {
+        fadeRaf = null;
+        onDone?.();
+      }
+    };
+    fadeRaf = requestAnimationFrame(tick);
+  }
+
+  function fadeOutForNav(ms = FADE_OUT_MS) {
+    if (!audio.src || audio.paused) return;
+    fadeVolumeTo(0, ms);
+  }
+
+  function fadeInFromResume() {
+    const target = state.volume;
+    audio.volume = 0;
+    fadeVolumeTo(target, FADE_IN_MS);
+  }
 
   function emit() {
     const snap = getPublicState();
@@ -34,6 +74,23 @@ window.MusicPlayer = (function () {
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(snap));
     } catch (_) {}
+  }
+
+  function formatRemaining(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return "-0:00";
+    const s = Math.ceil(seconds);
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return `-${m}:${String(sec).padStart(2, "0")}`;
+  }
+
+  function applyPendingSeek() {
+    if (!pendingSeek || !audio.duration || !Number.isFinite(audio.duration)) return;
+    const t = Math.max(0, Math.min(pendingSeek, audio.duration - 0.05));
+    try {
+      audio.currentTime = t;
+    } catch (_) {}
+    pendingSeek = 0;
   }
 
   function getPublicState() {
@@ -50,6 +107,9 @@ window.MusicPlayer = (function () {
       playing: intentPlaying,
       intentPlaying,
       volume: state.volume,
+      currentTime: Number.isFinite(audio.currentTime) ? audio.currentTime : 0,
+      trackSrc: audio.dataset.trackSrc || "",
+      duration: Number.isFinite(audio.duration) ? audio.duration : 0,
       hasPlaylist: Boolean(pl),
       hasTracks: Boolean(pl && pl.tracks && pl.tracks.length),
     };
@@ -167,6 +227,7 @@ window.MusicPlayer = (function () {
         if (typeof saved.volume === "number" && saved.volume >= 0 && saved.volume <= 1) {
           state.volume = saved.volume;
         }
+        pendingSeek = typeof saved.currentTime === "number" ? saved.currentTime : 0;
         audio.volume = state.volume;
         syncShuffleOrder();
       }
@@ -193,24 +254,45 @@ window.MusicPlayer = (function () {
     if (audio.dataset.trackSrc !== track.src) {
       audio.src = track.src;
       audio.dataset.trackSrc = track.src;
+      const seekTo = pendingSeek;
+      const onMeta = () => {
+        audio.removeEventListener("loadedmetadata", onMeta);
+        if (seekTo > 0) {
+          pendingSeek = seekTo;
+          applyPendingSeek();
+        }
+        if (play) startPlayback();
+        else {
+          updateTimelineUI();
+          emit();
+        }
+      };
+      audio.addEventListener("loadedmetadata", onMeta);
+      audio.load();
+      if (!play) emit();
+      return true;
     }
-    if (play) {
-      intentPlaying = true;
-      audio
-        .play()
-        .then(() => {
-          state.playing = true;
-          emit();
-        })
-        .catch(() => {
-          intentPlaying = false;
-          state.playing = false;
-          emit();
-        });
-    } else {
+    applyPendingSeek();
+    if (play) startPlayback();
+    else {
+      updateTimelineUI();
       emit();
     }
     return true;
+  }
+
+  function startPlayback() {
+    intentPlaying = true;
+    const shouldFadeIn = audio.volume <= 0.01 && state.volume > 0;
+    audio.play().then(() => {
+      state.playing = true;
+      if (shouldFadeIn) fadeInFromResume();
+      emit();
+    }).catch(() => {
+      intentPlaying = false;
+      state.playing = false;
+      emit();
+    });
   }
 
   function selectPlaylist(id, autoPlay) {
@@ -218,6 +300,7 @@ window.MusicPlayer = (function () {
     if (!pl) return;
     state.playlistId = id;
     state.trackIndex = 0;
+    pendingSeek = 0;
     syncShuffleOrder();
     loadTrack(Boolean(autoPlay));
     const idx = playlists.findIndex((p) => p.id === id);
@@ -289,6 +372,7 @@ window.MusicPlayer = (function () {
     if (intentPlaying && !audio.paused) {
       intentPlaying = false;
       audio.pause();
+      emit();
       return;
     }
     intentPlaying = true;
@@ -346,6 +430,7 @@ window.MusicPlayer = (function () {
     }
     const shouldPlay = forcePlay === true ? true : intentPlaying;
     if (shouldPlay) intentPlaying = true;
+    pendingSeek = 0;
     loadTrack(shouldPlay);
   }
 
@@ -355,6 +440,7 @@ window.MusicPlayer = (function () {
     if (!pl || !pl.tracks || !pl.tracks.length) return;
     if (audio.currentTime > 3) {
       audio.currentTime = 0;
+      pendingSeek = 0;
       emit();
       return;
     }
@@ -365,41 +451,53 @@ window.MusicPlayer = (function () {
     } else {
       state.trackIndex = (state.trackIndex - 1 + n) % n;
     }
+    pendingSeek = 0;
     loadTrack(intentPlaying);
   }
 
   audio.addEventListener("ended", () => next(true));
+  audio.addEventListener("loadedmetadata", () => {
+    applyPendingSeek();
+    updateTimelineUI();
+  });
+  let lastTimeSave = 0;
+  audio.addEventListener("timeupdate", () => {
+    updateTimelineUI();
+    const now = Date.now();
+    if (now - lastTimeSave > 1500 && !audio.paused) {
+      lastTimeSave = now;
+      emit();
+    }
+  });
   audio.addEventListener("play", () => {
     if (!pausedForTab) {
       intentPlaying = true;
       state.playing = true;
+      updatePlayButtons();
       emit();
     }
   });
   audio.addEventListener("pause", () => {
     if (pausedForTab) return;
-    intentPlaying = false;
     state.playing = false;
+    updatePlayButtons();
     emit();
   });
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      if (!audio.paused) {
-        pausedForTab = true;
-        audio.pause();
-      }
+      pausedForTab = true;
+      if (!audio.paused) audio.pause();
+      window.SiteSounds?.pauseLoops?.();
       return;
     }
-    if (pausedForTab) {
-      pausedForTab = false;
-      if (intentPlaying && state.playlistId && getTrack()?.src) {
-        audio.play().catch(() => {});
-      }
-    }
+    pausedForTab = false;
+    window.SiteSounds?.resumeLoops?.();
   });
 
   window.addEventListener("pagehide", () => {
+    cancelFade();
+    if (!audio.paused && audio.src) audio.volume = 0;
     try {
       const snap = getPublicState();
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(snap));
@@ -629,7 +727,7 @@ window.MusicPlayer = (function () {
   function applyThemeIcons(themeData) {
     const icons = themeData?.music?.icons;
     if (!icons) return;
-    ["shuffle", "prev", "play", "next", "volDown", "volUp"].forEach((act) => {
+    ["shuffle", "prev", "play", "pause", "next", "volDown", "volUp"].forEach((act) => {
       const src = icons[act]?._previewUrl || icons[act]?.image;
       document.querySelectorAll(`[data-icon="${act}"]`).forEach((img) => {
         if (src) {
@@ -678,6 +776,7 @@ window.MusicPlayer = (function () {
   }
 
   function setVolume(v) {
+    cancelFade();
     state.volume = Math.max(0, Math.min(1, v));
     audio.volume = state.volume;
     updateVolumeUI();
@@ -718,10 +817,64 @@ window.MusicPlayer = (function () {
     });
   }
 
+  function updateTimelineUI() {
+    const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+    const cur = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+    const pct = dur > 0 ? Math.max(0, Math.min(100, (cur / dur) * 100)) : 0;
+    const remaining = dur > 0 ? Math.max(0, dur - cur) : 0;
+    document.querySelectorAll("[data-mini-scrub-fill]").forEach((el) => {
+      el.style.width = pct + "%";
+    });
+    document.querySelectorAll("[data-mini-scrub-thumb]").forEach((el) => {
+      el.style.left = pct + "%";
+    });
+    document.querySelectorAll("[data-mini-time]").forEach((el) => {
+      el.textContent = formatRemaining(remaining);
+    });
+    document.querySelectorAll("[data-mini-scrub]").forEach((el) => {
+      el.setAttribute("aria-valuenow", String(Math.round(pct)));
+    });
+  }
+
+  function bindTimeline(root) {
+    const scrub = root?.querySelector("[data-mini-scrub]");
+    if (!scrub || scrub.dataset.bound === "1") return;
+    scrub.dataset.bound = "1";
+    let dragging = false;
+    const seekFromEvent = (e) => {
+      const rect = scrub.getBoundingClientRect();
+      if (!rect.width) return;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      if (audio.duration && Number.isFinite(audio.duration)) {
+        audio.currentTime = ratio * audio.duration;
+        pendingSeek = audio.currentTime;
+        updateTimelineUI();
+      }
+    };
+    scrub.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      scrub.setPointerCapture(e.pointerId);
+      seekFromEvent(e);
+    });
+    scrub.addEventListener("pointermove", (e) => {
+      if (dragging) seekFromEvent(e);
+    });
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      try {
+        scrub.releasePointerCapture(e.pointerId);
+      } catch (_) {}
+      emit();
+    };
+    scrub.addEventListener("pointerup", endDrag);
+    scrub.addEventListener("pointercancel", endDrag);
+  }
+
   function updatePlayButtons() {
     const snap = getPublicState();
     const ctxId = state.playlistId;
-    const showPause = !audio.paused && Boolean(ctxId);
+    const showPause = intentPlaying && !audio.paused && Boolean(ctxId);
 
     document.querySelectorAll("[data-music-controls]").forEach((container) => {
       container.querySelectorAll('[data-act="play"]').forEach((playBtn) => {
@@ -732,8 +885,8 @@ window.MusicPlayer = (function () {
         playBtn.classList.toggle("is-paused", !showPause);
         const playImg = playBtn.querySelector('[data-icon="play"]');
         const pauseImg = playBtn.querySelector('[data-icon="pause"]');
-        if (playImg?.src) playImg.hidden = showPause;
-        if (pauseImg?.src) pauseImg.hidden = !showPause;
+        if (playImg) playImg.hidden = !playImg.getAttribute("src") || showPause;
+        if (pauseImg) pauseImg.hidden = !pauseImg.getAttribute("src") || !showPause;
       });
       container.querySelectorAll('[data-act="shuffle"]').forEach((btn) => {
         btn.classList.toggle("is-on", snap.shuffle && state.playlistId === ctxId);
@@ -742,6 +895,7 @@ window.MusicPlayer = (function () {
     });
 
     updateVolumeUI();
+    updateTimelineUI();
     updateMini();
   }
 
@@ -758,11 +912,17 @@ window.MusicPlayer = (function () {
 
   function tryResumePlayback() {
     if (!intentPlaying || !state.playlistId || !getTrack()?.src) return;
-    audio.play().catch(() => {
+    audio.volume = 0;
+    audio.play().then(() => {
+      fadeInFromResume();
+    }).catch(() => {
       const resume = () => {
         document.removeEventListener("click", resume, true);
         document.removeEventListener("keydown", resume, true);
-        if (intentPlaying) audio.play().catch(() => {});
+        if (intentPlaying) {
+          audio.volume = 0;
+          audio.play().then(() => fadeInFromResume()).catch(() => {});
+        }
       };
       document.addEventListener("click", resume, true);
       document.addEventListener("keydown", resume, true);
@@ -775,13 +935,20 @@ window.MusicPlayer = (function () {
       `<button type="button" class="mini-player__disc-btn" id="mini-disc-btn" aria-label="Music player">` +
       `<span class="mini-player__disc cd-disc cd-disc--mini" id="mini-disc-art"></span></button>` +
       `<div class="mini-player__panel">` +
+      `<div class="mini-player__timeline">` +
+      `<div class="mini-player__scrub" data-mini-scrub role="slider" aria-label="Track position" aria-valuemin="0" aria-valuemax="100" tabindex="0">` +
+      `<div class="mini-player__scrub-fill" data-mini-scrub-fill></div>` +
+      `<div class="mini-player__scrub-thumb" data-mini-scrub-thumb></div></div>` +
+      `<span class="mini-player__time" data-mini-time aria-live="off">-0:00</span></div>` +
       `<p class="mini-player__track" id="mini-track">—</p>` +
       `<p class="mini-player__playlist" id="mini-playlist">—</p>` +
       `<div class="mini-player__controls" data-music-controls>${icons}</div></div>`;
     bindControls(el);
+    bindTimeline(el);
     applyThemeIcons(window.SiteTheme?.data);
     el.querySelector("#mini-disc-btn")?.addEventListener("click", () => togglePlay());
     updateVolumeUI();
+    updateTimelineUI();
   }
 
   function updateMini() {
@@ -930,6 +1097,7 @@ window.MusicPlayer = (function () {
     next,
     prev,
     toggleShuffle,
+    fadeOutForNav,
     getState: getPublicState,
     getPlaylists: () => playlists.slice(),
   };

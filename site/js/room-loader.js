@@ -27,16 +27,28 @@ window.RoomLoader = (function () {
     return images.default || "";
   }
 
-  function applyLabelAnchor(hit, zone) {
+  function applyLabelAnchor(hit, zone, layer) {
     if (!hit || !zone) return;
-    const cx = zone.left + zone.width / 2;
-    const cy = zone.top + zone.height / 2;
+    let cx;
+    let cy;
+    if (layer?.labelPoint) {
+      cx = layer.labelPoint.x ?? layer.labelPoint.left;
+      cy = layer.labelPoint.y ?? layer.labelPoint.top;
+    } else {
+      cx = zone.left + zone.width / 2;
+      cy =
+        layer?.labelAnchor === "top"
+          ? zone.top + (layer.labelOffsetY || 0)
+          : zone.top + zone.height / 2;
+    }
     hit.style.left = cx + "%";
     hit.style.top = cy + "%";
     hit.style.width = "0";
     hit.style.height = "0";
     hit.style.transform = "none";
     hit.style.pointerEvents = "none";
+    if (layer?.labelPlacement === "above") hit.dataset.labelAbove = "1";
+    else delete hit.dataset.labelAbove;
   }
 
   function setLayerVisible(img, hit, visible) {
@@ -302,7 +314,7 @@ window.RoomLoader = (function () {
         }
 
         if (hit) {
-          applyLabelAnchor(hit, layer.hit);
+          applyLabelAnchor(hit, layer.hit, layer);
           setLayerVisible(img, hit, true);
           if (img) hasArt = true;
           if (layer.label) {
@@ -351,7 +363,155 @@ window.RoomLoader = (function () {
     }
 
     window.RoomCatalog = catalog;
+    if (shouldLabelDebug()) enableLabelDebug(catalog);
     return catalog;
+  }
+
+  function shouldLabelDebug() {
+    try {
+      if (new URLSearchParams(location.search).has("labelDebug")) return true;
+      return localStorage.getItem("roomLabelDebug") === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function enableLabelDebug(catalog) {
+    const stage = document.getElementById("stage");
+    if (!stage || stage.dataset.labelDebug === "1") return;
+    stage.dataset.labelDebug = "1";
+    document.body.classList.add("label-debug-active");
+
+    const layers = (catalog.layers || []).filter((l) => l.label && l.hit);
+    const panel = document.createElement("div");
+    panel.className = "label-debug-panel";
+    panel.innerHTML =
+      `<p class="label-debug-panel__title">Label placement debug</p>` +
+      `<p class="label-debug-panel__hint">Drag a marker or click the room to move the selected label. Copy JSON when done.</p>` +
+      `<label class="label-debug-panel__pick">Layer` +
+      `<select class="label-debug-panel__select"></select></label>` +
+      `<pre class="label-debug-panel__coords"></pre>` +
+      `<button type="button" class="label-debug-panel__copy">Copy labelPoint JSON</button>` +
+      `<button type="button" class="label-debug-panel__close">Exit debug</button>`;
+    document.body.appendChild(panel);
+
+    const select = panel.querySelector(".label-debug-panel__select");
+    const coordsEl = panel.querySelector(".label-debug-panel__coords");
+    let activeId = layers[0]?.id || "";
+
+    layers.forEach((layer) => {
+      const opt = document.createElement("option");
+      opt.value = layer.id;
+      opt.textContent = layer.label || layer.id;
+      select.appendChild(opt);
+    });
+    select.value = activeId;
+    select.addEventListener("change", () => {
+      activeId = select.value;
+      refreshCoords();
+    });
+
+    function getPoint(layer) {
+      if (layer.labelPoint) {
+        return { x: layer.labelPoint.x, y: layer.labelPoint.y };
+      }
+      const z = layer.hit;
+      return { x: z.left + z.width / 2, y: z.top + z.height / 2 };
+    }
+
+    function setPoint(layer, x, y) {
+      layer.labelPoint = { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+      const el =
+        (layer.hitClass && document.querySelector("." + layer.hitClass)) ||
+        document.querySelector(`[data-layer="${layer.layerId}"]`);
+      if (el) applyLabelAnchor(el, layer.hit, layer);
+      refreshCoords();
+      syncMarker(layer.id);
+    }
+
+    function refreshCoords() {
+      const layer = layers.find((l) => l.id === activeId);
+      if (!layer) return;
+      const p = getPoint(layer);
+      coordsEl.textContent = `"${layer.id}": { "x": ${p.x}, "y": ${p.y} }`;
+    }
+
+    function syncMarker(id) {
+      const layer = layers.find((l) => l.id === id);
+      const marker = stage.querySelector(`[data-label-debug="${id}"]`);
+      if (!layer || !marker) return;
+      const p = getPoint(layer);
+      marker.style.left = p.x + "%";
+      marker.style.top = p.y + "%";
+    }
+
+    layers.forEach((layer) => {
+      const p = getPoint(layer);
+      const marker = document.createElement("button");
+      marker.type = "button";
+      marker.className = "label-debug-marker";
+      marker.dataset.labelDebug = layer.id;
+      marker.style.left = p.x + "%";
+      marker.style.top = p.y + "%";
+      marker.title = layer.label || layer.id;
+      marker.textContent = layer.id;
+      marker.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        activeId = layer.id;
+        select.value = activeId;
+        refreshCoords();
+        marker.setPointerCapture(e.pointerId);
+      });
+      marker.addEventListener("pointermove", (e) => {
+        if (!marker.hasPointerCapture(e.pointerId)) return;
+        const rect = stage.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        setPoint(layer, x, y);
+      });
+      marker.addEventListener("click", (e) => {
+        e.stopPropagation();
+        activeId = layer.id;
+        select.value = activeId;
+        refreshCoords();
+      });
+      stage.appendChild(marker);
+    });
+
+    stage.addEventListener("click", (e) => {
+      if (e.target.closest(".label-debug-marker, .hit, .layer")) return;
+      const layer = layers.find((l) => l.id === activeId);
+      if (!layer) return;
+      const rect = stage.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      setPoint(layer, x, y);
+    });
+
+    panel.querySelector(".label-debug-panel__copy")?.addEventListener("click", async () => {
+      const lines = layers.map((l) => {
+        const p = getPoint(l);
+        const above = l.labelPlacement === "above" ? ',\n    "labelPlacement": "above"' : "";
+        return `    "${l.id}": { "x": ${p.x}, "y": ${p.y} }${above}`;
+      });
+      const text = lines.join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        coordsEl.textContent = "Copied to clipboard!\n\n" + text;
+      } catch (_) {
+        coordsEl.textContent = text;
+      }
+    });
+
+    panel.querySelector(".label-debug-panel__close")?.addEventListener("click", () => {
+      try {
+        localStorage.removeItem("roomLabelDebug");
+      } catch (_) {}
+      location.search = location.search.replace(/[?&]labelDebug(=[^&]*)?/g, "").replace(/^\?$/, "");
+      location.reload();
+    });
+
+    refreshCoords();
   }
 
   function getLayer(id) {

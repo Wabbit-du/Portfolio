@@ -255,6 +255,7 @@
     let previewPageKey = "illustration";
     let previewDialogueLine = "greeting";
     let previewFrameReady = false;
+    let previewPending = false;
 
     const UNDO_MAX = 60;
     let undoStack = [];
@@ -1361,13 +1362,18 @@
 
     function markPreviewReady() {
       previewFrameReady = true;
+      if (previewPending) previewPending = false;
       updatePreview();
     }
 
     function postPreview() {
       const frame = document.getElementById("preview-frame");
       const win = frame?.contentWindow;
-      if (!win || !previewFrameReady) return;
+      if (!win || !previewFrameReady) {
+        previewPending = true;
+        return;
+      }
+      previewPending = false;
       ensureMusicIcons();
       ensureDialogueLines();
       const payload = {
@@ -1378,7 +1384,7 @@
       };
       try {
         if (win.ThemePreview?.apply) {
-          payload.theme = theme;
+          payload.theme = cloneThemeForPreview(theme);
           win.ThemePreview.apply(payload);
         } else {
           payload.theme = cloneThemeForPreview(theme);
@@ -1787,7 +1793,7 @@
         if (res.ok) { theme = migrate(await res.json()); clearUndo(); }
       } catch (_) {}
       renderAll();
-      previewFrameEl.src = "admin-theme-preview.html?v=19";
+      previewFrameEl.src = "admin-theme-preview.html?v=20";
     })();
   </script>
 </body>

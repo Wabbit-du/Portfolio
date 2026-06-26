@@ -1,6 +1,7 @@
 /* Site-wide SFX + ambience — loads sounds/catalog.json, user mixer in localStorage. */
 window.SiteSounds = (function () {
   const PREFS_KEY = "portfolioSoundPrefs";
+  const SESSION_UNLOCK_KEY = "portfolioSoundsUnlocked";
   const POOL_SIZE = 8;
 
   let catalog = null;
@@ -12,6 +13,9 @@ window.SiteSounds = (function () {
   let unlocked = false;
   let mixerEl = null;
   let prefs = loadPrefs();
+  let draftPrefs = null;
+  let mixerDirty = false;
+  let loopsPausedForTab = false;
 
   function loadPrefs() {
     try {
@@ -49,13 +53,18 @@ window.SiteSounds = (function () {
     return pages.includes(pk) || pages.includes("room") && pk === "room";
   }
 
+  function activePrefs() {
+    return draftPrefs || prefs;
+  }
+
   function effectiveVolume(sound) {
+    const p = activePrefs();
     const group = sound.group || "interactions";
     const groupMul = group === "ambience"
-      ? (prefs.muteAmbience ? 0 : prefs.ambience)
-      : (prefs.muteInteractions ? 0 : prefs.interactions);
+      ? (p.muteAmbience ? 0 : p.ambience)
+      : (p.muteInteractions ? 0 : p.interactions);
     const groupDefault = catalog?.groups?.[group]?.defaultVolume ?? 1;
-    return Math.max(0, Math.min(1, (sound.volume ?? 0.5) * groupDefault * groupMul * prefs.master));
+    return Math.max(0, Math.min(1, (sound.volume ?? 0.5) * groupDefault * groupMul * p.master));
   }
 
   function borrowAudio() {
@@ -91,6 +100,7 @@ window.SiteSounds = (function () {
       if (!catalog) catalog = { groups: {}, sounds: [] };
       buildMap(catalog);
       ensureMixer();
+      resumeIfAllowed();
       wireUnlock();
       return catalog;
     } catch (_) {
@@ -148,12 +158,12 @@ window.SiteSounds = (function () {
   function startLoops() {
     if (!catalog || !unlocked) return;
     stopLoops();
-    const pk = pageKey();
     (catalog.sounds || []).forEach((sound) => {
       if (!sound.loop || !canPlay(sound) || !pageMatches(sound.pages)) return;
       const src = normalizeSrc(sound.src);
       const a = new Audio(src);
       a.loop = true;
+      a.preload = "auto";
       a.volume = effectiveVolume(sound);
       loopNodes.set(sound.id, a);
       a.play().catch(() => {});
@@ -167,11 +177,40 @@ window.SiteSounds = (function () {
     });
   }
 
+  function pauseLoops() {
+    loopNodes.forEach((a) => {
+      if (!a.paused) a.pause();
+    });
+    loopsPausedForTab = true;
+  }
+
+  function resumeLoops() {
+    if (!unlocked || !loopsPausedForTab) return;
+    loopsPausedForTab = false;
+    loopNodes.forEach((a) => {
+      a.play().catch(() => {});
+    });
+    if (!loopNodes.size) startLoops();
+  }
+
   function unlock() {
     if (unlocked) return;
     unlocked = true;
+    try {
+      sessionStorage.setItem(SESSION_UNLOCK_KEY, "1");
+    } catch (_) {}
     startLoops();
     document.documentElement.classList.add("sounds-unlocked");
+  }
+
+  function resumeIfAllowed() {
+    if (unlocked) return;
+    try {
+      if (!sessionStorage.getItem(SESSION_UNLOCK_KEY)) return;
+    } catch (_) {
+      return;
+    }
+    unlock();
   }
 
   function wireUnlock() {
@@ -182,6 +221,40 @@ window.SiteSounds = (function () {
     };
     document.addEventListener("pointerdown", once, true);
     document.addEventListener("keydown", once, true);
+  }
+
+  function beginMixerDraft() {
+    draftPrefs = { ...prefs };
+    mixerDirty = false;
+    updateMixerUI();
+    updateMixerSaveState();
+  }
+
+  function discardMixerDraft() {
+    if (!draftPrefs) return;
+    draftPrefs = null;
+    mixerDirty = false;
+    applyLoopVolumes();
+    updateMixerUI();
+    updateMixerSaveState();
+  }
+
+  function commitMixerDraft() {
+    if (!draftPrefs) return;
+    prefs = { ...draftPrefs };
+    draftPrefs = null;
+    mixerDirty = false;
+    savePrefs();
+    updateMixerSaveState();
+  }
+
+  function updateMixerSaveState() {
+    if (!mixerEl) return;
+    const btn = mixerEl.querySelector("#sound-mixer-save");
+    if (btn) {
+      btn.disabled = !mixerDirty;
+      btn.textContent = mixerDirty ? "Save changes" : "Saved";
+    }
   }
 
   function playLayerHover(layerId) {
@@ -209,11 +282,13 @@ window.SiteSounds = (function () {
         SiteHistory.dismiss();
         return;
       }
+      discardMixerDraft();
       panel.hidden = true;
       mixerEl.classList.remove("open");
       toggle.setAttribute("aria-expanded", "false");
       return;
     }
+    beginMixerDraft();
     panel.hidden = false;
     toggle.setAttribute("aria-expanded", "true");
     mixerEl.classList.add("open");
@@ -268,7 +343,8 @@ window.SiteSounds = (function () {
       '<label class="sound-mixer__row sound-mixer__row--check"><input type="checkbox" data-pref="muteAmbience"> Mute ambience</label>' +
       '<label class="sound-mixer__row"><span>Interactions</span><input type="range" min="0" max="100" data-pref="interactions"></label>' +
       '<label class="sound-mixer__row sound-mixer__row--check"><input type="checkbox" data-pref="muteInteractions"> Mute clicks &amp; hovers</label>' +
-      '<p class="sound-mixer__hint">Sounds start after your first tap or click on the page.</p>' +
+      '<button type="button" class="sound-mixer__save" id="sound-mixer-save" disabled>Saved</button>' +
+      '<p class="sound-mixer__hint">Rain and room ambience play across the site after your first tap or click. Adjust levels here, then save.</p>' +
       "</div>";
     document.body.appendChild(wrap);
     mixerEl = wrap;
@@ -292,16 +368,25 @@ window.SiteSounds = (function () {
       if (el.type === "checkbox") {
         el.checked = Boolean(prefs[key]);
         el.addEventListener("change", () => {
-          prefs[key] = el.checked;
-          savePrefs();
+          if (!draftPrefs) draftPrefs = { ...prefs };
+          draftPrefs[key] = el.checked;
+          mixerDirty = true;
+          applyLoopVolumes();
+          updateMixerSaveState();
         });
       } else {
         el.value = String(Math.round((prefs[key] ?? 1) * 100));
         el.addEventListener("input", () => {
-          prefs[key] = parseInt(el.value, 10) / 100;
-          savePrefs();
+          if (!draftPrefs) draftPrefs = { ...prefs };
+          draftPrefs[key] = parseInt(el.value, 10) / 100;
+          mixerDirty = true;
+          applyLoopVolumes();
+          updateMixerSaveState();
         });
       }
+    });
+    wrap.querySelector("#sound-mixer-save")?.addEventListener("click", () => {
+      commitMixerDraft();
     });
     updateMixerUI();
     if (window.SiteTheme?.data) applyMixerIcon(window.SiteTheme.data);
@@ -311,10 +396,11 @@ window.SiteSounds = (function () {
 
   function updateMixerUI() {
     if (!mixerEl) return;
+    const p = activePrefs();
     mixerEl.querySelectorAll("[data-pref]").forEach((el) => {
       const key = el.dataset.pref;
-      if (el.type === "checkbox") el.checked = Boolean(prefs[key]);
-      else if (el.type === "range") el.value = String(Math.round((prefs[key] ?? 1) * 100));
+      if (el.type === "checkbox") el.checked = Boolean(p[key]);
+      else if (el.type === "range") el.value = String(Math.round((p[key] ?? 1) * 100));
     });
   }
 
@@ -356,6 +442,8 @@ window.SiteSounds = (function () {
     pageKey,
     canPlay,
     normalizeSrc,
+    pauseLoops,
+    resumeLoops,
     applyMixerIcon,
   };
 })();

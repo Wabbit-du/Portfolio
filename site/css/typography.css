@@ -109,6 +109,16 @@ h3 {
   background-clip: text;
 }
 
+.overlay-back__label {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  background-image: inherit;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
 .overlay-panel h2 {
   font-size: 1.35rem;
   font-weight: 600;

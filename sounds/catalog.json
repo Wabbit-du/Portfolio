@@ -13,82 +13,637 @@
     }
   },
   "sounds": [
-    { "id": "ambience.rain", "label": "Rain loop (site-wide)", "group": "ambience", "src": "", "volume": 0.22, "loop": true, "pages": ["all"], "enabled": false },
-    { "id": "ambience.room", "label": "Room hum (home page)", "group": "ambience", "src": "", "volume": 0.18, "loop": true, "pages": ["room"], "enabled": false },
-    { "id": "ambience.intro", "label": "Intro screen ambience", "group": "ambience", "src": "", "volume": 0.2, "loop": true, "pages": ["room"], "enabled": false },
-
-    { "id": "room.window.hover", "label": "Window — hover", "group": "interactions", "src": "", "volume": 0.35, "trigger": "hover", "cooldownMs": 200, "enabled": false },
-    { "id": "room.window.click", "label": "Window — click (go to night sky)", "group": "interactions", "src": "", "volume": 0.48, "trigger": "click", "enabled": false },
-    { "id": "room.frame.hover", "label": "Frame — hover", "group": "interactions", "src": "", "volume": 0.35, "trigger": "hover", "cooldownMs": 200, "enabled": false },
-    { "id": "room.frame.click", "label": "Frame — click (illustration gallery)", "group": "interactions", "src": "", "volume": 0.48, "trigger": "click", "enabled": false },
-    { "id": "room.cabinet.hover", "label": "Cabinet — open on hover", "group": "interactions", "src": "", "volume": 0.45, "trigger": "hover", "cooldownMs": 400, "enabled": false },
-    { "id": "room.cabinet.click", "label": "Cabinet — click (practice archive)", "group": "interactions", "src": "", "volume": 0.48, "trigger": "click", "enabled": false },
-    { "id": "room.desk.hover", "label": "Desk — hover", "group": "interactions", "src": "", "volume": 0.35, "trigger": "hover", "cooldownMs": 200, "enabled": false },
-    { "id": "room.desk.click", "label": "Desk — click (hobby projects)", "group": "interactions", "src": "", "volume": 0.48, "trigger": "click", "enabled": false },
-    { "id": "room.cd.hover", "label": "CD stack — hover", "group": "interactions", "src": "", "volume": 0.35, "trigger": "hover", "cooldownMs": 200, "enabled": false },
-    { "id": "room.character.hover", "label": "Character — hover", "group": "interactions", "src": "", "volume": 0.3, "trigger": "hover", "cooldownMs": 250, "enabled": false },
-    { "id": "room.character.open", "label": "Character — open dialogue", "group": "interactions", "src": "", "volume": 0.45, "trigger": "click", "enabled": false },
-    { "id": "room.character.close", "label": "Character — close dialogue", "group": "interactions", "src": "", "volume": 0.35, "trigger": "click", "enabled": false },
-    { "id": "room.cat.hover", "label": "Cat — hover", "group": "interactions", "src": "", "volume": 0.28, "trigger": "hover", "cooldownMs": 300, "enabled": false },
-    { "id": "room.cat.purr", "label": "Cat — pet / purr", "group": "interactions", "src": "sounds/room/purr.mp3", "volume": 0.5, "trigger": "click", "enabled": false },
-    { "id": "room.dialogue.choice", "label": "Dialogue — button hover", "group": "interactions", "src": "", "volume": 0.25, "trigger": "hover", "cooldownMs": 90, "enabled": false },
-    { "id": "room.dialogue.click", "label": "Dialogue — button click", "group": "interactions", "src": "", "volume": 0.4, "trigger": "click", "enabled": false },
-    { "id": "room.intro.skip", "label": "Intro — skip / click through", "group": "interactions", "src": "", "volume": 0.35, "trigger": "click", "enabled": false },
-    { "id": "room.hint.open", "label": "Hint reply overlay (after dialogue)", "group": "interactions", "src": "", "volume": 0.38, "trigger": "click", "enabled": false },
-    { "id": "room.site-credit.hover", "label": "Site credit — hover / focus", "group": "interactions", "src": "", "volume": 0.22, "trigger": "hover", "cooldownMs": 500, "enabled": false },
-    { "id": "room.hotspot.hover", "label": "Hotspot hover (fallback)", "group": "interactions", "src": "", "volume": 0.32, "trigger": "hover", "cooldownMs": 200, "enabled": false },
-    { "id": "room.hotspot.click", "label": "Hotspot click (fallback)", "group": "interactions", "src": "", "volume": 0.45, "trigger": "click", "enabled": false },
-
-    { "id": "ui.button.click", "label": "Generic button click", "group": "interactions", "src": "", "volume": 0.38, "trigger": "click", "enabled": false },
-    { "id": "ui.overlay.open", "label": "Overlay open", "group": "interactions", "src": "", "volume": 0.4, "trigger": "click", "enabled": false },
-    { "id": "ui.overlay.close", "label": "Overlay close", "group": "interactions", "src": "", "volume": 0.35, "trigger": "click", "enabled": false },
-    { "id": "ui.page.leave", "label": "Leave page (navigation)", "group": "interactions", "src": "", "volume": 0.3, "trigger": "click", "enabled": false },
-    { "id": "ui.page.enter", "label": "Enter page (arrival)", "group": "interactions", "src": "", "volume": 0.25, "trigger": "click", "enabled": false },
-    { "id": "ui.back.click", "label": "Back button (overlays)", "group": "interactions", "src": "", "volume": 0.34, "trigger": "click", "enabled": false },
-
-    { "id": "music.overlay.open", "label": "Music — open CD overlay", "group": "interactions", "src": "", "volume": 0.45, "trigger": "click", "enabled": false },
-    { "id": "music.overlay.close", "label": "Music — close overlay", "group": "interactions", "src": "", "volume": 0.38, "trigger": "click", "enabled": false },
-    { "id": "music.cd.focus", "label": "Music — CD ring focus change", "group": "interactions", "src": "", "volume": 0.28, "trigger": "click", "cooldownMs": 120, "enabled": false },
-    { "id": "music.cd.select", "label": "Music — select CD (single click)", "group": "interactions", "src": "", "volume": 0.32, "trigger": "click", "enabled": false },
-    { "id": "music.cd.play", "label": "Music — start playlist (double-click)", "group": "interactions", "src": "", "volume": 0.42, "trigger": "click", "enabled": false },
-    { "id": "music.transport.play", "label": "Music — play / pause", "group": "interactions", "src": "", "volume": 0.35, "trigger": "click", "enabled": false },
-    { "id": "music.transport.next", "label": "Music — next track", "group": "interactions", "src": "", "volume": 0.32, "trigger": "click", "enabled": false },
-    { "id": "music.transport.prev", "label": "Music — previous track", "group": "interactions", "src": "", "volume": 0.32, "trigger": "click", "enabled": false },
-    { "id": "music.transport.shuffle", "label": "Music — shuffle toggle", "group": "interactions", "src": "", "volume": 0.3, "trigger": "click", "enabled": false },
-    { "id": "music.volume.step", "label": "Music — volume up / down", "group": "interactions", "src": "", "volume": 0.28, "trigger": "click", "cooldownMs": 80, "enabled": false },
-    { "id": "music.transport", "label": "Music — transport (fallback)", "group": "interactions", "src": "", "volume": 0.35, "trigger": "click", "enabled": false },
-
-    { "id": "flipbook.open", "label": "Flipbook — open from shelf", "group": "interactions", "src": "", "volume": 0.5, "trigger": "click", "enabled": false },
-    { "id": "flipbook.close", "label": "Flipbook — close overlay", "group": "interactions", "src": "", "volume": 0.4, "trigger": "click", "enabled": false },
-    { "id": "flipbook.page-turn", "label": "Flipbook — page turn", "group": "interactions", "src": "", "volume": 0.42, "trigger": "click", "cooldownMs": 180, "enabled": false },
-
-    { "id": "archive.book.hover", "label": "Archive — book hover", "group": "interactions", "src": "", "volume": 0.3, "trigger": "hover", "cooldownMs": 250, "enabled": false },
-    { "id": "archive.book.open", "label": "Archive — pull book from shelf", "group": "interactions", "src": "", "volume": 0.48, "trigger": "click", "enabled": false },
-    { "id": "archive.overlay.close", "label": "Archive — close flipbook overlay", "group": "interactions", "src": "", "volume": 0.38, "trigger": "click", "enabled": false },
-
-    { "id": "gallery.tile.select", "label": "Gallery — select tile (first click)", "group": "interactions", "src": "", "volume": 0.3, "trigger": "click", "enabled": false },
-    { "id": "gallery.tile.info", "label": "Gallery — info tooltip open", "group": "interactions", "src": "", "volume": 0.28, "trigger": "click", "enabled": false },
-    { "id": "gallery.lightbox.open", "label": "Gallery — lightbox open", "group": "interactions", "src": "", "volume": 0.4, "trigger": "click", "enabled": false },
-    { "id": "gallery.lightbox.close", "label": "Gallery — lightbox close", "group": "interactions", "src": "", "volume": 0.34, "trigger": "click", "enabled": false },
-    { "id": "gallery.zoom.in", "label": "Gallery — zoom in", "group": "interactions", "src": "", "volume": 0.26, "trigger": "click", "cooldownMs": 100, "enabled": false },
-    { "id": "gallery.zoom.out", "label": "Gallery — zoom out", "group": "interactions", "src": "", "volume": 0.26, "trigger": "click", "cooldownMs": 100, "enabled": false },
-    { "id": "gallery.zoom.reset", "label": "Gallery — zoom reset", "group": "interactions", "src": "", "volume": 0.28, "trigger": "click", "enabled": false },
-    { "id": "gallery.card.flip", "label": "Gallery — flip card stack", "group": "interactions", "src": "", "volume": 0.36, "trigger": "click", "cooldownMs": 150, "enabled": false },
-
-    { "id": "multimedia.object.hover", "label": "Desk — object hover", "group": "interactions", "src": "", "volume": 0.3, "trigger": "hover", "cooldownMs": 200, "enabled": false },
-    { "id": "multimedia.object.click", "label": "Desk — object click", "group": "interactions", "src": "", "volume": 0.38, "trigger": "click", "enabled": false },
-    { "id": "multimedia.image-deck.open", "label": "Desk — open photo deck", "group": "interactions", "src": "", "volume": 0.45, "trigger": "click", "enabled": false },
-    { "id": "multimedia.text-deck.open", "label": "Desk — open writing deck", "group": "interactions", "src": "", "volume": 0.45, "trigger": "click", "enabled": false },
-    { "id": "multimedia.deck.open", "label": "Desk — open deck (fallback)", "group": "interactions", "src": "", "volume": 0.45, "trigger": "click", "enabled": false },
-    { "id": "multimedia.deck.close", "label": "Desk — close gallery deck", "group": "interactions", "src": "", "volume": 0.36, "trigger": "click", "enabled": false },
-
-    { "id": "sky.star.hover", "label": "Night sky — star hover", "group": "interactions", "src": "", "volume": 0.25, "trigger": "hover", "cooldownMs": 300, "enabled": false },
-    { "id": "sky.star.select", "label": "Night sky — star click (open project)", "group": "interactions", "src": "", "volume": 0.45, "trigger": "click", "enabled": false },
-
-    { "id": "about.message.open", "label": "About — open message form", "group": "interactions", "src": "", "volume": 0.38, "trigger": "click", "enabled": false },
-    { "id": "about.message.sent", "label": "About — message sent", "group": "interactions", "src": "", "volume": 0.42, "trigger": "click", "enabled": false },
-
-    { "id": "project.card.flip", "label": "Project — flip image card", "group": "interactions", "src": "", "volume": 0.36, "trigger": "click", "cooldownMs": 150, "enabled": false },
-    { "id": "project.star.arrive", "label": "Project — star arrival animation", "group": "interactions", "src": "", "volume": 0.4, "trigger": "click", "enabled": false }
+    {
+      "id": "ambience.rain",
+      "label": "Rain loop (site-wide)",
+      "group": "ambience",
+      "src": "sounds/ambience/ambience-rain.mp3",
+      "volume": 0.85,
+      "enabled": true,
+      "loop": true,
+      "pages": [
+        "all"
+      ]
+    },
+    {
+      "id": "ambience.room",
+      "label": "Room hum (home page)",
+      "group": "ambience",
+      "src": "sounds/ambience/ambience-room.mp3",
+      "volume": 0.7,
+      "enabled": true,
+      "loop": true,
+      "pages": [
+        "all"
+      ]
+    },
+    {
+      "id": "ambience.intro",
+      "label": "Intro screen ambience",
+      "group": "ambience",
+      "src": "sounds/ambience/ambience-intro.mp3",
+      "volume": 0.2,
+      "enabled": true,
+      "loop": true,
+      "pages": [
+        "room"
+      ]
+    },
+    {
+      "id": "room.window.hover",
+      "label": "Window — hover",
+      "group": "interactions",
+      "src": "sounds/room/room-window-hover.mp3",
+      "volume": 1,
+      "enabled": true,
+      "trigger": "hover",
+      "cooldownMs": 200
+    },
+    {
+      "id": "room.window.click",
+      "label": "Window — click (go to night sky)",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.48,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "room.frame.hover",
+      "label": "Frame — hover",
+      "group": "interactions",
+      "src": "sounds/room/room-frame-hover.mp3",
+      "volume": 1,
+      "enabled": true,
+      "trigger": "hover",
+      "cooldownMs": 200
+    },
+    {
+      "id": "room.frame.click",
+      "label": "Frame — click (illustration gallery)",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.48,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "room.cabinet.hover",
+      "label": "Cabinet — open on hover",
+      "group": "interactions",
+      "src": "sounds/room/room-cabinet-hover.mp3",
+      "volume": 1,
+      "enabled": true,
+      "trigger": "hover",
+      "cooldownMs": 400
+    },
+    {
+      "id": "room.cabinet.click",
+      "label": "Cabinet — click (practice archive)",
+      "group": "interactions",
+      "src": "sounds/room/room-cabinet-click.mp3",
+      "volume": 0.97,
+      "enabled": true,
+      "trigger": "click"
+    },
+    {
+      "id": "room.desk.hover",
+      "label": "Desk — hover",
+      "group": "interactions",
+      "src": "sounds/room/room-desk-hover.mp3",
+      "volume": 1,
+      "enabled": true,
+      "trigger": "hover",
+      "cooldownMs": 200
+    },
+    {
+      "id": "room.desk.click",
+      "label": "Desk — click (hobby projects)",
+      "group": "interactions",
+      "src": "sounds/room/room-desk-click.mp3",
+      "volume": 1,
+      "enabled": true,
+      "trigger": "click"
+    },
+    {
+      "id": "room.cd.hover",
+      "label": "CD stack — hover",
+      "group": "interactions",
+      "src": "sounds/room/room-cd-hover.mp3",
+      "volume": 1,
+      "enabled": true,
+      "trigger": "hover",
+      "cooldownMs": 200
+    },
+    {
+      "id": "room.character.hover",
+      "label": "Character — hover",
+      "group": "interactions",
+      "src": "sounds/room/room-character-hover.mp3",
+      "volume": 1,
+      "enabled": true,
+      "trigger": "hover",
+      "cooldownMs": 250
+    },
+    {
+      "id": "room.character.open",
+      "label": "Character — open dialogue",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.45,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "room.character.close",
+      "label": "Character — close dialogue",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.35,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "room.cat.hover",
+      "label": "Cat — hover",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.28,
+      "enabled": false,
+      "trigger": "hover",
+      "cooldownMs": 300
+    },
+    {
+      "id": "room.cat.purr",
+      "label": "Cat — pet / purr",
+      "group": "interactions",
+      "src": "sounds/room/room-cat-purr.mp3",
+      "volume": 0.72,
+      "enabled": true,
+      "trigger": "click"
+    },
+    {
+      "id": "room.dialogue.choice",
+      "label": "Dialogue — button hover",
+      "group": "interactions",
+      "src": "sounds/room/room-dialogue-choice.mp3",
+      "volume": 0.48,
+      "enabled": true,
+      "trigger": "hover",
+      "cooldownMs": 90
+    },
+    {
+      "id": "room.dialogue.click",
+      "label": "Dialogue — button click",
+      "group": "interactions",
+      "src": "sounds/room/room-dialogue-click.mp3",
+      "volume": 0.5,
+      "enabled": true,
+      "trigger": "click"
+    },
+    {
+      "id": "room.intro.skip",
+      "label": "Intro — skip / click through",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.35,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "room.hint.open",
+      "label": "Hint reply overlay (after dialogue)",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.38,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "room.site-credit.hover",
+      "label": "Site credit — hover / focus",
+      "group": "interactions",
+      "src": "sounds/room/room-site-credit-hover.mp3",
+      "volume": 1,
+      "enabled": true,
+      "trigger": "hover",
+      "cooldownMs": 500
+    },
+    {
+      "id": "room.hotspot.hover",
+      "label": "Hotspot hover (fallback)",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.32,
+      "enabled": false,
+      "trigger": "hover",
+      "cooldownMs": 200
+    },
+    {
+      "id": "room.hotspot.click",
+      "label": "Hotspot click (fallback)",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.45,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "ui.button.click",
+      "label": "Generic button click",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.38,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "ui.overlay.open",
+      "label": "Overlay open",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.4,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "ui.overlay.close",
+      "label": "Overlay close",
+      "group": "interactions",
+      "src": "sounds/ui/ui-overlay-close.mp3",
+      "volume": 1,
+      "enabled": true,
+      "trigger": "click"
+    },
+    {
+      "id": "ui.page.leave",
+      "label": "Leave page (navigation)",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.3,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "ui.page.enter",
+      "label": "Enter page (arrival)",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.25,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "ui.back.click",
+      "label": "Back button (overlays)",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.34,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "music.overlay.open",
+      "label": "Music — open CD overlay",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.45,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "music.overlay.close",
+      "label": "Music — close overlay",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.38,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "music.cd.focus",
+      "label": "Music — CD ring focus change",
+      "group": "interactions",
+      "src": "sounds/music-ui/music-cd-focus.mp3",
+      "volume": 1,
+      "enabled": true,
+      "trigger": "click",
+      "cooldownMs": 120
+    },
+    {
+      "id": "music.cd.select",
+      "label": "Music — select CD (single click)",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.32,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "music.cd.play",
+      "label": "Music — start playlist (double-click)",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.42,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "music.transport.play",
+      "label": "Music — play / pause",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.35,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "music.transport.next",
+      "label": "Music — next track",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.32,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "music.transport.prev",
+      "label": "Music — previous track",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.32,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "music.transport.shuffle",
+      "label": "Music — shuffle toggle",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.3,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "music.volume.step",
+      "label": "Music — volume up / down",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.28,
+      "enabled": false,
+      "trigger": "click",
+      "cooldownMs": 80
+    },
+    {
+      "id": "music.transport",
+      "label": "Music — transport (fallback)",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.35,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "flipbook.open",
+      "label": "Flipbook — open from shelf",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.5,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "flipbook.close",
+      "label": "Flipbook — close overlay",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.4,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "flipbook.page-turn",
+      "label": "Flipbook — page turn",
+      "group": "interactions",
+      "src": "sounds/flipbook/flipbook-page-turn.mp3",
+      "volume": 1,
+      "enabled": true,
+      "trigger": "click",
+      "cooldownMs": 180
+    },
+    {
+      "id": "archive.book.hover",
+      "label": "Archive — book hover",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.3,
+      "enabled": false,
+      "trigger": "hover",
+      "cooldownMs": 250
+    },
+    {
+      "id": "archive.book.open",
+      "label": "Archive — pull book from shelf",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.48,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "archive.overlay.close",
+      "label": "Archive — close flipbook overlay",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.38,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "gallery.tile.select",
+      "label": "Gallery — select tile (first click)",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.3,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "gallery.tile.info",
+      "label": "Gallery — info tooltip open",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.28,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "gallery.lightbox.open",
+      "label": "Gallery — lightbox open",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.4,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "gallery.lightbox.close",
+      "label": "Gallery — lightbox close",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.34,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "gallery.zoom.in",
+      "label": "Gallery — zoom in",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.26,
+      "enabled": false,
+      "trigger": "click",
+      "cooldownMs": 100
+    },
+    {
+      "id": "gallery.zoom.out",
+      "label": "Gallery — zoom out",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.26,
+      "enabled": false,
+      "trigger": "click",
+      "cooldownMs": 100
+    },
+    {
+      "id": "gallery.zoom.reset",
+      "label": "Gallery — zoom reset",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.28,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "gallery.card.flip",
+      "label": "Gallery — flip card stack",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.36,
+      "enabled": false,
+      "trigger": "click",
+      "cooldownMs": 150
+    },
+    {
+      "id": "multimedia.object.hover",
+      "label": "Desk — object hover",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.3,
+      "enabled": false,
+      "trigger": "hover",
+      "cooldownMs": 200
+    },
+    {
+      "id": "multimedia.object.click",
+      "label": "Desk — object click",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.38,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "multimedia.image-deck.open",
+      "label": "Desk — open photo deck",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.45,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "multimedia.text-deck.open",
+      "label": "Desk — open writing deck",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.45,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "multimedia.deck.open",
+      "label": "Desk — open deck (fallback)",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.45,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "multimedia.deck.close",
+      "label": "Desk — close gallery deck",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.36,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "sky.star.hover",
+      "label": "Night sky — star hover",
+      "group": "interactions",
+      "src": "sounds/sky/sky-star-hover.mp3",
+      "volume": 1,
+      "enabled": true,
+      "trigger": "hover",
+      "cooldownMs": 300
+    },
+    {
+      "id": "sky.star.select",
+      "label": "Night sky — star click (open project)",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.45,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "about.message.open",
+      "label": "About — open message form",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.38,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "about.message.sent",
+      "label": "About — message sent",
+      "group": "interactions",
+      "src": "",
+      "volume": 0.42,
+      "enabled": false,
+      "trigger": "click"
+    },
+    {
+      "id": "project.card.flip",
+      "label": "Project — flip image card",
+      "group": "interactions",
+      "src": "sounds/project/project-card-flip.mp3",
+      "volume": 0.75,
+      "enabled": true,
+      "trigger": "click",
+      "cooldownMs": 150
+    },
+    {
+      "id": "project.star.arrive",
+      "label": "Project — star arrival animation",
+      "group": "interactions",
+      "src": "sounds/project/project-star-arrive.mp3",
+      "volume": 0.4,
+      "enabled": true,
+      "trigger": "click"
+    }
   ]
 }

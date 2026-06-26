@@ -98,8 +98,9 @@ body:has(.about-page) {
   }
 
   .hit__label {
-    font-size: 8px;
-    letter-spacing: 0.08em;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
   }
 
   .site-credit {
