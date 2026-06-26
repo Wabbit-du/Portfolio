@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin — Illustration gallery</title>
+  <link rel="stylesheet" href="assets/css/flipbook.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="assets/css/admin-responsive.css?v=2">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="assets/js/admin-upload.js?v=1"></script>
+  <style>
+    .illus-board {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 24px 28px 32px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .illus-row {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+    .illus-row img,
+    .illus-row .ph {
+      width: 88px;
+      height: 88px;
+      flex: 0 0 88px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #1a1a1a;
+    }
+    .illus-row .ph {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #666;
+      text-align: center;
+      padding: 6px;
+    }
+    .illus-row .fields {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .illus-row .fields label {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #888;
+    }
+    .illus-row input,
+    .illus-row textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 13px;
+      color: #f0ece4;
+      background: #1a1a1a;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 8px 10px;
+      resize: vertical;
+    }
+    .illus-row textarea { min-height: 72px; line-height: 1.5; }
+    .illus-row .ctl {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+    .illus-row .ctl button {
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      color: #aaa;
+      cursor: pointer;
+      font: inherit;
+      font-size: 11px;
+      padding: 5px 10px;
+      white-space: nowrap;
+    }
+    .illus-row .ctl button:hover { border-color: #c9a962; color: #eee; }
+    .illus-row .ctl button[data-act="remove"] { color: #c88; }
+    .empty-hint { color: #9aa8c4; font-size: 14px; line-height: 1.6; max-width: 520px; }
+    .panel-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .panel-row button { flex: 1; min-width: 120px; }
+  </style>
+</head>
+<body class="admin-body">
+  <aside class="admin-panel">
+    <h1>Illustration gallery</h1>
+    <p class="hint">
+      Images for the frame on the room wall. Each piece needs a <strong>title</strong> and
+      <strong>description</strong> (shown in the fixed tooltip when visitors click the image).
+      Double-click opens the zoom view on the live site.
+    </p>
+
+    <label class="upload-zone" id="drop-zone">
+      <input type="file" id="img-input" accept="image/*" multiple hidden />
+      <span class="upload-icon">IMG</span>
+      <span id="file-label">Drop illustrations here or click to browse</span>
+    </label>
+
+    <div class="admin-actions panel-row">
+      <button type="button" id="btn-load">Load current</button>
+      <button type="button" id="btn-export" disabled>Export package</button>
+    </div>
+
+    <details class="manifest-snippet" open>
+      <summary>Preview illustrations/catalog.json</summary>
+      <pre id="json-snippet">Add images to generate.</pre>
+      <button type="button" class="btn-copy" id="btn-copy-json" disabled>Copy JSON</button>
+    </details>
+
+    <p class="framer-note">
+      <strong>How to publish:</strong><br>
+      1. Click <strong>Export package</strong> — downloads a ZIP.<br>
+      2. Extract the ZIP into your <strong>flipbook-project</strong> folder (merge / overwrite).
+      It updates the <code>illustrations/</code> folder only.<br>
+      3. Test with Open Site.bat (frame on the room wall), then re-upload to Netlify.<br>
+      Full guide: <code>illustrations/README.md</code>
+    </p>
+
+    <a class="back-link" href="admin.html">← Back to admin</a>
+  </aside>
+
+  <section class="admin-preview">
+    <header class="chrome compact">
+      <div class="book-meta">
+        <p class="label">Frame gallery</p>
+        <h1 id="count-title">No illustrations yet</h1>
+      </div>
+    </header>
+    <div class="illus-board" id="board">
+      <p class="empty-hint">
+        Add images on the left. For each piece, fill in the title and description — that text
+        appears in the scrollable tooltip on the gallery page. Drag the list order with the move buttons.
+      </p>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const input = document.getElementById("img-input");
+      const dropZone = document.getElementById("drop-zone");
+      const board = document.getElementById("board");
+      const countTitle = document.getElementById("count-title");
+      const btnLoad = document.getElementById("btn-load");
+      const btnExport = document.getElementById("btn-export");
+      const btnCopy = document.getElementById("btn-copy-json");
+      const snippet = document.getElementById("json-snippet");
+
+      /** @type {{ file: File|null, url: string, imagePath: string, id: string, title: string, description: string }[]} */
+      let items = [];
+
+      function pad(n) { return String(n).padStart(2, "0"); }
+      function ext(name) {
+        const m = /\.([a-z0-9]+)$/i.exec(name || "");
+        return m ? m[1].toLowerCase() : "jpg";
+      }
+      function slugify(s) {
+        return (s || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      }
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/</g, "&lt;");
+      }
+      function previewUrl(item) {
+        return item.url || item.imagePath || "";
+      }
+      function extForItem(item, index) {
+        if (item.file) return ext(item.file.name);
+        if (item.imagePath) return ext(item.imagePath);
+        return "jpg";
+      }
+      function imagePathForIndex(i, item) {
+        return `illustrations/illus-${pad(i + 1)}.${extForItem(item, i)}`;
+      }
+
+      function exportData() {
+        return {
+          items: items.map((it, i) => ({
+            id: it.id || slugify(it.title) || `illus-${pad(i + 1)}`,
+            title: it.title || "",
+            description: it.description || "",
+            image: imagePathForIndex(i, it),
+            order: i + 1,
+          })),
+        };
+      }
+
+      function updateSnippet() {
+        if (!items.length) {
+          snippet.textContent = "Add images to generate.";
+          btnExport.disabled = btnCopy.disabled = true;
+          return;
+        }
+        snippet.textContent = JSON.stringify(exportData(), null, 2);
+        btnExport.disabled = btnCopy.disabled = false;
+      }
+
+      function render() {
+        countTitle.textContent = items.length
+          ? `${items.length} illustration${items.length > 1 ? "s" : ""}`
+          : "No illustrations yet";
+
+        if (!items.length) {
+          board.innerHTML = `<p class="empty-hint">
+        Add images on the left. For each piece, fill in the title and description — that text
+        appears in the scrollable tooltip on the gallery page. Drag the list order with the move buttons.
+      </p>`;
+        } else {
+          board.innerHTML = "";
+          items.forEach((it, i) => {
+            const row = document.createElement("div");
+            row.className = "illus-row";
+            const src = previewUrl(it);
+            row.innerHTML = `
+              ${src ? `<img src="${esc(src)}" alt="">` : `<div class="ph">no preview</div>`}
+              <div class="fields">
+                <div>
+                  <label>Title (tooltip)</label>
+                  <input type="text" data-k="title" value="${esc(it.title)}" placeholder="Piece title">
+                </div>
+                <div>
+                  <label>Description (scrollable in tooltip)</label>
+                  <textarea data-k="description" placeholder="Story, medium, year…">${esc(it.description)}</textarea>
+                </div>
+              </div>
+              <div class="ctl">
+                <button type="button" data-act="up" ${i === 0 ? "disabled" : ""}>↑ earlier</button>
+                <button type="button" data-act="down" ${i === items.length - 1 ? "disabled" : ""}>↓ later</button>
+                <button type="button" data-act="remove">remove</button>
+              </div>`;
+
+            row.querySelector('[data-k="title"]').addEventListener("input", (e) => {
+              it.title = e.target.value;
+              if (!it.id || it.id.startsWith("illus-")) it.id = slugify(it.title) || it.id;
+              updateSnippet();
+            });
+            row.querySelector('[data-k="description"]').addEventListener("input", (e) => {
+              it.description = e.target.value;
+              updateSnippet();
+            });
+            row.querySelectorAll(".ctl button").forEach((b) => {
+              b.addEventListener("click", () => {
+                const act = b.dataset.act;
+                if (act === "remove") {
+                  if (it.url && it.url.startsWith("blob:")) URL.revokeObjectURL(it.url);
+                  items.splice(i, 1);
+                } else if (act === "up" && i > 0) {
+                  [items[i - 1], items[i]] = [items[i], items[i - 1]];
+                } else if (act === "down" && i < items.length - 1) {
+                  [items[i + 1], items[i]] = [items[i], items[i + 1]];
+                }
+                render();
+              });
+            });
+            board.appendChild(row);
+          });
+        }
+        updateSnippet();
+      }
+
+      function addFiles(fileList) {
+        Array.from(fileList)
+          .filter((f) => f.type.startsWith("image/"))
+          .forEach((file) => {
+            const base = file.name.replace(/\.[^.]+$/, "");
+            items.push({
+              file,
+              url: URL.createObjectURL(file),
+              imagePath: "",
+              id: slugify(base) || "",
+              title: base.replace(/[-_]/g, " "),
+              description: "",
+            });
+          });
+        render();
+      }
+
+      async function blobForExport(item, index) {
+        if (item.file) return item.file;
+        const path = item.imagePath;
+        if (!path) return null;
+        try {
+          const res = await fetch(path, { cache: "no-store" });
+          if (res.ok) return await res.blob();
+        } catch (_) {}
+        return null;
+      }
+
+      AdminUpload.wirePicker(dropZone, input, {
+        onPick: (files) => addFiles(files),
+        dragClass: "dragover",
+      });
+
+      btnCopy.addEventListener("click", () => {
+        navigator.clipboard.writeText(snippet.textContent).then(() => {
+          btnCopy.textContent = "Copied!";
+          setTimeout(() => (btnCopy.textContent = "Copy JSON"), 1500);
+        });
+      });
+
+      btnLoad.addEventListener("click", async () => {
+        btnLoad.disabled = true;
+        btnLoad.textContent = "Loading…";
+        let keptNew = 0;
+        try {
+          const res = await fetch("illustrations/catalog.json", { cache: "no-store" });
+          if (!res.ok) throw new Error("Could not load illustrations/catalog.json");
+          const data = await res.json();
+          const arr = Array.isArray(data.items) ? data.items : [];
+          arr.sort((a, b) => (a.order || 0) - (b.order || 0));
+          const unsaved = items.filter((it) => it.file);
+          keptNew = unsaved.length;
+          items.forEach((it) => {
+            if (it.file) return;
+            if (it.url && it.url.startsWith("blob:")) URL.revokeObjectURL(it.url);
+          });
+          const loaded = arr.map((row) => ({
+            file: null,
+            url: "",
+            imagePath: row.image || row.src || "",
+            id: row.id || "",
+            title: row.title || "",
+            description: row.description || "",
+          }));
+          items = loaded.concat(unsaved);
+          render();
+          btnLoad.textContent = keptNew
+            ? `Loaded ${loaded.length} (+ ${keptNew} new)`
+            : `Loaded ${loaded.length} piece${loaded.length === 1 ? "" : "s"}`;
+          setTimeout(() => (btnLoad.textContent = "Load current"), 2200);
+        } catch (err) {
+          alert(err.message || "Load failed. Open this page from your site folder (local server or after deploy).");
+          btnLoad.textContent = "Load current";
+        } finally {
+          btnLoad.disabled = false;
+        }
+      });
+
+      btnExport.addEventListener("click", async () => {
+        if (!items.length) return;
+        btnExport.disabled = true;
+        btnExport.textContent = "Exporting…";
+        try {
+          const zip = new JSZip();
+          const json = exportData();
+          const root = zip.folder("illustrations");
+          root.file("catalog.json", JSON.stringify(json, null, 2));
+          let imgCount = 0;
+          for (let i = 0; i < items.length; i++) {
+            const blob = await blobForExport(items[i], i);
+            const name = `illus-${pad(i + 1)}.${extForItem(items[i], i)}`;
+            if (blob) {
+              root.file(name, blob);
+              imgCount++;
+            }
+          }
+          root.file(
+            "README.txt",
+            [
+              "Illustration gallery export",
+              "",
+              "UNZIP INTO YOUR PROJECT ROOT (the flipbook-project folder).",
+              "Choose merge / overwrite when Windows asks.",
+              "",
+              "This updates:",
+              "  illustrations/catalog.json",
+              "  illustrations/illus-01.jpg (etc.)",
+              "",
+              "Then test with Open Site.bat and re-upload to Netlify.",
+              "See illustrations/README.md in the project.",
+            ].join("\n")
+          );
+          const out = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
+          const mb = (out.size / (1024 * 1024)).toFixed(1);
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(out);
+          a.download = "illustration-gallery-package.zip";
+          a.click();
+          URL.revokeObjectURL(a.href);
+          alert(
+            `Downloaded illustration-gallery-package.zip (${mb} MB, ${imgCount} image${imgCount === 1 ? "" : "s"}).\n\n` +
+            "Next:\n" +
+            "1. Right-click the ZIP → Extract All\n" +
+            "2. Extract into your flipbook-project folder (merge / overwrite)\n" +
+            "3. Check illustrations/ has your image files\n" +
+            "4. Test with Open Site.bat, then re-upload to Netlify"
+          );
+        } finally {
+          btnExport.disabled = items.length === 0;
+          btnExport.textContent = "Export package";
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

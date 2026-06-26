@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin — Music (CD player)</title>
+  <link rel="stylesheet" href="assets/css/admin-responsive.css?v=1">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="assets/js/admin-upload.js?v=1"></script>
+  <style>
+    :root { --bg:#0b0f1a; --card:#141a2b; --line:#28324f; --accent:#8fa8ff; --text:#e8ecf4; --muted:#9aa8c4; }
+    * { box-sizing: border-box; }
+    body { margin:0; height:100vh; display:flex; font-family: ui-monospace, "Atkinson Hyperlegible Mono", monospace;
+      background: var(--bg); color: var(--text); overflow:hidden; }
+    .panel { width:440px; flex:0 0 440px; background:var(--card); border-right:1px solid var(--line);
+      padding:22px; overflow-y:auto; display:flex; flex-direction:column; gap:16px; }
+    .panel h1 { font-size:18px; margin:0; }
+    .panel .hint { color:var(--muted); font-size:12px; line-height:1.5; margin:0; }
+    .btn { font:inherit; cursor:pointer; border-radius:8px; padding:10px 14px; border:1px solid var(--line);
+      background:#1b2236; color:var(--text); }
+    .btn:hover { border-color:var(--accent); }
+    .btn--accent { background:var(--accent); color:#0b0f1a; border-color:var(--accent); }
+    .btn--danger { color:#ff9a9a; }
+    .btn--sm { padding:5px 9px; font-size:12px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; }
+    .row .btn { flex:1; min-width:120px; }
+    .field { display:flex; flex-direction:column; gap:5px; font-size:11px; letter-spacing:.06em;
+      text-transform:uppercase; color:var(--muted); }
+    .field input, .field textarea, .field input[type=range] { font:inherit; font-size:13px; text-transform:none;
+      letter-spacing:0; color:var(--text); background:#0e1322; border:1px solid var(--line); border-radius:7px; padding:9px 11px; }
+    .field input[type=range] { padding:4px 0; border:none; background:transparent; }
+    .selected-box { border:1px solid var(--line); border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:12px; }
+    .empty-note { color:var(--muted); font-size:12px; font-style:italic; }
+    .divider { height:1px; background:var(--line); }
+    .sub-h { font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); margin:0; }
+    .cardrow { display:flex; gap:10px; border:1px solid var(--line); border-radius:8px; padding:8px; }
+    .cardrow .meta { flex:1; display:flex; flex-direction:column; gap:6px; }
+    .cardrow .meta input { width:100%; font:inherit; font-size:12px;
+      color:var(--text); background:#0e1322; border:1px solid var(--line); border-radius:5px; padding:5px 7px; }
+    .drop { border:1px dashed var(--line); border-radius:8px; padding:14px; text-align:center;
+      color:var(--muted); font-size:12px; cursor:pointer; }
+    .pl-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line);
+      border-radius:10px; background:var(--card); cursor:pointer; }
+    .pl-item.sel { border-color:var(--accent); background:#172038; }
+    .pl-item .disc-mini { width:36px; height:36px; border-radius:50%; flex:0 0 36px;
+      background: conic-gradient(from 120deg, #9eb4e8, #c8a8e8, #88d8c8, #e8c8a8, #9eb4e8); background-size:cover; }
+    .pl-item strong { flex:1; font-size:14px; }
+    .pl-item span { font-size:11px; color:var(--muted); }
+    .cover-editor { display:flex; flex-direction:column; align-items:center; gap:12px; }
+    .cover-editor canvas { width:220px; height:220px; border-radius:50%; border:2px solid var(--line);
+      background:#0e1322; cursor: grab; touch-action:none; }
+    .cover-editor canvas:active { cursor: grabbing; }
+    .cover-sliders { width:100%; display:flex; flex-direction:column; gap:8px; }
+    .back { color:var(--accent); text-decoration:none; font-size:12px; margin-top:auto; }
+    pre { background:#0e1322; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:11px;
+      max-height:140px; overflow:auto; white-space:pre-wrap; }
+    .stage-wrap { flex:1; padding:24px; overflow-y:auto; }
+    .stage-head { color:var(--muted); font-size:12px; margin:0 0 14px; }
+  </style>
+</head>
+<body class="admin-flex">
+  <aside class="panel">
+    <h1>Music — CD player</h1>
+    <p class="hint">Each playlist is a CD on the <strong>semicircle ring</strong> in the room (click the CD stack). Crop cover art below, set <strong>title + description</strong> (centred tooltip above the focused disc), and add MP3 tracks. Playback uses the overlay controls and a <strong>mini player</strong> (top-right, opposite the logo). Export ZIP contains only a <strong>music/</strong> folder — unzip into your project root (merge / overwrite). See <strong>music/README.md</strong>.</p>
+    <button type="button" class="btn btn--accent" id="add">+ Add playlist (CD)</button>
+    <div id="editor"><p class="empty-note">Select a playlist on the right.</p></div>
+    <div class="divider"></div>
+    <div class="row">
+      <button type="button" class="btn" id="import">Load current</button>
+      <button type="button" class="btn btn--accent" id="export">Export package</button>
+    </div>
+    <details><summary>Preview JSON</summary><pre id="json">—</pre></details>
+    <a class="back" href="admin.html">← Back to admin</a>
+  </aside>
+  <div class="stage-wrap">
+    <p class="stage-head">Playlists on the ring — click to edit · ↑ ↓ reorder · drag the arc or use ← → in the overlay</p>
+    <div id="list"></div>
+  </div>
+  <script>
+    const editor = document.getElementById("editor");
+    const jsonPre = document.getElementById("json");
+    const listEl = document.getElementById("list");
+    let playlists = [];
+    let selected = null;
+
+    const DISC_PX = 512;
+    const HOLE_R = 58;
+    let cropImg = null;
+    let cropScale = 1.15;
+    let cropX = 0;
+    let cropY = 0;
+    let cropCanvas = null;
+    let cropCtx = null;
+    let dragPan = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragCropX = 0;
+    let dragCropY = 0;
+
+    function slugify(s) {
+      return (s || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || ("cd-" + Date.now());
+    }
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function extOf(name) { const m = /\.([a-z0-9]+)$/i.exec(name || ""); return m ? m[1].toLowerCase() : "mp3"; }
+    function swap(arr, a, b) { const t = arr[a]; arr[a] = arr[b]; arr[b] = t; }
+    function coverPath(p) { return `music/${p.id}/cover.png`; }
+
+    function defaultPlaylist() {
+      return { id: slugify("playlist " + (playlists.length + 1)), title: "New playlist",
+        description: "", cover: "", coverUrl: "", coverSourceUrl: "", coverBlob: null, coverFile: null,
+        cropScale: 1.15, cropX: 0, cropY: 0, tracks: [] };
+    }
+
+    function drawArtOnCtx(ctx, img, scale, ox, oy) {
+      if (!img || !img.naturalWidth) return;
+      const cx = DISC_PX / 2;
+      const cy = DISC_PX / 2;
+      const R = DISC_PX / 2 - 8;
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
+      const fit = Math.max((R * 2) / iw, (R * 2) / ih) * scale;
+      const dw = iw * fit;
+      const dh = ih * fit;
+      ctx.drawImage(img, cx + ox - dw / 2, cy + oy - dh / 2, dw, dh);
+    }
+
+    function drawDiscPreview(ctx, img, scale, ox, oy) {
+      const cx = DISC_PX / 2;
+      const cy = DISC_PX / 2;
+      const R = DISC_PX / 2 - 8;
+      ctx.clearRect(0, 0, DISC_PX, DISC_PX);
+      const base = ctx.createRadialGradient(cx - 50, cy - 50, 10, cx, cy, R);
+      base.addColorStop(0, "#e4e8f2");
+      base.addColorStop(0.55, "#a8b0c4");
+      base.addColorStop(1, "#6a7288");
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fillStyle = base;
+      ctx.fill();
+      if (img && img.naturalWidth) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, R - 1, 0, Math.PI * 2);
+        ctx.clip();
+        drawArtOnCtx(ctx, img, scale, ox, oy);
+        ctx.restore();
+      }
+      const shine = ctx.createLinearGradient(0, 0, DISC_PX, DISC_PX);
+      shine.addColorStop(0, "rgba(255,255,255,0.22)");
+      shine.addColorStop(0.45, "rgba(255,255,255,0)");
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fillStyle = shine;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx, cy, HOLE_R, 0, Math.PI * 2);
+      ctx.fillStyle = "#080c14";
+      ctx.fill();
+    }
+
+    function renderCropPreview() {
+      if (!cropCtx) return;
+      drawDiscPreview(cropCtx, cropImg, cropScale, cropX, cropY);
+    }
+
+    function bakeCoverBlob(cb) {
+      if (!cropImg || !cropImg.naturalWidth) return cb(null);
+      const out = document.createElement("canvas");
+      out.width = DISC_PX;
+      out.height = DISC_PX;
+      const ctx = out.getContext("2d");
+      const cx = DISC_PX / 2;
+      const cy = DISC_PX / 2;
+      const R = DISC_PX / 2 - 8;
+      ctx.clearRect(0, 0, DISC_PX, DISC_PX);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.clip();
+      drawArtOnCtx(ctx, cropImg, cropScale, cropX, cropY);
+      ctx.restore();
+      out.toBlob((blob) => cb(blob), "image/png");
+    }
+
+    function render() {
+      listEl.innerHTML = "";
+      playlists.forEach((p, i) => {
+        const item = document.createElement("div");
+        item.className = "pl-item" + (p === selected ? " sel" : "");
+        const thumb = document.createElement("div");
+        thumb.className = "disc-mini";
+        if (p.coverUrl || p.cover) thumb.style.backgroundImage = `url(${p.coverUrl || p.cover})`;
+        item.appendChild(thumb);
+        const info = document.createElement("div");
+        info.style.flex = "1";
+        info.innerHTML = `<strong>${esc(p.title || p.id)}</strong><br><span>${(p.tracks || []).length} track(s)</span>`;
+        item.appendChild(info);
+        const up = document.createElement("button");
+        up.textContent = "↑";
+        up.addEventListener("click", (e) => { e.stopPropagation(); if (i > 0) { swap(playlists, i, i - 1); render(); sync(); } });
+        const dn = document.createElement("button");
+        dn.textContent = "↓";
+        dn.addEventListener("click", (e) => { e.stopPropagation(); if (i < playlists.length - 1) { swap(playlists, i, i + 1); render(); sync(); } });
+        item.appendChild(up);
+        item.appendChild(dn);
+        item.addEventListener("click", () => {
+          selected = p;
+          cropScale = p.cropScale || 1.15;
+          cropX = p.cropX || 0;
+          cropY = p.cropY || 0;
+          cropImg = null;
+          render();
+          renderEditor();
+        });
+        listEl.appendChild(item);
+      });
+      sync();
+    }
+
+    function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+    function field(label, kind, value, onInput, rows) {
+      const wrap = document.createElement("label");
+      wrap.className = "field";
+      wrap.appendChild(document.createTextNode(label));
+      const el = document.createElement(kind === "textarea" ? "textarea" : "input");
+      if (kind !== "textarea") el.type = "text";
+      if (rows) el.rows = rows;
+      el.value = value;
+      el.addEventListener("input", () => onInput(el.value));
+      wrap.appendChild(el);
+      return wrap;
+    }
+
+    function rangeField(label, min, max, step, value, onInput) {
+      const wrap = document.createElement("label");
+      wrap.className = "field";
+      wrap.appendChild(document.createTextNode(label));
+      const el = document.createElement("input");
+      el.type = "range";
+      el.min = min;
+      el.max = max;
+      el.step = step;
+      el.value = value;
+      el.addEventListener("input", () => onInput(parseFloat(el.value)));
+      wrap.appendChild(el);
+      return wrap;
+    }
+
+    function trackPath(p, idx, t) {
+      const ext = t.file ? extOf(t.file.name) : extOf(t.src || "mp3");
+      return `music/${p.id}/${pad(idx + 1)}.${ext}`;
+    }
+
+    function normalizePath(path) {
+      if (!path) return "";
+      const coverMatch = /^content\/images\/music\/covers\/([^/]+)\.png$/i.exec(path);
+      if (coverMatch) return `music/${coverMatch[1]}/cover.png`;
+      return path.replace(/^content\/audio\/music\//, "music/");
+    }
+
+    function renderEditor() {
+      if (!selected) {
+        editor.innerHTML = "<p class=\"empty-note\">Select a playlist on the right.</p>";
+        return;
+      }
+      const p = selected;
+      const box = document.createElement("div");
+      box.className = "selected-box";
+      let idInput = null;
+      box.appendChild(field("CD / playlist title", "input", p.title || "", (v) => {
+        p.title = v;
+        if (!box._idTouched) { p.id = slugify(v); if (idInput) idInput.value = p.id; }
+        render(); sync();
+      }));
+      const idField = field("ID (folder name)", "input", p.id || "", (v) => {
+        box._idTouched = true; p.id = v; sync();
+      });
+      idInput = idField.querySelector("input");
+      box.appendChild(idField);
+      box.appendChild(field("Hover tooltip description", "textarea", p.description || "", (v) => {
+        p.description = v; sync();
+      }, 3));
+
+      const ch = document.createElement("p");
+      ch.className = "sub-h";
+      ch.textContent = "CD cover art";
+      box.appendChild(ch);
+
+      const coverWrap = document.createElement("div");
+      coverWrap.className = "cover-editor";
+      cropCanvas = document.createElement("canvas");
+      cropCanvas.width = DISC_PX;
+      cropCanvas.height = DISC_PX;
+      cropCtx = cropCanvas.getContext("2d");
+      coverWrap.appendChild(cropCanvas);
+
+      const drop = document.createElement("label");
+      drop.className = "drop";
+      drop.style.width = "100%";
+      drop.textContent = "Drop illustration here (PNG/JPG) — drag on disc to reposition";
+      const fin = document.createElement("input");
+      fin.type = "file";
+      fin.accept = "image/*";
+      fin.hidden = true;
+      drop.appendChild(fin);
+      AdminUpload.wirePicker(drop, fin, {
+        onPick: (files) => loadCoverFile(files[0]),
+        dragClass: "drag",
+      });
+      coverWrap.appendChild(drop);
+
+      const sliders = document.createElement("div");
+      sliders.className = "cover-sliders";
+      sliders.appendChild(rangeField("Zoom", 0.6, 2.4, 0.02, cropScale, (v) => {
+        cropScale = v;
+        p.cropScale = v;
+        renderCropPreview();
+        sync();
+      }));
+      coverWrap.appendChild(sliders);
+
+      cropCanvas.addEventListener("pointerdown", (e) => {
+        dragPan = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        dragCropX = cropX;
+        dragCropY = cropY;
+        cropCanvas.setPointerCapture(e.pointerId);
+      });
+      cropCanvas.addEventListener("pointermove", (e) => {
+        if (!dragPan) return;
+        cropX = dragCropX + (e.clientX - dragStartX) * 1.2;
+        cropY = dragCropY + (e.clientY - dragStartY) * 1.2;
+        p.cropX = cropX;
+        p.cropY = cropY;
+        renderCropPreview();
+      });
+      cropCanvas.addEventListener("pointerup", () => { dragPan = false; sync(); });
+
+      const saveCover = document.createElement("button");
+      saveCover.type = "button";
+      saveCover.className = "btn btn--accent btn--sm";
+      saveCover.textContent = "Save cover to this CD";
+      const coverStatus = document.createElement("p");
+      coverStatus.className = "hint";
+      coverStatus.style.margin = "0";
+      coverWrap.appendChild(saveCover);
+      coverWrap.appendChild(coverStatus);
+
+      saveCover.addEventListener("click", () => {
+        if (!cropImg || !cropImg.naturalWidth) {
+          coverStatus.textContent = "Add an illustration first.";
+          return;
+        }
+        bakeCoverBlob((blob) => {
+          if (!blob) return;
+          if (p.coverUrl && p.coverUrl.startsWith("blob:")) URL.revokeObjectURL(p.coverUrl);
+          p.coverBlob = blob;
+          p.coverUrl = URL.createObjectURL(blob);
+          p.coverFile = new File([blob], p.id + ".png", { type: "image/png" });
+          p.cropScale = cropScale;
+          p.cropX = cropX;
+          p.cropY = cropY;
+          coverStatus.textContent = "Cover saved. Adjust crop and save again to update, or export the package.";
+          render();
+          renderCropPreview();
+          sync();
+        });
+      });
+
+      if (p.coverSourceUrl) {
+        const src = new Image();
+        src.onload = () => {
+          cropImg = src;
+          renderCropPreview();
+        };
+        src.src = p.coverSourceUrl;
+      } else {
+        renderCropPreview();
+        if (p.coverUrl || p.cover) {
+          coverStatus.textContent = "Cover exported. Upload a new image to change the crop.";
+        }
+      }
+
+      box.appendChild(coverWrap);
+      const div = document.createElement("div");
+      div.className = "divider";
+      box.appendChild(div);
+
+      const th = document.createElement("p");
+      th.className = "sub-h";
+      th.textContent = "Tracks (MP3 / M4A / OGG)";
+      box.appendChild(th);
+      const tdrop = document.createElement("label");
+      tdrop.className = "drop";
+      tdrop.textContent = "Drop audio files or click to add";
+      const tfin = document.createElement("input");
+      tfin.type = "file";
+      tfin.accept = "audio/*";
+      tfin.multiple = true;
+      tfin.hidden = true;
+      tdrop.appendChild(tfin);
+      AdminUpload.wirePicker(tdrop, tfin, {
+        onPick: (files) => addTracks(p, files),
+        dragClass: "drag",
+      });
+      box.appendChild(tdrop);
+
+      (p.tracks || []).forEach((t, ti) => {
+        const row = document.createElement("div");
+        row.className = "cardrow";
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        const title = document.createElement("input");
+        title.placeholder = "Song title";
+        title.value = t.title || "";
+        title.addEventListener("input", () => { t.title = title.value; sync(); });
+        const artist = document.createElement("input");
+        artist.placeholder = "Artist (optional)";
+        artist.value = t.artist || "";
+        artist.addEventListener("input", () => { t.artist = artist.value; sync(); });
+        meta.appendChild(title);
+        meta.appendChild(artist);
+        row.appendChild(meta);
+        const rm = document.createElement("button");
+        rm.textContent = "✕";
+        rm.addEventListener("click", () => { p.tracks.splice(ti, 1); renderEditor(); sync(); });
+        row.appendChild(rm);
+        box.appendChild(row);
+      });
+
+      const rm = document.createElement("button");
+      rm.className = "btn btn--danger";
+      rm.textContent = "Remove playlist";
+      rm.addEventListener("click", () => {
+        playlists = playlists.filter((x) => x !== p);
+        selected = null;
+        render();
+        renderEditor();
+      });
+      box.appendChild(rm);
+
+      editor.innerHTML = "";
+      editor.appendChild(box);
+    }
+
+    function loadCoverFile(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      if (!selected) return;
+      const p = selected;
+      if (p.coverSourceUrl && p.coverSourceUrl.startsWith("blob:")) {
+        URL.revokeObjectURL(p.coverSourceUrl);
+      }
+      const url = URL.createObjectURL(file);
+      p.coverSourceUrl = url;
+      const img = new Image();
+      img.onload = () => {
+        cropImg = img;
+        cropScale = 1.15;
+        cropX = 0;
+        cropY = 0;
+        p.cropScale = cropScale;
+        p.cropX = cropX;
+        p.cropY = cropY;
+        renderCropPreview();
+      };
+      img.src = url;
+    }
+
+    function addTracks(p, files) {
+      Array.from(files)
+        .filter((f) => f.type.startsWith("audio/") || /\.(mp3|m4a|ogg|wav)$/i.test(f.name))
+        .forEach((file) => {
+          p.tracks.push({ title: file.name.replace(/\.[^.]+$/, ""), artist: "", file, src: "" });
+        });
+      renderEditor();
+      render();
+    }
+
+    function exportData() {
+      return {
+        playlists: playlists.map((p, pi) => ({
+          id: p.id,
+          title: p.title || p.id,
+          description: p.description || "",
+          cover: p.coverFile || p.coverBlob ? coverPath(p) : (p.cover || ""),
+          order: pi + 1,
+          tracks: (p.tracks || []).map((t, ti) => ({
+            title: t.title || "",
+            artist: t.artist || "",
+            src: t.file ? trackPath(p, ti, t) : (t.src || ""),
+          })),
+        })),
+      };
+    }
+
+    function sync() {
+      jsonPre.textContent = JSON.stringify(exportData(), null, 2);
+    }
+
+    document.getElementById("add").addEventListener("click", () => {
+      const p = defaultPlaylist();
+      playlists.push(p);
+      selected = p;
+      render();
+      renderEditor();
+    });
+
+    document.getElementById("export").addEventListener("click", async () => {
+      const btn = document.getElementById("export");
+      btn.disabled = true;
+      btn.textContent = "Exporting…";
+      try {
+        const zip = new JSZip();
+        const root = zip.folder("music");
+        root.file("catalog.json", JSON.stringify(exportData(), null, 2));
+        let fileCount = 0;
+        for (const p of playlists) {
+          if (p.coverFile || p.coverBlob) {
+            const blob = p.coverFile || p.coverBlob;
+            root.file(`${p.id}/cover.png`, blob);
+            fileCount++;
+          }
+          (p.tracks || []).forEach((t, ti) => {
+            if (t.file) {
+              root.file(`${p.id}/${pad(ti + 1)}.${extOf(t.file.name)}`, t.file);
+              fileCount++;
+            }
+          });
+        }
+        root.file(
+          "README.txt",
+          [
+            "Music playlists export",
+            "",
+            "UNZIP INTO YOUR PROJECT ROOT (the flipbook-project folder).",
+            "Choose merge / overwrite when Windows asks.",
+            "",
+            "This updates:",
+            "  music/catalog.json",
+            "  music/rainy-sketching/cover.png (etc.)",
+            "  music/rainy-sketching/01.mp3 (etc.)",
+            "",
+            "Then test with Open Site.bat and re-upload to Netlify.",
+            "See music/README.md in the project.",
+          ].join("\n")
+        );
+        const out = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
+        const mb = (out.size / (1024 * 1024)).toFixed(1);
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(out);
+        a.download = "music-package.zip";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        alert(
+          `Downloaded music-package.zip (${mb} MB, ${fileCount} file${fileCount === 1 ? "" : "s"}).\n\n` +
+          "Next:\n" +
+          "1. Right-click the ZIP → Extract All\n" +
+          "2. Extract into your flipbook-project folder (merge / overwrite)\n" +
+          "3. Check music/ has your covers + MP3s\n" +
+          "4. Test with Open Site.bat, then re-upload to Netlify"
+        );
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Export package";
+      }
+    });
+
+    function mapPlaylist(p) {
+      const cover = normalizePath(p.cover || "");
+      return {
+        id: p.id || slugify(p.title),
+        title: p.title || p.name || p.id,
+        description: p.description || "",
+        cover,
+        coverUrl: cover,
+        coverSourceUrl: "",
+        coverBlob: null,
+        coverFile: null,
+        cropScale: p.cropScale || 1.15,
+        cropX: p.cropX || 0,
+        cropY: p.cropY || 0,
+        tracks: (p.tracks || []).map((t) => ({
+          title: t.title || "",
+          artist: t.artist || "",
+          src: normalizePath(t.src || ""),
+          file: null,
+        })),
+      };
+    }
+
+    function mergeLoaded(data) {
+      if (!data || !Array.isArray(data.playlists)) return { loaded: 0, keptNew: 0 };
+      const unsaved = playlists.filter(
+        (p) =>
+          p.coverFile ||
+          p.coverBlob ||
+          (p.tracks || []).some((t) => t.file)
+      );
+      const unsavedIds = new Set(unsaved.map((p) => p.id));
+      const loaded = data.playlists
+        .slice()
+        .sort((a, b) => (a.order || 0) - (b.order || 0))
+        .filter((p) => !unsavedIds.has(p.id || slugify(p.title)))
+        .map(mapPlaylist);
+      playlists = loaded.concat(unsaved);
+      selected = null;
+      render();
+      renderEditor();
+      return { loaded: loaded.length, keptNew: unsaved.length };
+    }
+
+    function loadData(data) {
+      if (!data || !Array.isArray(data.playlists)) return;
+      playlists = data.playlists
+        .slice()
+        .sort((a, b) => (a.order || 0) - (b.order || 0))
+        .map(mapPlaylist);
+      selected = null;
+      render();
+      renderEditor();
+    }
+
+    document.getElementById("import").addEventListener("click", async () => {
+      const btn = document.getElementById("import");
+      btn.disabled = true;
+      try {
+        const res = await fetch("music/catalog.json", { cache: "no-store" });
+        if (!res.ok) throw new Error();
+        const { loaded, keptNew } = mergeLoaded(await res.json());
+        btn.textContent = keptNew
+          ? `Loaded ${loaded} (+ ${keptNew} new)`
+          : `Loaded ${loaded} playlist${loaded === 1 ? "" : "s"}`;
+        setTimeout(() => (btn.textContent = "Load current"), 2200);
+      } catch (_) {
+        btn.textContent = "Load current";
+        alert("Could not load music/catalog.json");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    (async function () {
+      try {
+        const res = await fetch("music/catalog.json", { cache: "no-store" });
+        if (res.ok) { mergeLoaded(await res.json()); return; }
+      } catch (_) {}
+      render();
+      renderEditor();
+    })();
+  </script>
+</body>
+</html>

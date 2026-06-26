@@ -1,0 +1,11 @@
+{
+  "rewrites": [
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/illustration", "destination": "/illustration.html" },
+    { "source": "/archive", "destination": "/archive.html" },
+    { "source": "/multimedia", "destination": "/multimedia.html" },
+    { "source": "/about", "destination": "/about.html" },
+    { "source": "/worldbuilding", "destination": "/worldbuilding.html" },
+    { "source": "/project", "destination": "/project.html" }
+  ]
+}

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en" data-theme-preview>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Theme preview</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+  <link rel="stylesheet" href="site/css/typography.css">
+  <link rel="stylesheet" href="site/css/room.css?v=28">
+  <link rel="stylesheet" href="site/css/illustration.css">
+  <link rel="stylesheet" href="site/css/about.css">
+  <link rel="stylesheet" href="site/css/project.css?v=4">
+  <link rel="stylesheet" href="site/css/responsive.css?v=3">
+  <link rel="stylesheet" href="site/css/music.css?v=20">
+  <link rel="stylesheet" href="site/css/sounds.css?v=4">
+  <style>
+    html, body { margin: 0; height: 100%; background: #050608; overflow: hidden; }
+    #preview-host { position: relative; width: 100%; height: 100%; min-height: 480px; }
+    [data-preview] {
+      display: none !important;
+      visibility: hidden;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    [data-preview].active {
+      display: block !important;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    [data-preview="overlayLight"],
+    [data-preview="overlayWriting"] {
+      background: var(--overlay-bg-light);
+    }
+    [data-preview="overlayWriting"] { background: var(--overlay-bg-writing); }
+    [data-preview="overlayLight"] .preview-overlay-note,
+    [data-preview="overlayWriting"] .preview-overlay-note {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 13px; text-align: center; padding: 24px;
+    }
+    [data-preview="siteLogo"] { background: linear-gradient(180deg, #0c1120, #07090f); }
+    [data-preview="siteLogo"] .site-logo {
+      position: absolute; top: var(--site-logo-top, 12px); left: var(--site-logo-left, 12px);
+      color: var(--text); text-decoration: none; font-size: 14px;
+      border: none; background: none; padding: 0;
+    }
+    [data-preview="tooltip"].active {
+      background: #07090f;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+    }
+    [data-preview="tooltip"] .music-tip { position: relative; left: auto; bottom: auto; margin: 0; opacity: 1; visibility: visible; transform: none; }
+    [data-preview="contentPanel"].active {
+      background: #07090f;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+    [data-preview="contentPanel"] .preview-content-panel {
+      width: min(360px, 90%); padding: 22px 24px;
+      background: var(--content-panel-bg, rgba(20, 26, 42, 0.6));
+      border-width: var(--content-panel-border-width, 1px);
+      border-style: var(--content-panel-border-style, solid);
+      border-color: var(--content-panel-border, rgba(255,255,255,0.14));
+      border-radius: var(--content-panel-radius, 14px);
+      box-shadow: var(--content-panel-shadow, none);
+      color: var(--text); font-size: 14px; line-height: 1.65;
+    }
+    [data-preview="contentPanel"] .preview-content-panel h2 {
+      margin: 0 0 8px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent-soft);
+    }
+    [data-preview="projectPanel"].active {
+      background: var(--page-project-bg, #07090f);
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+    [data-preview="projectPanel"] .project-header {
+      position: static; margin-bottom: 18px; justify-content: center;
+    }
+    [data-preview="projectPanel"] .project-preview-wrap {
+      width: min(420px, 92%);
+    }
+    [data-preview="projectPanel"] .project-desc {
+      position: static; max-height: 280px;
+    }
+    [data-preview="contactBar"].active {
+      background: #07090f;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+    [data-preview="contactBar"] .preview-contact-bar {
+      width: min(420px, 92%);
+    }
+    [data-preview^="page-"].active {
+      display: block !important;
+    }
+    [data-preview="page-illustration"].active { background: var(--page-illustration-bg, #07090f); }
+    [data-preview="page-archive"].active { background: var(--page-archive-bg, #070605); }
+    [data-preview="page-multimedia"].active { background: var(--page-multimedia-bg, #070605); }
+    [data-preview="page-about"].active { background: var(--page-about-bg, #07090f); }
+    [data-preview="page-worldbuilding"].active { background: var(--page-worldbuilding-bg, #05070d); }
+    [data-preview="page-project"].active { background: var(--page-project-bg, #07090f); }
+    [data-preview^="page-"] .preview-page-note {
+      position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+      color: var(--muted); font-size: 12px; text-align: center; padding: 0 24px;
+    }
+    [data-preview="typography"] .page-title__main,
+    [data-preview="typography"] .typo-role-spec.page-title__main {
+      background-image: var(--type-page-main-fill, none);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: var(--type-page-main-color, var(--text));
+    }
+    [data-preview="miniPlayer"] { background: #07090f; }
+    [data-preview="miniPlayer"] .mini-player { display: flex !important; top: 14px; right: 14px; }
+    [data-preview="musicDeck"] .music-overlay { opacity: 1 !important; visibility: visible !important; pointer-events: none; }
+    [data-preview="musicDeck"] .music-gallery { visibility: hidden; }
+    [data-preview="musicDeck"] .music-prompt { visibility: hidden; }
+    [data-preview="overlayMusic"] .music-overlay { opacity: 1 !important; visibility: visible !important; pointer-events: none; }
+    [data-preview="musicIcons"] { background: #07090f; position: relative; min-height: 320px; }
+    [data-preview="musicIcons"] .mini-player { display: flex !important; top: 14px; right: 14px; position: absolute; }
+    [data-preview="musicIcons"] .music-overlay { opacity: 1 !important; visibility: visible !important; pointer-events: none; position: absolute; inset: 0; }
+    [data-preview="musicIcons"] .music-gallery { visibility: hidden; }
+    [data-preview="intro"] .intro { opacity: 1; pointer-events: none; }
+    [data-preview="dialogue"].active {
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #07090f;
+      overflow: auto;
+      position: relative;
+    }
+    [data-preview="dialogue"] .dialogue-preview-shell {
+      position: relative;
+      width: 100%;
+      max-width: min(100%, 920px);
+      min-height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      isolation: isolate;
+    }
+    [data-preview="dialogue"] .vn-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      opacity: 1;
+      pointer-events: none;
+    }
+    [data-preview="dialogue"] .vn-stage {
+      position: relative;
+      top: auto;
+      left: auto;
+      opacity: 1;
+      pointer-events: none;
+      transform: none;
+      max-width: 100%;
+      width: 100%;
+      z-index: 1;
+    }
+    [data-preview="dialogue"] .vn-box {
+      opacity: 1;
+      pointer-events: none;
+      margin: 0 auto;
+    }
+    [data-preview="titles"] { background: #07090f; }
+    [data-preview="titles"] .page-title {
+      position: absolute; top: var(--page-title-top, 84px);
+      left: calc(var(--page-pad-x, 28px) + var(--safe-left, 0px)); margin: 0;
+    }
+    [data-preview="typography"].active {
+      background: #07090f;
+      overflow-y: auto;
+      padding: 28px 36px 64px;
+    }
+    [data-preview="typography"] .typo-specimen__scroll {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      max-width: 720px;
+    }
+    [data-preview="typography"] .typo-role-specimens {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+    [data-preview="typography"] .typo-role-spec {
+      margin: 0;
+      word-break: break-word;
+    }
+    [data-preview="typography"] .typo-specimen__section {
+      scroll-margin-top: 20px;
+    }
+    [data-preview="typography"] .typo-specimen__label {
+      margin: 0 0 10px;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    [data-preview="typography"] .typo-font-library__empty {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    [data-preview="typography"] .typo-font-sample {
+      margin: 0 0 14px;
+    }
+    [data-preview="typography"] .typo-font-sample:last-child {
+      margin-bottom: 0;
+    }
+    [data-preview="typography"] .typo-font-sample__name {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text);
+    }
+    [data-preview="typography"] .typo-font-sample__text {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    [data-preview="typography"] .typo-default-font {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+    /* Typography preview — use live-site rules; only disable clamp so edits are obvious. */
+    [data-preview="typography"] .page-title__main {
+      font-size: var(--type-page-main-size, 38px) !important;
+    }
+    [data-preview="typography"] .page-title__accent {
+      font-size: var(--type-page-accent-size, 26px) !important;
+    }
+    [data-preview="typography"] .typo-specimen__dialogue-box {
+      position: relative;
+      left: auto;
+      top: auto;
+      transform: none;
+      margin: 0;
+      max-width: min(100%, 640px);
+      opacity: 1;
+      pointer-events: none;
+    }
+    [data-preview="typography"] .about-bio {
+      max-height: none;
+      overflow: visible;
+    }
+    [data-preview="typography"] .typo-role-spec {
+      margin: 0;
+    }
+    [data-preview="typography"] .typo-specimen__tip {
+      display: inline-block;
+      max-width: 100%;
+    }
+    [data-preview="typography"] .page-title { margin: 0; }
+    [data-preview="typography"] .music-tip {
+      position: relative;
+      left: auto;
+      bottom: auto;
+      margin: 0;
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+    }
+    [data-preview="typography"] .typo-specimen__dialogue {
+      position: relative;
+      min-height: 220px;
+      padding: 24px 0;
+    }
+    [data-preview="typography"] .typo-specimen__dialogue .vn-box {
+      position: relative;
+      left: auto;
+      top: auto;
+      transform: none;
+      margin: 0 auto;
+      max-width: min(100%, 640px);
+      opacity: 1;
+      pointer-events: none;
+    }
+    [data-preview="typography"] .typo-specimen__intro {
+      padding: 24px;
+      text-align: center;
+      background: rgba(4, 6, 11, 0.6);
+      border-radius: 12px;
+    }
+    [data-preview="typography"] .typo-specimen__intro .intro__line {
+      opacity: 1;
+      transform: none;
+    }
+    [data-preview="typography"] .typo-specimen__credit {
+      text-align: center;
+      padding: 8px 0;
+    }
+    [data-preview="typography"] .typo-specimen__credit .site-credit {
+      position: relative;
+      top: auto;
+      left: auto;
+      transform: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="preview-host">
+    <div data-preview="overlayLight" class="active">
+      <p class="preview-overlay-note">Light overlay — gallery, archive, hobby projects</p>
+    </div>
+    <div data-preview="overlayWriting">
+      <p class="preview-overlay-note">Writing / hobby overlay</p>
+    </div>
+    <div data-preview="overlayMusic">
+      <div class="music-overlay open" id="preview-music-overlay-full">
+        <div class="music-gallery">
+          <div class="cd-ring">
+            <div class="cd-ring__stage">
+              <div class="cd-ring__tip-anchor">
+                <div class="music-tip open" aria-hidden="true">
+                  <p class="music-tip__title">Playlist name</p>
+                  <p class="music-tip__text">Hover a CD to see this tooltip.</p>
+                </div>
+              </div>
+              <div class="cd-ring__well" aria-hidden="true"></div>
+              <div class="cd-ring__dial" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+        <div class="music-deck-center" data-music-controls></div>
+      </div>
+    </div>
+    <div data-preview="tooltip">
+      <div class="music-tip open" id="preview-music-tip">
+        <p class="music-tip__title">Playlist name</p>
+        <p class="music-tip__text">Short description shown above a focused CD — same panel as hobby and section tooltips.</p>
+      </div>
+    </div>
+    <div data-preview="contentPanel">
+      <div class="preview-content-panel">
+        <h2>About</h2>
+        <p>Sample bio text block — same panel styling as the About page scroll area.</p>
+      </div>
+    </div>
+    <div data-preview="contactBar">
+      <div class="about-contact preview-contact-bar">
+        <div class="about-socials">
+          <a href="#" onclick="return false">Instagram</a>
+          <a href="#" onclick="return false">Behance</a>
+          <a href="#" onclick="return false">LinkedIn</a>
+        </div>
+        <a class="about-message" href="#" onclick="return false">Send a message</a>
+      </div>
+    </div>
+    <div data-preview="projectPanel">
+      <div class="project-preview-wrap">
+        <header class="project-header">
+          <h1 class="project-title">Project title</h1>
+        </header>
+        <section class="project-desc">
+          <h2>About this project</h2>
+          <p>This is the about-project description panel that opens from a star in the night sky. Style its panel here, and its title and text under the Typography tab.</p>
+        </section>
+      </div>
+    </div>
+    <div data-preview="page-illustration"><p class="preview-page-note">Illustration gallery — full page background</p></div>
+    <div data-preview="page-archive"><p class="preview-page-note">Practice archive — full page background</p></div>
+    <div data-preview="page-multimedia"><p class="preview-page-note">Hobby projects — full page background</p></div>
+    <div data-preview="page-about"><p class="preview-page-note">About page — full page background</p></div>
+    <div data-preview="page-worldbuilding"><p class="preview-page-note">Night sky — full page background</p></div>
+    <div data-preview="page-project"><p class="preview-page-note">Project detail — full page background</p></div>
+    <div data-preview="miniPlayer">
+      <div class="mini-player visible" id="preview-mini-player">
+        <button type="button" class="mini-player__disc-btn" aria-label="Music player">
+          <span class="mini-player__disc cd-disc cd-disc--mini"><span class="cd-disc__face cd-disc__face--ph"></span><span class="cd-disc__shine"></span><span class="cd-disc__hole"></span></span>
+        </button>
+        <div class="mini-player__panel">
+          <p class="mini-player__track">Track title · Artist</p>
+          <p class="mini-player__playlist">Playlist name</p>
+          <div class="mini-player__controls" data-music-controls></div>
+        </div>
+      </div>
+    </div>
+    <div data-preview="musicDeck">
+      <div class="music-overlay open" id="preview-music-overlay">
+        <div class="music-gallery"></div>
+        <div class="music-deck-center" data-music-controls></div>
+      </div>
+    </div>
+    <div data-preview="musicIcons" id="preview-music-icons-wrap">
+      <div class="mini-player visible" id="preview-mini-player-icons">
+        <button type="button" class="mini-player__disc-btn" aria-label="Music player">
+          <span class="mini-player__disc cd-disc cd-disc--mini"><span class="cd-disc__face cd-disc__face--ph"></span><span class="cd-disc__shine"></span><span class="cd-disc__hole"></span></span>
+        </button>
+        <div class="mini-player__panel">
+          <p class="mini-player__track">Track title · Artist</p>
+          <p class="mini-player__playlist">Playlist name</p>
+          <div class="mini-player__controls" data-music-controls></div>
+        </div>
+      </div>
+      <div class="music-overlay open" id="preview-music-overlay-icons">
+        <div class="music-gallery"></div>
+        <div class="music-deck-center" data-music-controls></div>
+      </div>
+    </div>
+    <div data-preview="soundMixerToggle">
+      <div class="sound-mixer" style="position:absolute;bottom:24px;right:24px;">
+        <button type="button" class="sound-mixer__toggle" aria-expanded="false">
+          <span class="sound-mixer__icon" aria-hidden="true">♪</span>
+        </button>
+      </div>
+    </div>
+    <div data-preview="soundMixerPanel">
+      <div class="sound-mixer open" style="position:absolute;bottom:24px;right:24px;">
+        <button type="button" class="sound-mixer__toggle" aria-expanded="true">
+          <span class="sound-mixer__icon" aria-hidden="true">♪</span>
+        </button>
+        <div class="sound-mixer__panel" id="preview-sound-mixer-panel">
+          <p class="sound-mixer__title">Sound</p>
+          <label class="sound-mixer__row"><span>Master</span><input type="range" min="0" max="100" value="80"></label>
+          <label class="sound-mixer__row"><span>Rain &amp; ambience</span><input type="range" min="0" max="100" value="70"></label>
+          <label class="sound-mixer__row sound-mixer__row--check"><input type="checkbox"> Mute ambience</label>
+          <label class="sound-mixer__row"><span>Interactions</span><input type="range" min="0" max="100" value="90"></label>
+          <p class="sound-mixer__hint">Sounds start after your first tap or click on the page.</p>
+        </div>
+      </div>
+    </div>
+    <div data-preview="skyCompass">
+      <div class="sky-compass is-on" style="position:absolute;bottom:80px;right:24px;">
+        <div class="sky-compass__dial" aria-hidden="true"><span class="sky-compass__needle" style="transform:rotate(35deg)"></span></div>
+        <p class="sky-compass__label"><span class="sky-compass__hint">Nearest star</span><strong id="preview-compass-name">Lyra</strong></p>
+      </div>
+    </div>
+    <div data-preview="skyCompassDial">
+      <div class="sky-compass is-on" style="position:absolute;bottom:80px;right:24px;">
+        <div class="sky-compass__dial" aria-hidden="true"><span class="sky-compass__needle" style="transform:rotate(-20deg)"></span></div>
+        <p class="sky-compass__label"><span class="sky-compass__hint">Nearest star</span><strong>Orion</strong></p>
+      </div>
+    </div>
+    <div data-preview="siteLogo">
+      <a href="#" class="site-logo" onclick="return false">Logo</a>
+    </div>
+    <div data-preview="intro">
+      <div class="intro show-logo show-line" id="intro">
+        <div class="intro__rain" id="intro-rain" hidden aria-hidden="true"></div>
+        <div class="intro__logo" id="intro-logo"><span>LOGO</span></div>
+        <p class="intro__line" id="intro-line">Intro line</p>
+      </div>
+    </div>
+    <div data-preview="dialogue">
+      <div class="dialogue-preview-shell">
+        <div class="vn-scrim open"></div>
+        <div class="vn-stage open">
+          <div class="vn-box open has-fixed-size" id="vn-box">
+            <div class="vn-box__art" aria-hidden="true">
+              <img class="vn-box__bg" id="vn-ui-bg" alt="">
+            </div>
+            <div class="vn-box__content">
+              <div class="vn-face" aria-hidden="true">
+                <img class="vn-face__img" id="vn-face-img" alt="">
+              </div>
+              <div class="vn-text">
+                <p class="vn-line" id="vn-line">…</p>
+                <div class="vn-actions">
+                  <button type="button" id="vn-hints">Where do you want to go?</button>
+                  <button type="button" id="vn-about">Who are you?</button>
+                  <button type="button" id="vn-dismiss">Nevermind</button>
+                  <button type="button" id="vn-thanks" class="vn-thanks" hidden>Thanks, I'll keep that in mind.</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div data-preview="titles">
+      <header class="page-title">
+        <p class="page-title__eyebrow" id="preview-page-eyebrow">Eyebrow</p>
+        <h1 class="page-title__main" id="preview-page-main">Main</h1>
+        <span class="page-title__accent" id="preview-page-accent">accent</span>
+      </header>
+    </div>
+    <div data-preview="typography">
+      <div class="typo-specimen__scroll">
+        <section class="typo-specimen__section" data-typo-section="font-library">
+          <p class="typo-specimen__label">Font library</p>
+          <div id="typo-font-library" class="typo-font-library"></div>
+        </section>
+        <section class="typo-specimen__section" data-typo-section="default-font">
+          <p class="typo-specimen__label">Default site font</p>
+          <p class="typo-default-font" id="typo-default-font">The quick brown fox jumps over the lazy dog.</p>
+        </section>
+        <section class="typo-specimen__section" data-typo-section="page-title-wording">
+          <p class="typo-specimen__label">Page title wording</p>
+          <header class="page-title">
+            <p class="page-title__eyebrow" id="typo-page-eyebrow">Frame</p>
+            <h1 class="page-title__main" id="typo-page-main">Illustration</h1>
+            <span class="page-title__accent" id="typo-page-accent">gallery</span>
+          </header>
+        </section>
+        <!-- Role specimens are generated by theme-preview.js in the SAME order as the
+             Typography editor (ThemeTypography.ROLE_KEYS) so each edit is easy to spot. -->
+        <div id="typo-role-specimens" class="typo-role-specimens"></div>
+      </div>
+    </div>
+  </div>
+  <script src="site/js/music-icons.js"></script>
+  <script src="site/js/sounds.js?v=3"></script>
+  <script src="site/js/gradient-utils.js?v=22"></script>
+  <script src="site/js/theme-typography.js?v=6"></script>
+  <script src="site/js/theme.js?v=23"></script>
+  <script src="site/js/theme-preview.js?v=19"></script>
+</body>
+</html>

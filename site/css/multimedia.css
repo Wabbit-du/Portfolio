@@ -1,0 +1,747 @@
+/* HOBBY PROJECTS — flat drawer; fixed tooltip above each object; click → gallery. */
+
+:root {
+  --drawer-wood-grain-h: repeating-linear-gradient(
+    90deg,
+    #3a2415 0px,
+    #4a2f1b 5px,
+    #38220f 11px,
+    #4d3018 18px,
+    #3a2415 26px
+  );
+  --drawer-wood-grain-inner: repeating-linear-gradient(
+    90deg,
+    #2a1a0e 0px,
+    #3a2415 4px,
+    #24160a 9px,
+    #342010 15px,
+    #2a1a0e 22px
+  );
+}
+
+.hobby-body .page-title--sky {
+  pointer-events: none;
+}
+
+.hobby-page {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--content-top, 200px) + 8px) clamp(12px, 3vw, 32px) calc(88px + env(safe-area-inset-bottom, 0px));
+  background: var(--page-multimedia-bg,
+    radial-gradient(ellipse at 50% -5%, rgba(60, 45, 30, 0.3), transparent 55%),
+    linear-gradient(180deg, #0d0b09, #070605));
+  z-index: 1;
+}
+
+.drawer-scene {
+  width: min(720px, 94vw);
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+  overflow: visible;
+}
+
+.drawer {
+  position: relative;
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 28px 50px rgba(0, 0, 0, 0.55);
+  background:
+    linear-gradient(180deg, rgba(255, 220, 170, 0.08), transparent 45%),
+    var(--drawer-wood-grain-h),
+    linear-gradient(180deg, #3d2816, #2a1a0e);
+}
+
+.drawer__well {
+  --cols: 2;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: 12px;
+  padding: 18px 18px 14px;
+  border-radius: 8px 8px 2px 2px;
+  overflow: visible;
+  background:
+    linear-gradient(180deg, rgba(255, 210, 160, 0.12), transparent 42%),
+    var(--drawer-wood-grain-inner),
+    linear-gradient(180deg, #3d2816, #24160c);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.4),
+    inset 0 4px 14px rgba(0, 0, 0, 0.5),
+    0 -1px 0 rgba(255, 210, 160, 0.12) inset,
+    0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.compartment {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: clamp(120px, 22vw, 168px);
+  aspect-ratio: 1 / 1;
+  border: none;
+  border-radius: 4px;
+  padding: 10px 8px 12px;
+  cursor: pointer;
+  overflow: visible;
+  background:
+    linear-gradient(180deg, rgba(255, 200, 140, 0.06), transparent 55%),
+    linear-gradient(180deg, #3f2b1a, #2a1c10);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.5),
+    inset 0 -1px 2px rgba(255, 200, 150, 0.07),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.compartment:hover,
+.compartment:focus-visible,
+.compartment.is-hover {
+  background:
+    linear-gradient(180deg, rgba(255, 210, 150, 0.12), transparent 50%),
+    linear-gradient(180deg, #4d3520, #322418);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.4),
+    inset 0 -1px 2px rgba(255, 210, 160, 0.12),
+    inset 0 0 0 1px rgba(255, 190, 120, 0.18),
+    0 0 18px rgba(255, 175, 90, 0.22),
+    0 0 36px rgba(255, 150, 60, 0.12);
+}
+
+/* object + tooltip anchor */
+.compartment__inner {
+  position: relative;
+  width: 78%;
+  height: 88%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  transform-origin: bottom center;
+  transition: transform 0.38s cubic-bezier(0.34, 1.25, 0.64, 1);
+}
+
+/* Tooltip beside the object — anchored to compartment, not the tilting inner */
+.hobby-tip {
+  --hobby-tip-w: 240px;
+  --hobby-tip-h: 84px;
+  position: absolute;
+  top: 50%;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  z-index: 20;
+  width: var(--hobby-tip-w);
+  height: var(--hobby-tip-h);
+  margin: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  overflow: hidden;
+  background: var(--tooltip-bg, rgba(16, 21, 34, 0.97));
+  border-width: var(--tooltip-border-width, 1px);
+  border-style: var(--tooltip-border-style, solid);
+  border-color: var(--tooltip-border, var(--border));
+  border-radius: var(--tooltip-radius, 10px);
+  box-shadow: var(--tooltip-shadow, 0 14px 36px rgba(0, 0, 0, 0.55));
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease), visibility 0.2s var(--ease), transform 0.2s var(--ease);
+  transform: translateY(calc(-50% + 5px));
+}
+
+.compartment--tip-left .hobby-tip {
+  right: calc(100% + 14px);
+  left: auto;
+}
+
+.compartment--tip-right .hobby-tip {
+  left: calc(100% + 14px);
+  right: auto;
+}
+
+.compartment:hover .hobby-tip,
+.compartment:focus-visible .hobby-tip,
+.compartment.is-hover .hobby-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%);
+}
+
+.hobby-tip__title {
+  flex: 0 0 auto;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hobby-tip__text {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.compartment__art {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.compartment__art img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
+  transition: filter 0.38s var(--ease);
+}
+
+.compartment__ph {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px;
+  border: 2px dashed rgba(180, 140, 90, 0.35);
+  border-radius: 10px 10px 6px 6px;
+  background: linear-gradient(180deg, rgba(70, 48, 28, 0.65), rgba(45, 30, 18, 0.75));
+  color: rgba(220, 195, 155, 0.85);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  box-shadow: 0 8px 12px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s var(--ease), background 0.25s var(--ease), box-shadow 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .compartment:nth-child(odd):hover .compartment__inner,
+  .compartment:nth-child(odd):focus-visible .compartment__inner,
+  .compartment:nth-child(odd).is-hover .compartment__inner {
+    transform: translateY(-8px) scale(1.1) rotate(-3deg);
+  }
+  .compartment:nth-child(even):hover .compartment__inner,
+  .compartment:nth-child(even):focus-visible .compartment__inner,
+  .compartment:nth-child(even).is-hover .compartment__inner {
+    transform: translateY(-8px) scale(1.1) rotate(2.5deg);
+  }
+
+  .compartment:hover .compartment__ph,
+  .compartment:focus-visible .compartment__ph,
+  .compartment.is-hover .compartment__ph {
+    color: rgba(255, 225, 180, 0.95);
+    background: linear-gradient(180deg, rgba(90, 60, 35, 0.75), rgba(55, 36, 20, 0.85));
+    box-shadow:
+      0 10px 18px rgba(0, 0, 0, 0.45),
+      0 0 20px rgba(255, 185, 100, 0.45),
+      0 0 40px rgba(255, 160, 70, 0.28);
+  }
+  .compartment:hover .compartment__art img,
+  .compartment:focus-visible .compartment__art img,
+  .compartment.is-hover .compartment__art img {
+    filter:
+      drop-shadow(0 12px 18px rgba(0, 0, 0, 0.55))
+      drop-shadow(0 0 14px rgba(255, 215, 150, 0.85))
+      drop-shadow(0 0 28px rgba(255, 180, 90, 0.55))
+      drop-shadow(0 0 48px rgba(255, 150, 60, 0.32));
+  }
+}
+
+@media (hover: none) {
+  .compartment:active .compartment__inner {
+    transform: translateY(-4px) scale(1.05);
+  }
+}
+
+.drawer__front {
+  position: relative;
+  height: 56px;
+  pointer-events: none;
+  border-radius: 0 0 10px 10px;
+  background:
+    linear-gradient(180deg, rgba(255, 220, 170, 0.18), transparent 42%),
+    var(--drawer-wood-grain-h),
+    linear-gradient(180deg, #5a3820, #3a2415 55%, #2c1b0e);
+  box-shadow:
+    0 14px 24px rgba(0, 0, 0, 0.45),
+    inset 0 2px 0 rgba(255, 210, 160, 0.28),
+    inset 0 -6px 10px rgba(0, 0, 0, 0.42);
+}
+.drawer__handle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 120px;
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #c9ccd4, #888d98 60%, #6c707a);
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.hobby-loading,
+.hobby-empty {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--muted);
+  font-size: 13px;
+  font-style: italic;
+  text-align: center;
+  z-index: 3;
+}
+.hobby-prompt {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ---------- IMAGE GALLERY (polaroids) ---------- */
+.poldeck,
+.textdeck {
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  padding: 80px 0 64px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease), visibility 0.35s var(--ease);
+  overflow: hidden;
+}
+.poldeck {
+  background:
+    linear-gradient(180deg, rgba(10, 8, 6, 0.68), rgba(6, 5, 4, 0.72)),
+    repeating-linear-gradient(
+      90deg,
+      rgba(42, 28, 16, 0.42) 0,
+      rgba(52, 35, 15, 0.42) 12px,
+      rgba(40, 26, 13, 0.42) 26px,
+      rgba(52, 35, 15, 0.42) 40px
+    );
+}
+.textdeck {
+  background:
+    var(--overlay-bg-writing),
+    radial-gradient(ellipse at 50% 0%, rgba(107, 140, 255, 0.06), transparent 55%);
+}
+.poldeck.open,
+.textdeck.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.poldeck__title,
+.textdeck__title {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font);
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.poldeck__rail,
+.textdeck__rail {
+  display: flex;
+  gap: 32px;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 28px 8vw;
+  scroll-snap-type: x proximity;
+  cursor: grab;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Polaroids: drag / swipe only — no visible scrollbar; never stretch cards to rail height */
+.poldeck__rail {
+  align-items: center;
+  align-content: center;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  touch-action: none;
+}
+
+.textdeck__rail {
+  align-items: stretch;
+}
+.poldeck__rail::-webkit-scrollbar {
+  display: none;
+}
+
+.textdeck__rail {
+  scrollbar-width: thin;
+}
+
+.poldeck__rail.is-grabbing,
+.textdeck__rail.is-grabbing {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+
+.pol {
+  flex: 0 0 auto;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  width: clamp(220px, 30vw, 320px);
+  background: #f6f4ee;
+  padding: 16px;
+  border-radius: 3px;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.6);
+  scroll-snap-align: center;
+  transform: rotate(var(--rot, 0deg));
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  user-select: none;
+  -webkit-user-drag: none;
+  touch-action: none;
+}
+.pol:hover {
+  transform: rotate(0deg) translateY(-8px) scale(1.02);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7);
+}
+.pol__img {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #ddd;
+  overflow: hidden;
+}
+.pol__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+.pol__img-ph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  font-size: 12px;
+  background: repeating-linear-gradient(45deg, #e4e4ea, #e4e4ea 10px, #dcdce6 10px, #dcdce6 20px);
+}
+/* Fixed caption strip — same frame height with or without text */
+.pol__cap {
+  flex: 0 0 56px;
+  min-height: 56px;
+  margin: 12px 0 0;
+  padding: 0;
+  text-align: center;
+  color: #3a3a3a;
+  font-family: var(--font);
+  overflow: hidden;
+}
+.pol__cap strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.pol__cap span {
+  font-size: 11px;
+  color: #6a6a6a;
+  line-height: 1.4;
+}
+
+/* writing — scrollable text blocks (sideways between pieces) */
+.writ-block {
+  flex: 0 0 auto;
+  width: clamp(300px, 42vw, 420px);
+  height: min(520px, 72vh);
+  display: flex;
+  flex-direction: column;
+  padding: 22px 26px 20px;
+  background: #f4f1e8;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 4px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
+  scroll-snap-align: center;
+  color: #2a2a2a;
+  font-family: var(--font);
+}
+.writ-block__title {
+  flex: 0 0 auto;
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #1a1a22;
+}
+.writ-block__meta {
+  flex: 0 0 auto;
+  margin: 0 0 12px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: #6a6a72;
+}
+.writ-block__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  overflow-y: auto;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  scrollbar-width: thin;
+  color: #333;
+}
+.writ-block__body em {
+  color: #888;
+  font-style: italic;
+}
+
+.poldeck__empty,
+.textdeck__empty {
+  margin: 0;
+  text-align: center;
+  color: rgba(246, 244, 238, 0.7);
+  font-style: italic;
+}
+
+/* ---------- responsive: drawer + overlays ---------- */
+@media (max-width: 900px) {
+  .hobby-page {
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding:
+      calc(var(--content-top, 168px) + 6px)
+      max(12px, env(safe-area-inset-right, 0px))
+      calc(84px + env(safe-area-inset-bottom, 0px))
+      max(12px, env(safe-area-inset-left, 0px));
+  }
+
+  .drawer-scene {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .drawer__well {
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .drawer__front {
+    height: 48px;
+  }
+
+  .drawer__handle {
+    width: min(100px, 42vw);
+    height: 12px;
+  }
+
+  .hobby-prompt {
+    left: max(16px, env(safe-area-inset-left, 0px));
+    right: max(16px, env(safe-area-inset-right, 0px));
+    width: auto;
+    max-width: none;
+    transform: none;
+    font-size: 12px;
+    line-height: 1.45;
+    padding: 0 4px;
+  }
+}
+
+@media (max-width: 720px) {
+  .drawer__well {
+    grid-template-columns: 1fr !important;
+  }
+
+  .compartment {
+    min-height: clamp(108px, 32vw, 150px);
+    aspect-ratio: 1.15 / 1;
+  }
+
+  .compartment__inner {
+    width: 72%;
+    height: 86%;
+  }
+
+  /* Single-column drawer: center tooltip below object (stays level, clears title) */
+  .compartment--tip-left .hobby-tip,
+  .compartment--tip-right .hobby-tip {
+    --hobby-tip-w: min(280px, calc(100vw - 48px));
+    --hobby-tip-h: min(100px, 28vh);
+    top: calc(100% + 10px);
+    left: 50%;
+    right: auto;
+    margin-left: calc(var(--hobby-tip-w) / -2);
+    transform: translateY(4px);
+  }
+
+  .compartment:hover .hobby-tip,
+  .compartment:focus-visible .hobby-tip,
+  .compartment.is-hover .hobby-tip {
+    transform: translateY(0);
+  }
+
+  .poldeck,
+  .textdeck {
+    justify-content: flex-start;
+    gap: 12px;
+    padding:
+      calc(52px + env(safe-area-inset-top, 0px))
+      0
+      calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .poldeck__title,
+  .textdeck__title {
+    flex: 0 0 auto;
+    font-size: 16px;
+    padding: 0 16px;
+    line-height: 1.35;
+  }
+
+  .poldeck__rail,
+  .textdeck__rail {
+    padding: 12px max(16px, env(safe-area-inset-left, 0px));
+    gap: 20px;
+  }
+
+  .textdeck__rail {
+    align-items: stretch;
+  }
+
+  .pol {
+    width: min(240px, 76vw);
+    padding: 14px;
+  }
+
+  .pol__cap {
+    flex-basis: 48px;
+    min-height: 48px;
+    margin-top: 10px;
+  }
+
+  .pol__cap strong {
+    font-size: 13px;
+  }
+
+  .writ-block {
+    width: min(300px, 88vw);
+    height: min(420px, 58vh);
+    padding: 18px 18px 16px;
+  }
+
+  .writ-block__title {
+    font-size: 15px;
+  }
+
+  .writ-block__body {
+    font-size: 13px;
+  }
+
+  .textdeck__rail {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    touch-action: none;
+  }
+
+  .textdeck__rail::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .hobby-page {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .drawer__well {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .compartment {
+    min-height: clamp(96px, 36vw, 132px);
+    padding: 8px 6px 10px;
+  }
+
+  .compartment__ph {
+    font-size: 10px;
+  }
+
+  .pol {
+    width: min(220px, 82vw);
+  }
+
+  .writ-block {
+    width: min(280px, 92vw);
+    height: min(380px, 54vh);
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .hobby-page {
+    padding-top: calc(var(--content-top, 120px) + 4px);
+    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .drawer__well {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .compartment {
+    min-height: 88px;
+    aspect-ratio: 1 / 1;
+  }
+
+  .drawer__front {
+    height: 40px;
+  }
+
+  .hobby-prompt {
+    display: none;
+  }
+
+  .poldeck,
+  .textdeck {
+    padding-top: calc(40px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .writ-block {
+    height: min(320px, 78vh);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compartment, .compartment__inner, .compartment__ph, .compartment__art img, .pol, .hobby-tip { transition: none; }
+}

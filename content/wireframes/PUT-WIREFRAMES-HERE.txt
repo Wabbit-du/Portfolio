@@ -1,0 +1,5 @@
+Drop wireframes, mockups, or reference photos here before we build the full site.
+
+Formats: PNG, JPG, PDF, Figma exports — anything you have.
+
+Not published to the web; just for building the layout later.

@@ -1,0 +1,83 @@
+{
+  "drawer": {
+    "columns": 0
+  },
+  "hobbies": [
+    {
+      "id": "writing",
+      "title": "Writing",
+      "object": "hobbies/writing/object.jpeg",
+      "description": "Stories, essays, and drafts — click to read pieces side by side.",
+      "order": 1,
+      "gallery": "text",
+      "texts": [
+        {
+          "title": "The Balancing Act",
+          "details": "",
+          "body": "THE BALANCING ACT\n“Never get so busy making a living that you forget to make a life.”\n-- Dolly Parton\nImagine working extremely hard to earn money. You're sitting in your penthouse\napartment, sipping whatever beverage you prefer, looking down at the world – life\ncouldn't be better. But then you look around: your phone has 0 notifications from friends\nand family, this is the first time you've relaxed in months and worst of all – you don't\neven know who you are anymore.\nI'm sure for at least a few of you, the situation I just described didn't really require much\nimagination to bring to life.\nSo, here's a hard truth for you: the concept of 'give and take' unfortunately, also applies\nto life. What I mean by this, is that life tends to take back a lot in return for the good\nthings it gives us. A promotion may mean that you barely get to see your friends and\nfamily anymore; a new project may mean that you'll have to skip a couple of meals, or\ncut out your gym time because you'll be too swamped with work to really care about\nyourself. A hectic schedule usually ends with a person losing a little bit of themselves at\na time. When's the last time you sat down for a good, healthy meal with a nice,\ninteresting book or person?\n(And a real person, mind you, not just you tap-tapping away at a screen while you\nmechanically shovel food into your mouth like some sort of robotic imitation of a\nhuman.)\nWhile you can't exactly beat life at its own game, you can however, stay standing with\nmost of your teeth intact by leading a balanced life.\nWhat is a balanced life, you ask? The basic definition is that all sectors of life like work,\nrelationships, health, well-being are all at equilibrium and you know what your priorities\nare. My definition is that you're simply a functioning, highly capable human being.\nI admit, it's not very easy being a functioning, highly capable human being all the time.\nEspecially not now. Being hit by truckloads of bad news almost every week can make a\nperson just want to switch off any semblance of thought and go into hibernation. But\nwhen you look at it in the long run, leading a balanced life is just a Good Thing To Do.\nYou can never start too late, not if you have the right motivation and determination to\ntake care of yourself.\nA couple of simple ways to start leading a balanced life include:\n• A balanced diet and adequate hydration. Pretty basic, but you'd be surprised how\n\nmany people just... forget to eat food and drink water. Good, nutritious food will\nboost your brain power like nothing else, allowing you to finish work faster and\nmore effectively, and water is amazing. I repeat, amazing. Hydrate yourself, my\nfriends.\n• Exercising regularly. Keeping your body in shape will keep your brain in shape.\nYou'll also be less prone to lethargy, demotivation and burnout.\n• Curbing your addictions. Some people think being addicted to coffee is a\npersonality trait, and it shows with the way their skin, sleep schedule and sanity\nare all messed up. The same goes for other addictions, such as alcohol, technology\nor drugs. It will be difficult at first, but you must find ways to help you manage\nand get rid of your addictions. Talk to people you know, and go to therapy. There's\nno shame in asking for help.\n• Detoxing yourself mentally and sleeping well. Sometimes, just put your phone\ndown. It's alright if you're not consuming media every second of the every day.\nSwitch off technology an hour before you go to bed and don't use your phone in\nbed, ever. It inhibits the production of melatonin, which is the hormone that\nmakes you feel tired. Using your phone in bed thus conditions your body to be on\nthe go even when you're trying to sleep. Meditate, go outside and feel the sun\nduring the day; you'll sleep like a baby at night.\n• Managing your time. Knowing when to do what is incredibly beneficial, and\nintegral when it comes to leading a balanced life. If you've been meaning to start a\nnew show, book, hobby, etc. but just can't seem to find the time, set an alarm for\nwhen you want to start an activity in the day, and when you want to end it. You'll\nautomatically start finding more time as you go along organising your day.\n• Setting goals. It's important to know that every step you take to leading a more\nbalanced life is important, and you should be happy even if the achievement is\nsmall. But while setting goals and following your dreams, it is important to know\nwhen to hold on and when to let go. Sometimes, there will be setbacks and\nfailures, but just know that these are often temporary and you'll get through it.\nTo give you some motivation to actually take care of yourself, I'd advise you to think of\nit like a tightrope performance. One misstep, any sign of imbalance... I hope you get\nwhere I'm going with this.\nAnd finally, just because life is one big circus, doesn't mean you should fall off the rope\n– only clowns do that."
+        }
+      ]
+    },
+    {
+      "id": "sculpting",
+      "title": "Sculpting",
+      "object": "hobbies/sculpting/object.jpeg",
+      "description": "Clay, wire, and mixed media sculpture.",
+      "order": 2,
+      "images": [
+        {
+          "src": "hobbies/sculpting/01.jpeg",
+          "title": "cat on couch",
+          "details": "silly boy"
+        },
+        {
+          "src": "hobbies/sculpting/02.jpeg",
+          "title": "",
+          "details": ""
+        },
+        {
+          "src": "hobbies/sculpting/03.jpeg",
+          "title": "",
+          "details": ""
+        },
+        {
+          "src": "hobbies/sculpting/04.png",
+          "title": "",
+          "details": ""
+        },
+        {
+          "src": "hobbies/sculpting/05.png",
+          "title": "",
+          "details": ""
+        },
+        {
+          "src": "hobbies/sculpting/06.png",
+          "title": "",
+          "details": ""
+        }
+      ]
+    },
+    {
+      "id": "jewellery-making",
+      "title": "Jewellery making",
+      "object": "",
+      "description": "Handmade jewellery and metalwork.",
+      "order": 3,
+      "images": []
+    },
+    {
+      "id": "embroidery",
+      "title": "Embroidery & stitching",
+      "object": "",
+      "description": "Embroidery, stitching, and textile pieces.",
+      "order": 4,
+      "images": [
+        {
+          "src": "hobbies/embroidery/01.jpg",
+          "title": "Piece title",
+          "details": "Optional note or year."
+        }
+      ]
+    }
+  ]
+}

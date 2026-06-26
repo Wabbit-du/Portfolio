@@ -1,0 +1,264 @@
+/* PROJECT PAGE — match-and-move star, card-stack gallery, scrollable description */
+
+.project-page {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--page-project-bg,
+    radial-gradient(ellipse at 18% 12%, rgba(40, 60, 120, 0.18), transparent 55%),
+    radial-gradient(ellipse at 80% 90%, rgba(60, 40, 90, 0.16), transparent 60%),
+    linear-gradient(180deg, var(--night-2), var(--night)));
+}
+
+/* faint starfield */
+.project-page::before {
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(1.5px 1.5px at 22% 28%, rgba(255,255,255,.35), transparent),
+    radial-gradient(1px 1px at 68% 62%, rgba(255,255,255,.28), transparent),
+    radial-gradient(1.5px 1.5px at 48% 82%, rgba(255,255,255,.22), transparent);
+  pointer-events: none;
+}
+
+/* header: star + title, top-left */
+.project-header {
+  position: absolute;
+  top: 48px;
+  left: 56px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.project-star {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(180, 200, 255, 0.5));
+  animation: star-twinkle 4.5s ease-in-out infinite;
+}
+
+.project-title {
+  margin: 0;
+  font-family: var(--type-project-title-font, var(--font));
+  font-size: var(--type-project-title-size, clamp(26px, 4vw, 44px));
+  font-weight: var(--type-project-title-weight, 400);
+  color: var(--type-project-title-color, var(--accent));
+  background-image: var(--type-project-title-fill, none);
+  -webkit-background-clip: text;
+  background-clip: text;
+  letter-spacing: var(--type-project-title-letter-spacing, 0.01em);
+}
+
+/* main two-column grid */
+.project-grid {
+  position: absolute;
+  inset: 132px 56px 56px 56px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+}
+
+/* LEFT — card gallery */
+.gallery {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 44px;
+}
+
+.card-stack {
+  position: relative;
+  width: min(70%, 360px);
+  aspect-ratio: 3 / 4;
+  touch-action: pan-y;
+  margin-bottom: 8px;
+}
+
+.card {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #e9e9ee;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  will-change: transform, opacity;
+  transition: transform 0.45s var(--ease), opacity 0.45s var(--ease);
+  user-select: none;
+}
+
+.card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+}
+
+.card__placeholder {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  color: #8a8aa0; font-size: 13px; text-align: center; padding: 16px;
+  background: repeating-linear-gradient(45deg, #e4e4ea, #e4e4ea 12px, #dcdce6 12px, #dcdce6 24px);
+}
+
+/* caption strip on the front card */
+.card__cap {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 14px 14px 12px;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.72));
+  color: #fff;
+  font-size: 13px;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+.card.is-front .card__cap { opacity: 1; }
+
+/* card counter below the stack */
+.gallery__count-wrap {
+  position: absolute;
+  bottom: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  pointer-events: none;
+}
+.gallery__count {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.gallery__hint {
+  position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+  font-size: 11px; color: var(--muted); white-space: nowrap; opacity: 0.7;
+}
+.gallery__empty { color: var(--muted); font-size: 13px; font-style: italic; }
+
+/* RIGHT — scrollable description */
+.project-desc {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 26px 28px;
+  background: var(--project-panel-bg, rgba(20, 26, 42, 0.55));
+  border-width: var(--project-panel-border-width, 1px);
+  border-style: var(--project-panel-border-style, solid);
+  border-color: var(--project-panel-border, var(--border));
+  border-radius: var(--project-panel-radius, 14px);
+  box-shadow: var(--project-panel-shadow, none);
+  scrollbar-width: thin;
+}
+.project-desc h2 {
+  margin: 0 0 12px;
+  font-family: var(--type-project-about-heading-font, var(--font));
+  font-size: var(--type-project-about-heading-size, 13px);
+  font-weight: var(--type-project-about-heading-weight, 600);
+  letter-spacing: var(--type-project-about-heading-letter-spacing, 0.14em);
+  text-transform: var(--type-project-about-heading-transform, uppercase);
+  color: var(--type-project-about-heading-color, var(--accent-soft));
+  background-image: var(--type-project-about-heading-fill, none);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.project-desc p {
+  margin: 0 0 14px;
+  font-family: var(--type-project-about-body-font, var(--font));
+  font-size: var(--type-project-about-body-size, 15px);
+  font-weight: var(--type-project-about-body-weight, 400);
+  line-height: var(--type-project-about-body-line-height, 1.75);
+  color: var(--type-project-about-body-color, var(--text));
+  background-image: var(--type-project-about-body-fill, none);
+  -webkit-background-clip: text;
+  background-clip: text;
+  white-space: pre-wrap;
+}
+
+/* page reveal: everything except the flying star starts hidden during transition */
+.project-page.is-arriving .project-header,
+.project-page.is-arriving .project-grid { opacity: 0; }
+.project-page .project-header,
+.project-page .project-grid {
+  transition: opacity 0.5s var(--ease) 0.05s, transform 0.5s var(--ease) 0.05s;
+}
+.project-page.reveal .project-header { opacity: 1; }
+.project-page.reveal .project-grid { opacity: 1; }
+.project-page.is-arriving .project-grid { transform: translateY(14px); }
+.project-page.reveal .project-grid { transform: translateY(0); }
+
+/* flying star used for the match-and-move transition */
+.fly-star {
+  position: fixed;
+  z-index: 60;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 0 12px rgba(200, 215, 255, 0.7));
+  transition: left 0.6s cubic-bezier(0.5, 0, 0.2, 1),
+              top 0.6s cubic-bezier(0.5, 0, 0.2, 1),
+              width 0.6s cubic-bezier(0.5, 0, 0.2, 1),
+              height 0.6s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+/* IMAGE LIGHTBOX (zoom + drag) */
+.imgbox {
+  position: fixed; inset: 0; z-index: 240;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--overlay-bg-light);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s var(--ease);
+}
+.imgbox.open { opacity: 1; pointer-events: auto; }
+
+.imgbox__stage {
+  position: relative;
+  width: 100%; height: 100%;
+  overflow: hidden;
+  cursor: grab;
+}
+.imgbox__stage.grabbing { cursor: grabbing; }
+.imgbox__img {
+  position: absolute; top: 50%; left: 50%;
+  transform-origin: center center;
+  max-width: none;
+  max-height: none;
+  object-fit: contain;
+  object-position: center center;
+  user-select: none; -webkit-user-drag: none;
+  will-change: transform;
+}
+
+.imgbox__zoom {
+  position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 246;
+  display: flex; gap: 8px;
+}
+.imgbox__zoom button {
+  width: 40px; height: 40px; border-radius: 8px;
+  border: 1px solid var(--border); background: rgba(18, 24, 40, 0.95);
+  color: var(--text); font-size: 18px; cursor: pointer; line-height: 1;
+}
+.imgbox__zoom button:hover { border-color: var(--accent-soft); }
+.imgbox__hint {
+  position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 246;
+  font-size: 11px; color: var(--muted); opacity: 0.7;
+}
+
+@media (max-width: 900px) {
+  .project-header { top: 28px; left: 24px; }
+  .project-grid { inset: 100px 24px 28px 24px; grid-template-columns: 1fr; gap: 24px; }
+  .project-page { position: relative; min-height: 100vh; overflow-y: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-star { animation: none; }
+  /* keep a brief move so the star still "lands" in place */
+  .fly-star {
+    transition: left 0.3s ease, top 0.3s ease, width 0.3s ease, height 0.3s ease;
+  }
+}

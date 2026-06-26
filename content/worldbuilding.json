@@ -1,0 +1,41 @@
+{
+  "projects": [
+    {
+      "id": "first-world",
+      "title": "First world",
+      "description": "This is the overall project description. It scrolls on the right side of the project page. Replace it with the story, process, and notes for this world. You can write as much as you like — the panel scrolls.",
+      "sky": { "x": 0.32, "y": 0.42, "size": 1 },
+      "cards": [
+        {
+          "src": "content/images/worldbuilding/first-world/card-01.jpg",
+          "title": "First image",
+          "description": "Caption / description for this image. Shown in the zoom view."
+        },
+        {
+          "src": "content/images/worldbuilding/first-world/card-02.jpg",
+          "title": "Second image",
+          "description": "Another caption."
+        },
+        {
+          "src": "content/images/worldbuilding/first-world/card-03.jpg",
+          "title": "Third image",
+          "description": "Drag the stack or use the arrows to flip between cards."
+        }
+      ]
+    },
+    {
+      "id": "second-world",
+      "title": "Second world",
+      "description": "Replace with your project text.",
+      "sky": { "x": 0.62, "y": 0.34, "size": 1.2 },
+      "cards": []
+    },
+    {
+      "id": "third-world",
+      "title": "Third world",
+      "description": "Replace with your project text.",
+      "sky": { "x": 0.7, "y": 0.66, "size": 0.85 },
+      "cards": []
+    }
+  ]
+}

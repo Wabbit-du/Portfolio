@@ -1,0 +1,666 @@
+/* CD overlay — upper semicircle ring, focus at 12 o'clock, deck below. */
+
+.music-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 0 36px;
+  background: var(--overlay-bg-music, rgba(5, 6, 8, 0.98));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease), visibility 0.35s var(--ease);
+}
+.music-overlay.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.music-gallery {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+}
+
+/* ---------- circular ring ---------- */
+.cd-ring {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: min(1100px, 100%);
+  height: min(72vh, 640px);
+  padding: 0 56px 8px;
+  touch-action: none;
+}
+
+.cd-ring__stage {
+  position: relative;
+  width: min(1040px, 98vw);
+  height: clamp(360px, 58vh, 520px);
+  margin: 0 auto;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.cd-ring__stage.is-grabbing {
+  cursor: grabbing;
+}
+.cd-ring__stage.is-dragging .cd-disc {
+  transition: none;
+}
+
+/* Glow well — CDs appear to rise from below */
+.cd-ring__well {
+  position: absolute;
+  left: 50%;
+  top: var(--dial-pivot-y, 90%);
+  width: min(520px, 78%);
+  height: clamp(100px, 18vh, 160px);
+  transform: translate(-50%, -35%);
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(
+      ellipse 85% 70% at 50% 85%,
+      rgba(140, 165, 230, 0.42) 0%,
+      rgba(70, 95, 160, 0.2) 38%,
+      rgba(20, 28, 48, 0.08) 62%,
+      transparent 78%
+    );
+  filter: blur(10px);
+}
+.cd-ring__well::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  width: 72%;
+  height: 28%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 100%,
+    rgba(0, 0, 0, 0.55) 0%,
+    transparent 72%
+  );
+  filter: blur(6px);
+}
+
+/* Semicircle guide — same center + radius as CD path */
+.cd-ring__dial {
+  position: absolute;
+  left: 50%;
+  top: var(--dial-pivot-y, 90%);
+  width: calc(var(--dial-r, 220px) * 2);
+  height: calc(var(--dial-r, 220px) * 2);
+  transform: translate(-50%, -50%);
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+  clip-path: inset(0 0 50% 0);
+  pointer-events: none;
+  z-index: 1;
+  box-sizing: border-box;
+}
+
+.cd-ring__track {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cd-disc {
+  --size: clamp(64px, 8.5vmin, 96px);
+  --scale: 0.85;
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(var(--scale));
+  transform-origin: center center;
+  transition:
+    left 0.4s var(--ease),
+    top 0.4s var(--ease),
+    transform 0.4s var(--ease),
+    filter 0.25s var(--ease);
+  filter: brightness(0.7);
+  z-index: 10;
+  -webkit-tap-highlight-color: transparent;
+}
+.cd-disc.is-focused {
+  --scale: 1.4;
+  filter: brightness(1.12);
+  box-shadow: 0 0 0 3px rgba(200, 210, 240, 0.35);
+  border-radius: 50%;
+}
+.cd-disc.is-active {
+  filter: brightness(1);
+}
+
+.cd-disc__face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.14),
+    0 0 0 5px rgba(0, 0, 0, 0.4),
+    0 16px 36px rgba(0, 0, 0, 0.6);
+  background:
+    conic-gradient(from 200deg, #c8d0e8, #98a8c8, #b8c0d8, #8898b8, #c8d0e8);
+}
+.cd-disc__face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cd-disc__face--ph {
+  background:
+    conic-gradient(from 120deg, #9eb4e8, #c8a8e8, #88d8c8, #e8c8a8, #9eb4e8);
+}
+.cd-disc__hole {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22%;
+  height: 22%;
+  margin: -11% 0 0 -11%;
+  border-radius: 50%;
+  z-index: 2;
+  background: radial-gradient(circle at 40% 35%, #1a2030, #06080e 70%);
+  pointer-events: none;
+}
+.cd-disc__shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    transparent 45%,
+    transparent 55%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+}
+
+/* tooltip — fixed above centre (12 o'clock) CD; matches hobby/section tooltips */
+.cd-ring__tip-anchor {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--dial-pivot-y, 90%) - var(--dial-r, 220px) - var(--tip-lift, 72px));
+  z-index: 25;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.music-tip {
+  --music-tip-w: 260px;
+  --music-tip-h: 88px;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: var(--music-tip-w);
+  height: var(--music-tip-h);
+  margin-left: calc(var(--music-tip-w) / -2);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  overflow: hidden;
+  background: var(--tooltip-bg, rgba(16, 21, 34, 0.97));
+  border-width: var(--tooltip-border-width, 1px);
+  border-style: var(--tooltip-border-style, solid);
+  border-color: var(--tooltip-border, var(--border));
+  border-radius: var(--tooltip-radius, 10px);
+  box-shadow: var(--tooltip-shadow, 0 14px 36px rgba(0, 0, 0, 0.55));
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease), visibility 0.2s var(--ease), transform 0.2s var(--ease);
+  transform: translateY(6px);
+}
+.music-tip.open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.music-tip__title {
+  flex: 0 0 auto;
+  margin: 0;
+  font-family: var(--type-tooltip-title-font, var(--font));
+  font-size: var(--type-tooltip-title-size, 13px);
+  font-weight: var(--type-tooltip-title-weight, 600);
+  line-height: 1.25;
+  color: var(--type-tooltip-title-color, var(--text));
+  background-image: var(--type-tooltip-title-fill, none);
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.music-tip__text {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  font-family: var(--type-tooltip-body-font, var(--font));
+  font-size: var(--type-tooltip-body-size, 11px);
+  font-weight: var(--type-tooltip-body-weight, 400);
+  line-height: var(--type-tooltip-body-line-height, 1.45);
+  color: var(--type-tooltip-body-color, var(--muted));
+  background-image: var(--type-tooltip-body-fill, none);
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-align: center;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* player controls — screen centre, inside the well */
+.music-deck-center {
+  position: fixed;
+  left: 50%;
+  top: 62%;
+  transform: translate(-50%, -50%);
+  z-index: 215;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  border-radius: var(--music-deck-radius, 14px);
+  background: var(--music-deck-bg, rgba(8, 10, 18, 0.72));
+  border-width: var(--music-deck-border-width, 1px);
+  border-style: var(--music-deck-border-style, solid);
+  border-color: var(--music-deck-border, rgba(255, 255, 255, 0.08));
+  box-shadow: var(--music-deck-shadow, none);
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+.music-controls__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  min-width: 240px;
+}
+.music-controls__row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.music-overlay:not(.open) .music-deck-center {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.music-controls__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e8ecf4;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.music-controls__btn:hover,
+.music-controls__btn:focus-visible {
+  transform: scale(1.04);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+.music-controls__btn--icon {
+  min-width: 56px;
+}
+.music-controls__btn--play {
+  min-width: 64px;
+  min-height: 48px;
+}
+.music-controls__btn--play:hover,
+.music-controls__btn--play:focus-visible {
+  transform: scale(1.04);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+.music-controls__btn.is-on {
+  border-color: rgba(230, 236, 248, 0.75);
+  box-shadow: 0 0 0 2px rgba(230, 236, 248, 0.28);
+}
+/* When you add PNG/SVG icons: set src, remove [hidden], hide .music-controls__label */
+.music-controls__img {
+  display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+.music-controls__img:not([hidden]) + .music-controls__label,
+.music-controls__img:not([hidden]) + .music-volume__glyph {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+.music-volume__glyph {
+  pointer-events: none;
+  line-height: 1;
+}
+.music-controls__label {
+  pointer-events: none;
+}
+
+.music-volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.music-volume__btn {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e8ecf4;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.music-volume__btn:hover,
+.music-volume__btn:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+.music-volume__track {
+  flex: 1 1 auto;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.music-volume__fill {
+  height: 100%;
+  width: 75%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(143, 168, 255, 0.85), rgba(200, 210, 240, 0.95));
+  transition: width 0.15s ease;
+}
+
+/* rotate ring — prev / next */
+.cd-ring__nudge {
+  position: absolute;
+  top: 38%;
+  transform: translateY(-50%);
+  width: 52px;
+  height: 52px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(40, 44, 56, 0.9);
+  color: #e8ecf4;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.cd-ring__nudge--prev {
+  left: 0;
+}
+.cd-ring__nudge--next {
+  right: 0;
+}
+.cd-ring__nudge:hover,
+.cd-ring__nudge:focus-visible {
+  background: rgba(70, 78, 100, 0.95);
+  transform: translateY(-50%) scale(1.05);
+}
+
+/* Same pattern as night sky (.sky-prompt + .subtle-prompt in room.css) */
+.music-prompt {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 214;
+  text-align: center;
+  pointer-events: auto;
+}
+.music-overlay:not(.open) .music-prompt {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ---------- mini player — top-right chrome; position via responsive.css vars ---------- */
+.mini-player {
+  position: fixed;
+  top: var(--mini-player-top, 6px);
+  right: var(--mini-player-right, 10px);
+  z-index: 110;
+  display: none;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  max-width: min(360px, calc(100vw - 88px));
+}
+.mini-player.visible {
+  display: flex;
+}
+
+.mini-player__disc-btn {
+  flex: 0 0 auto;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  overflow: visible;
+  box-shadow: none;
+  transition: transform 0.3s var(--ease);
+}
+.mini-player__disc-btn:hover,
+.mini-player__disc-btn:focus-visible {
+  transform: scale(1.06);
+}
+.cd-disc--mini {
+  --size: 50px;
+  position: relative;
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  left: auto;
+  top: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: inherit;
+  pointer-events: none;
+  transform: none;
+  filter: brightness(1);
+  opacity: 1;
+  transition: none;
+  box-shadow: none;
+}
+.cd-disc--mini .cd-disc__face {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+.cd-disc--mini.is-focused {
+  box-shadow: none;
+}
+.mini-player.is-playing .cd-disc--mini {
+  animation: cd-spin 5s linear infinite;
+}
+.mini-player:not(.is-playing) .cd-disc--mini {
+  animation: none;
+}
+@keyframes cd-spin {
+  to { transform: rotate(360deg); }
+}
+
+.mini-player__panel {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 0;
+  max-width: 0;
+  margin-right: 0;
+  padding: 0;
+  overflow: hidden;
+  opacity: 0;
+  border-radius: var(--mini-player-panel-radius, 10px);
+  background: var(--mini-player-panel-bg, rgba(16, 21, 34, 0.96));
+  border-width: var(--mini-player-panel-border-width, 1px);
+  border-style: var(--mini-player-panel-border-style, solid);
+  border-color: var(--mini-player-panel-border, transparent);
+  box-shadow: var(--mini-player-panel-shadow, none);
+  transition:
+    width 0.28s var(--ease),
+    max-width 0.28s var(--ease),
+    margin 0.28s var(--ease),
+    padding 0.28s var(--ease),
+    opacity 0.22s var(--ease),
+    border-color 0.22s var(--ease);
+}
+.mini-player:hover .mini-player__panel,
+.mini-player:focus-within .mini-player__panel {
+  width: 220px;
+  max-width: min(220px, calc(100vw - 72px));
+  margin-right: 8px;
+  padding: 8px 10px;
+  opacity: 1;
+  border-color: var(--mini-player-panel-border, var(--border));
+}
+
+.mini-player__track {
+  margin: 0;
+  font-family: var(--type-mini-track-font, var(--font));
+  font-size: var(--type-mini-track-size, 10px);
+  font-weight: var(--type-mini-track-weight, 600);
+  color: var(--type-mini-track-color, var(--text));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mini-player__playlist {
+  margin: 0;
+  font-family: var(--type-mini-meta-font, var(--font));
+  font-size: var(--type-mini-meta-size, 9px);
+  font-weight: var(--type-mini-meta-weight, 400);
+  color: var(--type-mini-meta-color, var(--muted));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mini-player__controls {
+  width: 100%;
+}
+.mini-player__controls .music-controls__stack--mini {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+.mini-player__controls .music-controls__row {
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 4px;
+}
+.mini-player__controls .music-volume {
+  width: 100%;
+  gap: 4px;
+}
+.mini-player__controls .music-controls__btn {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  min-width: 30px;
+  min-height: 28px;
+  padding: 4px 5px;
+  font-size: 7px;
+  flex-shrink: 0;
+}
+.mini-player__controls .music-controls__btn--icon {
+  min-width: 30px;
+}
+.mini-player__controls .music-controls__btn--play {
+  min-width: 32px;
+  min-height: 30px;
+  border-radius: 50%;
+}
+.mini-player__controls .music-volume__btn {
+  width: 22px;
+  height: 22px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.mini-player__controls .music-volume__track {
+  height: 4px;
+  min-width: 28px;
+}
+
+@media (max-width: 640px) {
+  .music-tip {
+    --music-tip-w: min(260px, 78vw);
+  }
+  .cd-ring {
+    padding: 0 8px;
+  }
+  .cd-ring__nudge {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+  }
+  .cd-ring__nudge--prev {
+    left: 4px;
+  }
+  .cd-ring__nudge--next {
+    right: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cd-disc { transition: none; }
+  .mini-player.is-playing .cd-disc--mini { animation: none; }
+  .mini-player__panel { transition: none; }
+}

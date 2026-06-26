@@ -1,0 +1,141 @@
+/* Google Fonts — loaded via <link> in each page head (see PERFORMANCE.md). */
+
+:root {
+  --font: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+}
+
+html,
+body,
+h1,
+h2,
+h3 {
+  font-family: var(--font);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Page titles — text (swap for image when ready; see content/images/titles/README.md) */
+.page-title {
+  margin: 0 0 28px;
+  max-width: 720px;
+}
+
+.page-title__eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--type-page-eyebrow-font, var(--font));
+  font-size: var(--type-page-eyebrow-size, var(--page-eyebrow-size, 11px));
+  font-weight: var(--type-page-eyebrow-weight, var(--page-eyebrow-weight, 600));
+  letter-spacing: var(--type-page-eyebrow-letter-spacing, 0.18em);
+  text-transform: var(--type-page-eyebrow-transform, uppercase);
+  color: var(--type-page-eyebrow-color, var(--page-eyebrow-color, rgba(200, 210, 235, 0.5)));
+  background-image: var(--type-page-eyebrow-fill, none);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.page-title__main {
+  margin: 0;
+  font-family: var(--type-page-main-font, var(--font));
+  font-size: clamp(1.2rem, 3.5vw, var(--type-page-main-size, var(--page-main-size, 2.4rem)));
+  font-weight: var(--type-page-main-weight, var(--page-main-weight, 600));
+  line-height: 1.15;
+  color: var(--type-page-main-color, var(--page-main-color, #f4f6fc));
+  background-image: var(--type-page-main-fill, none);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.page-title__accent {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--type-page-accent-font, var(--font));
+  font-size: clamp(1rem, 2.8vw, var(--type-page-accent-size, var(--page-accent-size, 1.6rem)));
+  font-weight: var(--type-page-accent-weight, var(--page-accent-weight, 400));
+  color: var(--type-page-accent-color, var(--page-accent-color, rgba(220, 228, 245, 0.75)));
+  background-image: var(--type-page-accent-fill, none);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Image title (your custom typography as PNG) */
+.page-title__img {
+  display: block;
+  max-width: min(100%, 520px);
+  height: auto;
+  margin: 0;
+}
+
+.page-title--sky {
+  position: fixed;
+  top: var(--page-title-top, 84px);
+  left: calc(var(--page-pad-x, 28px) + var(--safe-left, 0px));
+  z-index: 15;
+  margin: 0;
+  pointer-events: none;
+  max-width: min(520px, calc(100vw - var(--page-pad-x, 28px) - var(--page-pad-x, 28px) - var(--safe-left, 0px) - var(--safe-right, 0px) - 96px));
+}
+
+.page-title--sky .page-title__img {
+  max-width: min(80vw, 400px);
+}
+
+.section .lede,
+.copy,
+.overlay-panel p,
+.overlay-panel li,
+.overlay-panel h2,
+.overlay-panel button {
+  font-family: var(--type-body-font, var(--font));
+}
+
+.section .lede {
+  font-size: var(--type-body-size, 15px);
+  line-height: var(--type-body-line-height, 1.65);
+  color: var(--type-body-color, var(--muted));
+  background-image: var(--type-body-fill, none);
+  -webkit-background-clip: text;
+  background-clip: text;
+  margin: 0 0 32px;
+  max-width: 540px;
+}
+
+.overlay-back {
+  font-family: var(--type-overlay-back-font, var(--font));
+  font-size: var(--type-overlay-back-size, 13px);
+  font-weight: var(--type-overlay-back-weight, 500);
+  color: var(--type-overlay-back-color, var(--muted));
+  background-image: var(--type-overlay-back-fill, none);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.overlay-panel h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin: 0 0 14px;
+}
+
+/* Subtle prompts (room hints, music ring, gallery) */
+.subtle-prompt {
+  font-family: var(--type-subtle-prompt-font, var(--font));
+  font-size: var(--type-subtle-prompt-size, 11px);
+  font-weight: var(--type-subtle-prompt-weight, 500);
+  letter-spacing: var(--type-subtle-prompt-letter-spacing, 0.16em);
+  text-transform: var(--type-subtle-prompt-transform, uppercase);
+  color: var(--type-subtle-prompt-color, var(--muted));
+  background-image: var(--type-subtle-prompt-fill, none);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.site-credit {
+  font-family: var(--type-site-credit-font, var(--font));
+  font-size: var(--type-site-credit-size, 11px);
+  font-weight: var(--type-site-credit-weight, 500);
+  letter-spacing: var(--type-site-credit-letter-spacing, 0.16em);
+  text-transform: var(--type-site-credit-transform, uppercase);
+  color: var(--type-site-credit-color, var(--muted));
+  background-image: var(--type-site-credit-fill, none);
+  -webkit-background-clip: text;
+  background-clip: text;
+}

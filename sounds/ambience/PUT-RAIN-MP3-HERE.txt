@@ -1,0 +1,1 @@
+Place looping rain MP3 here — e.g. `rain.mp3`, then set `src` in admin to `sounds/ambience/rain.mp3`.

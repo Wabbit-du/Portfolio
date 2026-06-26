@@ -1,0 +1,3 @@
+Optional: shelf background, icons, hero images, etc.
+
+The site (when built) will use paths from site.json or bookshelf.json pointing here.

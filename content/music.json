@@ -1,0 +1,74 @@
+{
+  "playlists": [
+    {
+      "id": "rainy-sketching",
+      "title": "Rainy sketching",
+      "description": "Soft beats and rain ambience for late-night drawing.",
+      "order": 1,
+      "tracks": []
+    },
+    {
+      "id": "late-night",
+      "title": "Late night",
+      "description": "Slower pieces — good for winding down after work.",
+      "order": 2,
+      "tracks": []
+    },
+    {
+      "id": "focus-loop",
+      "title": "Focus loop",
+      "description": "Instrumentals with almost no vocals.",
+      "order": 3,
+      "tracks": []
+    },
+    {
+      "id": "weekend-mix",
+      "title": "Weekend mix",
+      "description": "Louder, brighter tracks for cleaning the studio.",
+      "order": 4,
+      "tracks": []
+    },
+    {
+      "id": "coffee-warmup",
+      "title": "Coffee warmup",
+      "description": "Gentle morning loops while the kettle boils.",
+      "order": 5,
+      "tracks": []
+    },
+    {
+      "id": "ink-and-paper",
+      "title": "Ink & paper",
+      "description": "Sparse piano and pen-scratch samples.",
+      "order": 6,
+      "tracks": []
+    },
+    {
+      "id": "city-rain",
+      "title": "City rain",
+      "description": "Distant traffic under steady rainfall.",
+      "order": 7,
+      "tracks": []
+    },
+    {
+      "id": "neon-walk",
+      "title": "Neon walk",
+      "description": "Synth pads for imaginary night markets.",
+      "order": 8,
+      "tracks": []
+    },
+    {
+      "id": "studio-reset",
+      "title": "Studio reset",
+      "description": "Short interludes between big project pushes.",
+      "order": 9,
+      "tracks": []
+    },
+    {
+      "id": "sleepy-end",
+      "title": "Sleepy end",
+      "description": "Last tracks before closing the sketchbook.",
+      "order": 10,
+      "tracks": []
+    }
+  ]
+}

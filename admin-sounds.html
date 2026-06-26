@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin — Site sounds</title>
+  <link rel="stylesheet" href="assets/css/admin-responsive.css?v=1">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="assets/js/admin-upload.js?v=1"></script>
+  <style>
+    :root { --bg:#0b0f1a; --card:#141a2b; --line:#28324f; --accent:#8fa8ff; --text:#e8ecf4; --muted:#9aa8c4; }
+    * { box-sizing: border-box; }
+    body { margin:0; height:100vh; display:flex; font-family: ui-monospace, "Atkinson Hyperlegible Mono", monospace;
+      background: var(--bg); color: var(--text); overflow:hidden; }
+    .panel { width:400px; flex:0 0 400px; background:var(--card); border-right:1px solid var(--line);
+      padding:20px; overflow-y:auto; display:flex; flex-direction:column; gap:14px; min-height:0; }
+    .panel h1 { font-size:18px; margin:0; }
+    .hint { color:var(--muted); font-size:11px; line-height:1.5; margin:0; }
+    .btn { font:inherit; cursor:pointer; border-radius:8px; padding:9px 12px; border:1px solid var(--line);
+      background:#1b2236; color:var(--text); }
+    .btn:hover { border-color:var(--accent); }
+    .btn--accent { background:var(--accent); color:#0b0f1a; border-color:var(--accent); }
+    .btn--sm { padding:5px 9px; font-size:11px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; }
+    .row .btn { flex:1; min-width:100px; }
+    .field { display:flex; flex-direction:column; gap:4px; font-size:10px; letter-spacing:.06em;
+      text-transform:uppercase; color:var(--muted); }
+    .field input, .field select { font:inherit; font-size:12px; text-transform:none; letter-spacing:0;
+      color:var(--text); background:#0e1322; border:1px solid var(--line); border-radius:6px; padding:8px 10px; }
+    .field input[type=range] { padding:4px 0; border:none; background:transparent; }
+    .field--row { flex-direction:row; align-items:center; gap:8px; text-transform:none; font-size:12px; }
+    .tabs { display:flex; gap:4px; flex-wrap:wrap; }
+    .tab { font:inherit; cursor:pointer; padding:6px 9px; border-radius:7px; border:1px solid var(--line);
+      background:#1b2236; color:var(--muted); font-size:10px; }
+    .tab.sel { border-color:var(--accent); color:var(--text); background:#172038; }
+    .sound-item { padding:9px 11px; border:1px solid var(--line); border-radius:8px; cursor:pointer; font-size:12px; }
+    .sound-item.sel { border-color:var(--accent); background:#172038; }
+    .sound-item .meta { font-size:10px; color:var(--muted); margin-top:3px; }
+    .sound-item .badge { font-size:9px; color:var(--accent); letter-spacing:.08em; text-transform:uppercase; }
+    .sound-item.missing .badge { color:#ff9a9a; }
+    .selected-box { border:1px solid var(--line); border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:10px; }
+    .drop { border:1px dashed var(--line); border-radius:8px; padding:12px; text-align:center;
+      color:var(--muted); font-size:11px; cursor:pointer; }
+    .drop.has { border-style:solid; background:#0e1322; }
+    .divider { height:1px; background:var(--line); }
+    .sub-h { font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); margin:0; }
+    .back { color:var(--accent); text-decoration:none; font-size:12px; margin-top:auto; }
+    pre { background:#0e1322; border:1px solid var(--line); border-radius:8px; padding:8px; font-size:10px;
+      max-height:100px; overflow:auto; white-space:pre-wrap; }
+    .stage-wrap { flex:1; min-width:0; display:flex; flex-direction:column; padding:20px 24px; gap:14px; overflow:hidden; }
+    .mix-panel { border:1px solid var(--line); border-radius:12px; padding:18px; background:#0c101a; flex:1; min-height:0; overflow-y:auto; }
+    .mix-panel h2 { margin:0 0 6px; font-size:15px; }
+    .mix-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+    @media (max-width:720px) { .mix-grid { grid-template-columns:1fr; } }
+    .mix-card { border:1px solid var(--line); border-radius:10px; padding:12px; background:var(--card); }
+    .mix-card h3 { margin:0 0 8px; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); }
+    .vol-val { font-size:10px; color:var(--muted); float:right; text-transform:none; letter-spacing:0; }
+    .preview-btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .loop-status { font-size:11px; color:var(--muted); margin-top:8px; }
+    .loop-status.on { color:#88d8a8; }
+  </style>
+</head>
+<body class="admin-flex">
+  <aside class="panel">
+    <h1>Site sounds</h1>
+    <p class="hint">Upload MP3s for ambience loops (rain, room hum) and interaction effects (hovers, clicks, page turns). Use the <strong>live mix preview</strong> on the right to balance default volumes before export.</p>
+
+    <div class="tabs" id="tabs"></div>
+    <div id="list" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto"></div>
+
+    <div id="editor"><p class="hint" style="font-style:italic">Select a sound above.</p></div>
+
+    <div class="divider"></div>
+    <div class="row">
+      <button type="button" class="btn" id="import">Load current</button>
+      <button type="button" class="btn btn--accent" id="export">Export package</button>
+    </div>
+    <details><summary style="cursor:pointer;color:var(--accent);font-size:12px">Preview JSON</summary><pre id="json">—</pre></details>
+    <a class="back" href="admin.html">← Back to admin</a>
+  </aside>
+
+  <div class="stage-wrap">
+    <div class="mix-panel">
+      <h2>Live mix preview</h2>
+      <p class="hint">Adjust group defaults below, then play sounds to hear how they blend. This mirrors the visitor mixer (ambience vs interactions).</p>
+
+      <div class="mix-grid">
+        <div class="mix-card">
+          <h3>Ambience group <span class="vol-val" id="amb-val">40%</span></h3>
+          <input type="range" id="amb-group" min="0" max="100" value="40" style="width:100%">
+          <p class="hint" style="margin:8px 0 0">Rain loop + room hum (when uploaded &amp; enabled)</p>
+          <div class="preview-btns">
+            <button type="button" class="btn btn--sm" id="start-loops">Start ambience loops</button>
+            <button type="button" class="btn btn--sm" id="stop-loops">Stop loops</button>
+          </div>
+          <p class="loop-status" id="loop-status">Loops stopped</p>
+        </div>
+        <div class="mix-card">
+          <h3>Interactions group <span class="vol-val" id="int-val">65%</span></h3>
+          <input type="range" id="int-group" min="0" max="100" value="65" style="width:100%">
+          <p class="hint" style="margin:8px 0 0">Clicks, hovers, flips, overlays</p>
+          <div class="preview-btns">
+            <button type="button" class="btn btn--sm" id="test-ui">Test UI click</button>
+            <button type="button" class="btn btn--sm" id="test-flip">Test page turn</button>
+            <button type="button" class="btn btn--sm" id="test-cabinet">Test cabinet hover</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mix-card">
+        <h3>Selected sound</h3>
+        <p class="hint" id="preview-label">—</p>
+        <button type="button" class="btn btn--accent btn--sm" id="preview-play" disabled>▶ Play selected</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const listEl = document.getElementById("list");
+    const editor = document.getElementById("editor");
+    const jsonPre = document.getElementById("json");
+    const tabsEl = document.getElementById("tabs");
+
+    let data = null;
+    let selected = null;
+    let activeTab = "all";
+    let previewLoops = new Map();
+    let previewAudio = null;
+
+    const TAB_LABELS = {
+      all: "All",
+      ambience: "Ambience",
+      room: "Room",
+      ui: "UI",
+      music: "Music",
+      flipbook: "Flipbook",
+      archive: "Archive",
+      gallery: "Gallery",
+      multimedia: "Desk",
+      sky: "Night sky",
+      about: "About",
+      project: "Projects",
+    };
+
+    function extOf(name) {
+      const m = /\.([a-z0-9]+)$/i.exec(name || "");
+      return m ? m[1].toLowerCase() : "mp3";
+    }
+
+    function folderFor(sound) {
+      const parts = (sound.id || "misc").split(".");
+      if (parts[0] === "ambience") return "sounds/ambience";
+      if (parts[0] === "room") return "sounds/room";
+      if (parts[0] === "ui") return "sounds/ui";
+      if (parts[0] === "flipbook") return "sounds/flipbook";
+      if (parts[0] === "gallery") return "sounds/gallery";
+      if (parts[0] === "sky") return "sounds/sky";
+      if (parts[0] === "music") return "sounds/music-ui";
+      if (parts[0] === "archive") return "sounds/archive";
+      if (parts[0] === "multimedia") return "sounds/multimedia";
+      if (parts[0] === "about") return "sounds/about";
+      if (parts[0] === "project") return "sounds/project";
+      return "sounds/misc";
+    }
+
+    function exportPath(sound) {
+      if (sound._file) {
+        const ext = extOf(sound._file.name);
+        const base = sound.id.replace(/\./g, "-");
+        return `${folderFor(sound)}/${base}.${ext}`;
+      }
+      return sound.src || "";
+    }
+
+    function hasAudio(sound) {
+      return Boolean(sound._previewUrl || sound._file || sound.src);
+    }
+
+    function defaultData() {
+      return {
+        version: 1,
+        groups: {
+          ambience: { label: "Ambience (looping)", defaultVolume: 0.4 },
+          interactions: { label: "Interactions & UI", defaultVolume: 0.65 },
+        },
+        sounds: [],
+      };
+    }
+
+    function groupVol(group) {
+      return data?.groups?.[group]?.defaultVolume ?? 0.5;
+    }
+
+    function effectiveVol(sound) {
+      const g = sound.group || "interactions";
+      return (sound.volume ?? 0.5) * groupVol(g);
+    }
+
+    function playPreview(sound) {
+      stopPreviewOneShot();
+      const url = sound._previewUrl || sound.src;
+      if (!url) return;
+      previewAudio = new Audio(url);
+      previewAudio.volume = Math.min(1, effectiveVol(sound));
+      previewAudio.loop = Boolean(sound.loop);
+      previewAudio.play().catch(() => {});
+    }
+
+    function stopPreviewOneShot() {
+      if (previewAudio) {
+        previewAudio.pause();
+        previewAudio = null;
+      }
+    }
+
+    function stopPreviewLoops() {
+      previewLoops.forEach((a) => { a.pause(); });
+      previewLoops.clear();
+      document.getElementById("loop-status").textContent = "Loops stopped";
+      document.getElementById("loop-status").classList.remove("on");
+    }
+
+    function startPreviewLoops() {
+      stopPreviewLoops();
+      (data.sounds || []).forEach((s) => {
+        if (!s.loop || s.enabled === false) return;
+        const url = s._previewUrl || s.src;
+        if (!url) return;
+        const a = new Audio(url);
+        a.loop = true;
+        a.volume = Math.min(1, effectiveVol(s));
+        previewLoops.set(s.id, a);
+        a.play().catch(() => {});
+      });
+      if (previewLoops.size) {
+        document.getElementById("loop-status").textContent = previewLoops.size + " loop(s) playing";
+        document.getElementById("loop-status").classList.add("on");
+      }
+    }
+
+    function applyLoopVolumes() {
+      previewLoops.forEach((a, id) => {
+        const s = data.sounds.find((x) => x.id === id);
+        if (s) a.volume = Math.min(1, effectiveVol(s));
+      });
+    }
+
+    function playById(id) {
+      const s = data.sounds.find((x) => x.id === id);
+      if (s && hasAudio(s) && s.enabled !== false) playPreview(s);
+    }
+
+    function renderTabs() {
+      tabsEl.innerHTML = "";
+      ["all", "ambience", "room", "ui", "music", "flipbook", "archive", "gallery", "multimedia", "sky", "about", "project"].forEach((tab) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tab" + (activeTab === tab ? " sel" : "");
+        b.textContent = TAB_LABELS[tab];
+        b.addEventListener("click", () => { activeTab = tab; renderList(); });
+        tabsEl.appendChild(b);
+      });
+    }
+
+    function filteredSounds() {
+      if (activeTab === "all") return data.sounds;
+      return data.sounds.filter((s) => s.id.startsWith(activeTab + "."));
+    }
+
+    function renderList() {
+      listEl.innerHTML = "";
+      filteredSounds().forEach((s) => {
+        const item = document.createElement("div");
+        item.className = "sound-item" + (s === selected ? " sel" : "") + (hasAudio(s) ? "" : " missing");
+        item.innerHTML =
+          `<div>${esc(s.label || s.id)}</div>` +
+          `<div class="meta"><span class="badge">${hasAudio(s) ? (s.enabled === false ? "disabled" : "ready") : "no file"}</span> · ${s.id}</div>`;
+        item.addEventListener("click", () => { selected = s; renderList(); renderEditor(); updatePreviewLabel(); });
+        listEl.appendChild(item);
+      });
+    }
+
+    function renderEditor() {
+      if (!selected) {
+        editor.innerHTML = '<p class="hint" style="font-style:italic">Select a sound above.</p>';
+        document.getElementById("preview-play").disabled = true;
+        return;
+      }
+      const s = selected;
+      editor.innerHTML = "";
+      const box = document.createElement("div");
+      box.className = "selected-box";
+
+      const head = document.createElement("p");
+      head.className = "sub-h";
+      head.textContent = s.label || s.id;
+      box.appendChild(head);
+
+      const drop = document.createElement("div");
+      drop.className = "drop" + (hasAudio(s) ? " has" : "");
+      drop.textContent = hasAudio(s) ? "Click or drop to replace MP3" : "Drop MP3 here (or click)";
+      const fileIn = document.createElement("input");
+      fileIn.type = "file";
+      fileIn.accept = "audio/*";
+      fileIn.hidden = true;
+      drop.appendChild(fileIn);
+      AdminUpload.wirePicker(drop, fileIn, {
+        onPick: (files) => {
+          const f = files[0];
+          if (!f || !f.type.startsWith("audio/")) return;
+          s._file = f;
+          if (s._previewUrl?.startsWith("blob:")) URL.revokeObjectURL(s._previewUrl);
+          s._previewUrl = URL.createObjectURL(f);
+          s.enabled = true;
+          renderList();
+          renderEditor();
+          sync();
+        },
+      });
+      box.appendChild(drop);
+
+      if (hasAudio(s)) {
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.className = "btn btn--sm";
+        rm.textContent = "Remove audio";
+        rm.addEventListener("click", () => {
+          s._file = null;
+          if (s._previewUrl?.startsWith("blob:")) URL.revokeObjectURL(s._previewUrl);
+          s._previewUrl = "";
+          s.src = "";
+          s.enabled = false;
+          renderList();
+          renderEditor();
+          sync();
+        });
+        box.appendChild(rm);
+      }
+
+      const volWrap = document.createElement("label");
+      volWrap.className = "field";
+      volWrap.innerHTML = `Volume <span id="svol">${Math.round((s.volume ?? 0.5) * 100)}%</span>`;
+      const volIn = document.createElement("input");
+      volIn.type = "range";
+      volIn.min = "0";
+      volIn.max = "100";
+      volIn.value = String(Math.round((s.volume ?? 0.5) * 100));
+      volIn.addEventListener("input", () => {
+        s.volume = parseInt(volIn.value, 10) / 100;
+        volWrap.querySelector("#svol").textContent = volIn.value + "%";
+        applyLoopVolumes();
+        sync();
+      });
+      volWrap.appendChild(volIn);
+      box.appendChild(volWrap);
+
+      const en = document.createElement("label");
+      en.className = "field field--row";
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.checked = s.enabled !== false;
+      chk.addEventListener("change", () => { s.enabled = chk.checked; renderList(); sync(); });
+      en.appendChild(chk);
+      en.appendChild(document.createTextNode(" Enabled on site"));
+      box.appendChild(en);
+
+      if (s.loop) {
+        const pages = document.createElement("label");
+        pages.className = "field";
+        pages.textContent = "Play on pages";
+        const sel = document.createElement("select");
+        [["all", "All pages"], ["room", "Home room only"]].forEach(([v, t]) => {
+          const o = document.createElement("option");
+          o.value = v;
+          o.textContent = t;
+          const cur = (s.pages || ["all"])[0];
+          o.selected = cur === v;
+          sel.appendChild(o);
+        });
+        sel.addEventListener("change", () => {
+          s.pages = sel.value === "room" ? ["room"] : ["all"];
+          sync();
+        });
+        pages.appendChild(sel);
+        box.appendChild(pages);
+      }
+
+      const test = document.createElement("button");
+      test.type = "button";
+      test.className = "btn btn--accent btn--sm";
+      test.textContent = "▶ Test this sound";
+      test.disabled = !hasAudio(s);
+      test.addEventListener("click", () => playPreview(s));
+      box.appendChild(test);
+
+      editor.appendChild(box);
+      document.getElementById("preview-play").disabled = !hasAudio(s);
+      updatePreviewLabel();
+    }
+
+    function updatePreviewLabel() {
+      const el = document.getElementById("preview-label");
+      if (!selected) { el.textContent = "—"; return; }
+      el.textContent = (selected.label || selected.id) + " · effective " + Math.round(effectiveVol(selected) * 100) + "%";
+    }
+
+    function esc(s) {
+      const d = document.createElement("div");
+      d.textContent = s;
+      return d.innerHTML;
+    }
+
+    function exportData() {
+      return {
+        version: data.version || 1,
+        groups: JSON.parse(JSON.stringify(data.groups || {})),
+        sounds: (data.sounds || []).map((s) => {
+          const out = {
+            id: s.id,
+            label: s.label,
+            group: s.group,
+            src: s._file ? exportPath(s) : (s.src || ""),
+            volume: s.volume ?? 0.5,
+            enabled: s.enabled !== false && Boolean(s._file || s.src),
+          };
+          if (s.loop) out.loop = true;
+          if (s.pages) out.pages = s.pages;
+          if (s.trigger) out.trigger = s.trigger;
+          if (s.cooldownMs) out.cooldownMs = s.cooldownMs;
+          return out;
+        }),
+      };
+    }
+
+    function sync() {
+      jsonPre.textContent = JSON.stringify(exportData(), null, 2);
+      updatePreviewLabel();
+    }
+
+    function render() {
+      renderTabs();
+      renderList();
+      renderEditor();
+      sync();
+      const ag = document.getElementById("amb-group");
+      const ig = document.getElementById("int-group");
+      if (data?.groups?.ambience) ag.value = String(Math.round(data.groups.ambience.defaultVolume * 100));
+      if (data?.groups?.interactions) ig.value = String(Math.round(data.groups.interactions.defaultVolume * 100));
+      document.getElementById("amb-val").textContent = ag.value + "%";
+      document.getElementById("int-val").textContent = ig.value + "%";
+    }
+
+    function loadData(json) {
+      if (json && Array.isArray(json.sounds) && json.sounds.length) {
+        data = json;
+        finishLoad();
+        return;
+      }
+      fetch("sounds/catalog.json", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          data = j && j.sounds?.length ? j : defaultData();
+          finishLoad();
+        })
+        .catch(() => {
+          data = defaultData();
+          finishLoad();
+        });
+    }
+
+    function finishLoad() {
+      if (!data.groups) data.groups = defaultData().groups;
+      data.sounds.forEach((s) => {
+        if (s.enabled == null) s.enabled = Boolean(s.src);
+      });
+      selected = data.sounds[0] || null;
+      render();
+    }
+
+    document.getElementById("amb-group").addEventListener("input", (e) => {
+      data.groups.ambience.defaultVolume = parseInt(e.target.value, 10) / 100;
+      document.getElementById("amb-val").textContent = e.target.value + "%";
+      applyLoopVolumes();
+      sync();
+    });
+    document.getElementById("int-group").addEventListener("input", (e) => {
+      data.groups.interactions.defaultVolume = parseInt(e.target.value, 10) / 100;
+      document.getElementById("int-val").textContent = e.target.value + "%";
+      sync();
+    });
+
+    document.getElementById("start-loops").addEventListener("click", startPreviewLoops);
+    document.getElementById("stop-loops").addEventListener("click", stopPreviewLoops);
+    document.getElementById("preview-play").addEventListener("click", () => selected && playPreview(selected));
+    document.getElementById("test-ui").addEventListener("click", () => playById("ui.button.click"));
+    document.getElementById("test-flip").addEventListener("click", () => playById("flipbook.page-turn"));
+    document.getElementById("test-cabinet").addEventListener("click", () => playById("room.cabinet.hover"));
+
+    document.getElementById("export").addEventListener("click", async () => {
+      const zip = new JSZip();
+      const folder = zip.folder("sounds");
+      folder.file("catalog.json", JSON.stringify(exportData(), null, 2));
+      folder.file(
+        "README.txt",
+        "Site sounds package\n\nUnzip into your flipbook-project folder (merge/overwrite).\n\nAdds sounds/catalog.json and audio files.\nRe-upload the site to publish.\n"
+      );
+      (data.sounds || []).forEach((s) => {
+        if (s._file) folder.file(exportPath(s).replace(/^sounds\//, ""), s._file);
+      });
+      const blob = await zip.generateAsync({ type: "blob" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "sounds-package.zip";
+      a.click();
+    });
+
+    document.getElementById("import").addEventListener("click", async () => {
+      try {
+        const res = await fetch("sounds/catalog.json", { cache: "no-store" });
+        if (!res.ok) throw new Error();
+        loadData(await res.json());
+      } catch (_) {
+        alert("Could not load sounds/catalog.json");
+      }
+    });
+
+    loadData(null);
+  </script>
+</body>
+</html>

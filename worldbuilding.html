@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+  <title>Worldbuilding — Night Sky</title>
+  <link rel="stylesheet" href="site/css/room.css?v=28">
+  <link rel="stylesheet" href="site/css/music.css?v=20">
+  <link rel="stylesheet" href="site/css/responsive.css?v=3">
+  <link rel="stylesheet" href="site/css/sounds.css?v=4">
+  <script src="site/js/page-nav-head.js"></script>
+</head>
+<body data-page="worldbuilding">
+  <a href="index.html" class="site-logo">Logo</a>
+
+  <main class="sky-page">
+    <header class="page-title page-title--sky">
+      <p class="page-title__eyebrow">Window</p>
+      <h1 class="page-title__main">Night</h1>
+      <span class="page-title__accent">sky</span>
+    </header>
+    <div class="sky-wrap" id="sky-wrap"><div class="sky-inner" id="sky-inner"></div></div>
+    <div class="sky-prompt subtle-prompt" tabindex="0">drag to explore · hover a star</div>
+    <div class="sky-compass" id="sky-compass" aria-live="polite">
+      <div class="sky-compass__dial" aria-hidden="true"><span class="sky-compass__needle"></span></div>
+      <p class="sky-compass__label"><span class="sky-compass__hint">Nearest star</span><strong id="sky-compass-name"></strong></p>
+    </div>
+  </main>
+
+  <script src="site/js/core.js?v=9"></script>
+  <script src="site/js/sounds.js?v=3"></script>
+  <script src="site/js/theme-typography.js?v=6"></script>
+  <script src="site/js/gradient-utils.js?v=22"></script>
+  <script src="site/js/theme.js?v=23"></script>
+  <script src="site/js/page-titles.js?v=1"></script>
+  <script src="site/js/responsive.js?v=2"></script>
+  <script src="site/js/music-icons.js?v=16"></script>
+  <script src="site/js/music-player.js?v=17"></script>
+  <script src="site/js/section.js"></script>
+  <script>
+    (function () {
+      const wrap = document.getElementById("sky-wrap");
+      const inner = document.getElementById("sky-inner");
+      const compass = document.getElementById("sky-compass");
+      const compassNeedle = compass?.querySelector(".sky-compass__needle");
+      const compassName = document.getElementById("sky-compass-name");
+      function starIconSrc() {
+        const star = window.SiteTheme?.data?.sky?.star;
+        return star?.image || "content/images/sky/star.png";
+      }
+      let panX = 0, panY = 0, drag = false, moved = false, sx = 0, sy = 0, spx = 0, spy = 0;
+
+      function apply() { inner.style.transform = `translate(${panX}px, ${panY}px)`; }
+
+      function updateCompass() {
+        if (!compass || !compassNeedle) return;
+        const stars = [...inner.querySelectorAll(".star")];
+        if (!stars.length) {
+          compass.classList.remove("is-on");
+          return;
+        }
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight / 2;
+        let best = null;
+        let bestD = Infinity;
+        stars.forEach((s) => {
+          const r = s.getBoundingClientRect();
+          const sx = r.left + r.width / 2;
+          const sy = r.top + r.height / 2;
+          const d = Math.hypot(sx - cx, sy - cy);
+          if (d < bestD) {
+            bestD = d;
+            best = { sx, sy, name: s.getAttribute("aria-label") || "Star", d };
+          }
+        });
+        if (!best || best.d < 72) {
+          compass.classList.remove("is-on");
+          return;
+        }
+        const angle = (Math.atan2(best.sy - cy, best.sx - cx) * 180) / Math.PI + 90;
+        compassNeedle.style.transform = `rotate(${angle}deg)`;
+        if (compassName) compassName.textContent = best.name;
+        compass.classList.add("is-on");
+      }
+      wrap.addEventListener("pointerdown", (e) => {
+        // Don't pan (or capture the pointer) when pressing a star — that would steal its click.
+        if (e.target.closest(".star")) return;
+        drag = true; moved = false; sx = e.clientX; sy = e.clientY; spx = panX; spy = panY;
+      });
+      wrap.addEventListener("pointermove", (e) => {
+        if (!drag) return;
+        if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 4) moved = true;
+        panX = spx + (e.clientX - sx); panY = spy + (e.clientY - sy); apply(); updateCompass();
+      });
+      window.addEventListener("pointerup", () => { drag = false; updateCompass(); });
+      window.addEventListener("resize", updateCompass);
+
+      function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h + s.charCodeAt(i) * (i + 1)) % 997; return h / 997; }
+
+      /* Title on one top arc — full phrase, one direction, fades only */
+      function curvedTitleMarkup(title, ringId) {
+        const href = Site.escapeAttr(ringId);
+        const text = Site.escapeHtml(String(title).trim().replace(/ /g, "\u2009"));
+        if (!text) return "";
+        const path = `<path id="${href}" pathLength="100" d="M 58,118 A 62,62 0 0,1 182,118"/>`;
+        return `<div class="star__label" aria-hidden="true"><svg class="star__label-svg" viewBox="0 0 240 240"><defs>${path}</defs>
+          <text text-anchor="middle"><textPath href="#${href}" startOffset="50" method="align" spacing="auto">${text}</textPath></text>
+        </svg></div>`;
+      }
+
+      function makeStar(p, i, total) {
+        let x = p.sky?.x, y = p.sky?.y;
+        const size = p.sky?.size || 1;
+        if (x == null || y == null) {
+          const a = (i / Math.max(total, 1)) * Math.PI * 2 + hash(p.id || String(i)) * 0.6;
+          const r = 0.16 + hash((p.id || "") + "r") * 0.18;
+          x = 0.5 + Math.cos(a) * r; y = 0.45 + Math.sin(a) * r;
+        }
+        const title = p.title || p.id || "Star";
+        const h1 = hash(p.id || String(i));
+
+        const star = document.createElement("button");
+        star.type = "button";
+        star.className = "star";
+        star.style.left = x * 100 + "%";
+        star.style.top = y * 100 + "%";
+        star.style.setProperty("--s", size);
+        star.style.setProperty("--delay", (h1 * 4).toFixed(2) + "s");
+        const ringId = "ring-" + (p.id || i);
+        star.setAttribute("aria-label", title);
+        star.innerHTML = `
+          <span class="star__glow"></span>
+          <img class="star__icon" src="${starIconSrc()}" alt="">
+          ${curvedTitleMarkup(title, ringId)}`;
+
+        const label = star.querySelector(".star__label");
+        function hideLabel() {
+          if (!star.classList.contains("is-label-active")) return;
+          star.classList.add("is-label-fading");
+          const onFadeEnd = (e) => {
+            if (e.propertyName !== "opacity") return;
+            star.classList.remove("is-label-active", "is-label-fading");
+            label.removeEventListener("transitionend", onFadeEnd);
+          };
+          label.addEventListener("transitionend", onFadeEnd);
+        }
+        function showLabel() {
+          star.classList.remove("is-label-fading");
+          star.classList.add("is-label-active");
+        }
+        star.addEventListener("pointerenter", () => {
+          showLabel();
+          SiteSounds?.play?.("sky.star.hover");
+        });
+        star.addEventListener("pointerleave", hideLabel);
+        star.addEventListener("focus", showLabel);
+        star.addEventListener("blur", hideLabel);
+
+        // track this star's own press so a small jitter doesn't count as a drag
+        let pressX = 0, pressY = 0, pressMoved = false;
+        star.addEventListener("pointerdown", (e) => {
+          pressMoved = false; pressX = e.clientX; pressY = e.clientY;
+        });
+        star.addEventListener("pointermove", (e) => {
+          if (Math.abs(e.clientX - pressX) + Math.abs(e.clientY - pressY) > 6) pressMoved = true;
+        });
+
+        function openProject() {
+          SiteSounds?.play?.("sky.star.select");
+          // record the star's on-screen position so the project page can "match and move" it
+          const r = star.querySelector(".star__icon").getBoundingClientRect();
+          try {
+            sessionStorage.setItem("skyStar", JSON.stringify({
+              id: p.id || String(i),
+              x: r.left, y: r.top, w: r.width, h: r.height
+            }));
+          } catch (_) {}
+          Site.go("project.html?id=" + encodeURIComponent(p.id || String(i)));
+        }
+
+        star.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (pressMoved) return; // ignore drags on the star
+          openProject();
+        });
+        return star;
+      }
+
+      (async function () {
+        let projects = [];
+        try {
+          const data = await Site.load("content/worldbuilding.json");
+          if (Array.isArray(data.projects)) projects = data.projects;
+        } catch (_) {}
+        // Whatever is in the file is what shows. Empty list = empty sky.
+        projects.forEach((p, i) => inner.appendChild(makeStar(p, i, projects.length)));
+        requestAnimationFrame(updateCompass);
+        document.addEventListener("site:theme", () => {
+          inner.querySelectorAll(".star__icon").forEach((img) => {
+            img.src = starIconSrc();
+          });
+        });
+      })();
+    })();
+  </script>
+</body>
+</html>

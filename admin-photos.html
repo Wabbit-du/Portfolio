@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin — About page</title>
+  <link rel="stylesheet" href="assets/css/flipbook.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="assets/css/admin-responsive.css?v=2">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="assets/js/admin-upload.js?v=1"></script>
+  <style>
+    .admin-panel .sub-h {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #8fa8ff;
+      margin: 8px 0 4px;
+    }
+    .admin-panel .block-list { display: flex; flex-direction: column; gap: 10px; }
+    .edit-row {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .edit-row input, .edit-row textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 13px;
+      color: #f0ece4;
+      background: #1a1a1a;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 8px 10px;
+      resize: vertical;
+    }
+    .edit-row label.lbl {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #999;
+    }
+    .edit-row .ctl { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+    .edit-row .ctl button {
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 5px;
+      color: #aaa;
+      cursor: pointer;
+      font: inherit;
+      font-size: 11px;
+      padding: 4px 8px;
+    }
+    .edit-row .ctl button:hover { border-color: #c9a962; color: #eee; }
+    .edit-row .ctl button[data-act="remove"] { color: #c88; }
+    .char-prev {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #1a1a1a;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .char-row { display: flex; gap: 12px; align-items: center; }
+    .panel-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .panel-row button { flex: 1; min-width: 120px; }
+    .photos-board {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-content: flex-start;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .pol-card {
+      width: 180px;
+      background: #f6f4ee;
+      padding: 10px 10px 14px;
+      border-radius: 2px;
+      box-shadow: 0 8px 22px rgba(0,0,0,.45);
+      transform: rotate(var(--rot, 0deg));
+    }
+    .pol-card img { display: block; width: 100%; aspect-ratio: 1/1; object-fit: cover; background: #ccc; }
+    .pol-card input {
+      width: 100%; margin-top: 8px; border: none; border-bottom: 1px solid #bbb;
+      background: transparent; color: #333; font-size: 12px; padding: 4px 2px; text-align: center;
+    }
+    .pol-card .row { display: flex; justify-content: space-between; margin-top: 6px; }
+    .pol-card button { background: none; border: none; cursor: pointer; color: #955; font-size: 12px; }
+    .preview-meta {
+      padding: 12px 20px 0;
+      font-size: 12px;
+      color: #9aa8c4;
+      line-height: 1.5;
+    }
+    .preview-meta strong { color: #e8ecf4; font-weight: 500; }
+    .empty-hint { color: #9aa8c4; font-size: 14px; }
+  </style>
+</head>
+<body class="admin-body">
+  <aside class="admin-panel">
+    <h1>About page</h1>
+    <p class="hint">Edit your bio text, social links, and polaroid photos. Export updates the <code>about/</code> folder (catalog + images).</p>
+
+    <p class="sub-h">Profile</p>
+    <label class="field">
+      Name
+      <input type="text" id="f-name" placeholder="Your name">
+    </label>
+    <label class="field">
+      Tagline <small>(optional subtitle)</small>
+      <input type="text" id="f-tagline" placeholder="Illustrator / artist">
+    </label>
+
+    <p class="sub-h">Character image</p>
+    <div class="char-row">
+      <img class="char-prev" id="char-prev" alt="" hidden>
+      <label class="upload-zone" id="char-drop" style="flex:1; min-height:90px; margin:0;">
+        <input type="file" id="char-input" accept="image/*" hidden />
+        <span class="upload-icon">PNG</span>
+        <span>Drop character pose (transparent PNG)</span>
+      </label>
+    </div>
+
+    <p class="sub-h">Bio sections</p>
+    <div class="block-list" id="sections-list"></div>
+    <button type="button" class="btn-copy" id="btn-add-section" style="width:100%;margin-top:6px;">+ Add section</button>
+
+    <p class="sub-h">Social links</p>
+    <div class="block-list" id="socials-list"></div>
+    <button type="button" class="btn-copy" id="btn-add-social" style="width:100%;margin-top:6px;">+ Add link</button>
+
+    <p class="sub-h">Polaroid photos</p>
+    <label class="upload-zone" id="drop-zone">
+      <input type="file" id="img-input" accept="image/*" multiple hidden />
+      <span class="upload-icon">IMG</span>
+      <span id="file-label">Drop photos here or click to browse</span>
+    </label>
+
+    <div class="admin-actions panel-row">
+      <button type="button" id="btn-load">Load current</button>
+      <button type="button" id="btn-export" disabled>Export package</button>
+    </div>
+
+    <details class="manifest-snippet" open>
+      <summary>Preview about/catalog.json</summary>
+      <pre id="json-snippet">Loading…</pre>
+      <button type="button" class="btn-copy" id="btn-copy-json">Copy JSON</button>
+    </details>
+
+    <p class="framer-note">
+      <strong>How to publish:</strong><br>
+      1. Click <strong>Export package</strong> — downloads a ZIP.<br>
+      2. Extract into your <strong>flipbook-project</strong> folder (merge / overwrite).
+      It updates the <code>about/</code> folder only.<br>
+      3. Test with <strong>Open Site.bat</strong> → About page.<br>
+      4. Re-upload the whole project to Netlify.<br>
+      Full guide: <code>about/README.md</code>
+    </p>
+
+    <a class="back-link" href="admin.html">← Back to admin</a>
+  </aside>
+
+  <section class="admin-preview">
+    <header class="chrome compact">
+      <div class="book-meta">
+        <p class="label">About preview</p>
+        <h1 id="count-title">About page</h1>
+      </div>
+    </header>
+    <p class="preview-meta" id="preview-meta"></p>
+    <div class="photos-board" id="board">
+      <p class="empty-hint">Polaroids you add appear here. Up to 4 show on the live About page.</p>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const fName = document.getElementById("f-name");
+      const fTagline = document.getElementById("f-tagline");
+      const charPrev = document.getElementById("char-prev");
+      const charDrop = document.getElementById("char-drop");
+      const charInput = document.getElementById("char-input");
+      const sectionsList = document.getElementById("sections-list");
+      const socialsList = document.getElementById("socials-list");
+      const board = document.getElementById("board");
+      const countTitle = document.getElementById("count-title");
+      const previewMeta = document.getElementById("preview-meta");
+      const btnLoad = document.getElementById("btn-load");
+      const btnExport = document.getElementById("btn-export");
+      const btnCopy = document.getElementById("btn-copy-json");
+      const snippet = document.getElementById("json-snippet");
+      const rotations = [-6, 5, -3, 7, -8, 4];
+
+      let characterFile = null;
+      let characterUrl = "";
+      let characterPath = "about/character.png";
+
+      let sections = [];
+      let socials = [];
+      let photos = [];
+
+      function pad(n) { return String(n).padStart(2, "0"); }
+      function ext(name) {
+        const m = /\.([a-z0-9]+)$/i.exec(name || "");
+        return m ? m[1].toLowerCase() : "jpg";
+      }
+      function swap(arr, a, b) { const t = arr[a]; arr[a] = arr[b]; arr[b] = t; }
+
+      function characterExportPath() {
+        if (characterFile) return `about/character.${ext(characterFile.name)}`;
+        if (characterPath && characterPath.startsWith("about/")) return characterPath;
+        if (characterPath) return `about/character.${ext(characterPath.split("/").pop())}`;
+        return "";
+      }
+
+      function photoExportPath(i, p) {
+        if (p.file) return `about/polaroid-${pad(i + 1)}.${ext(p.file.name)}`;
+        if (p.src && p.src.startsWith("about/")) return p.src;
+        if (p.src) return `about/polaroid-${pad(i + 1)}.${ext(p.src.split("/").pop())}`;
+        return "";
+      }
+
+      function exportData() {
+        return {
+          name: fName.value.trim(),
+          tagline: fTagline.value.trim(),
+          titleImage: "",
+          characterImage: characterExportPath(),
+          sections: sections.map((s) => ({
+            heading: s.heading || "",
+            body: s.body || "",
+          })),
+          photos: photos.map((p, i) => ({
+            src: photoExportPath(i, p),
+            caption: p.caption || "",
+          })),
+          socials: socials.map((s) => ({
+            label: s.label || "",
+            url: s.url || "",
+          })),
+        };
+      }
+
+      function sync() {
+        const data = exportData();
+        snippet.textContent = JSON.stringify(data, null, 2);
+        btnExport.disabled = false;
+        updatePreviewMeta();
+      }
+
+      function updatePreviewMeta() {
+        const n = fName.value.trim() || "Your name";
+        const t = fTagline.value.trim();
+        countTitle.textContent = n;
+        previewMeta.innerHTML =
+          (t ? `<strong>${esc(t)}</strong><br>` : "") +
+          `${sections.length} bio section${sections.length === 1 ? "" : "s"} · ` +
+          `${socials.length} link${socials.length === 1 ? "" : "s"} · ` +
+          `${photos.length} photo${photos.length === 1 ? "" : "s"}`;
+      }
+
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/</g, "&lt;");
+      }
+
+      function updateCharPreview() {
+        const src = characterUrl || (characterPath && !characterFile ? characterPath : "");
+        if (src) {
+          charPrev.src = src;
+          charPrev.hidden = false;
+        } else {
+          charPrev.hidden = true;
+        }
+      }
+
+      function renderSections() {
+        sectionsList.innerHTML = "";
+        sections.forEach((s, i) => {
+          const row = document.createElement("div");
+          row.className = "edit-row";
+          row.innerHTML = `
+            <label class="lbl">Section heading</label>
+            <input type="text" data-k="heading" value="${esc(s.heading)}" placeholder="e.g. Introduction">
+            <label class="lbl">Body text</label>
+            <textarea data-k="body" rows="4" placeholder="Paragraph for this section">${esc(s.body)}</textarea>
+            <div class="ctl">
+              <button type="button" data-act="up" ${i === 0 ? "disabled" : ""}>↑</button>
+              <button type="button" data-act="down" ${i === sections.length - 1 ? "disabled" : ""}>↓</button>
+              <button type="button" data-act="remove">remove</button>
+            </div>`;
+          row.querySelector('[data-k="heading"]').addEventListener("input", (e) => {
+            s.heading = e.target.value;
+            sync();
+          });
+          row.querySelector('[data-k="body"]').addEventListener("input", (e) => {
+            s.body = e.target.value;
+            sync();
+          });
+          row.querySelectorAll(".ctl button").forEach((b) => {
+            b.addEventListener("click", () => {
+              const act = b.dataset.act;
+              if (act === "remove") sections.splice(i, 1);
+              else if (act === "up" && i > 0) swap(sections, i, i - 1);
+              else if (act === "down" && i < sections.length - 1) swap(sections, i, i + 1);
+              renderSections();
+              sync();
+            });
+          });
+          sectionsList.appendChild(row);
+        });
+      }
+
+      function renderSocials() {
+        socialsList.innerHTML = "";
+        socials.forEach((s, i) => {
+          const row = document.createElement("div");
+          row.className = "edit-row";
+          row.innerHTML = `
+            <label class="lbl">Label</label>
+            <input type="text" data-k="label" value="${esc(s.label)}" placeholder="Instagram">
+            <label class="lbl">URL</label>
+            <input type="url" data-k="url" value="${esc(s.url)}" placeholder="https://… or mailto:you@email.com">
+            <div class="ctl">
+              <button type="button" data-act="up" ${i === 0 ? "disabled" : ""}>↑</button>
+              <button type="button" data-act="down" ${i === socials.length - 1 ? "disabled" : ""}>↓</button>
+              <button type="button" data-act="remove">remove</button>
+            </div>`;
+          row.querySelector('[data-k="label"]').addEventListener("input", (e) => {
+            s.label = e.target.value;
+            sync();
+          });
+          row.querySelector('[data-k="url"]').addEventListener("input", (e) => {
+            s.url = e.target.value;
+            sync();
+          });
+          row.querySelectorAll(".ctl button").forEach((b) => {
+            b.addEventListener("click", () => {
+              const act = b.dataset.act;
+              if (act === "remove") socials.splice(i, 1);
+              else if (act === "up" && i > 0) swap(socials, i, i - 1);
+              else if (act === "down" && i < socials.length - 1) swap(socials, i, i + 1);
+              renderSocials();
+              sync();
+            });
+          });
+          socialsList.appendChild(row);
+        });
+      }
+
+      function renderPhotos() {
+        if (!photos.length) {
+          board.innerHTML = `<p class="empty-hint">Polaroids you add appear here. Up to 4 show on the live About page.</p>`;
+        } else {
+          board.innerHTML = "";
+          photos.forEach((p, i) => {
+            const card = document.createElement("figure");
+            card.className = "pol-card";
+            card.style.setProperty("--rot", rotations[i % rotations.length] + "deg");
+            const src = p.url || p.src || "";
+            card.innerHTML = `
+              <img src="${esc(src)}" alt="">
+              <input type="text" value="${esc(p.caption)}" placeholder="caption (optional)">
+              <div class="row">
+                <button type="button" data-act="left" ${i === 0 ? "disabled style='visibility:hidden'" : ""}>← move</button>
+                <button type="button" data-act="remove">remove</button>
+                <button type="button" data-act="right" ${i === photos.length - 1 ? "disabled style='visibility:hidden'" : ""}>move →</button>
+              </div>`;
+            card.querySelector("input").addEventListener("input", (e) => {
+              p.caption = e.target.value;
+              sync();
+            });
+            card.querySelectorAll("button").forEach((b) => {
+              b.addEventListener("click", () => {
+                const act = b.dataset.act;
+                if (act === "remove") photos.splice(i, 1);
+                else if (act === "left" && i > 0) swap(photos, i, i - 1);
+                else if (act === "right" && i < photos.length - 1) swap(photos, i, i + 1);
+                renderPhotos();
+                sync();
+              });
+            });
+            board.appendChild(card);
+          });
+        }
+        sync();
+      }
+
+      function applyData(data, opts = {}) {
+        if (!data || typeof data !== "object") return;
+        const keepPhotos = opts.keepPhotos || [];
+        const keepSet = new Set(keepPhotos);
+
+        fName.value = data.name || "";
+        fTagline.value = data.tagline || "";
+        characterPath = data.characterImage || "about/character.png";
+        characterFile = null;
+        if (characterUrl && characterUrl.startsWith("blob:")) URL.revokeObjectURL(characterUrl);
+        characterUrl = "";
+
+        sections = (data.sections || []).map((s) => ({
+          heading: s.heading || "",
+          body: s.body || "",
+        }));
+        socials = (data.socials || []).map((s) => ({
+          label: s.label || "",
+          url: s.url || "",
+        }));
+
+        photos.forEach((p) => {
+          if (p.url && p.url.startsWith("blob:") && !keepSet.has(p)) URL.revokeObjectURL(p.url);
+        });
+        photos = (data.photos || []).map((p) =>
+          typeof p === "string"
+            ? { file: null, url: "", src: p, caption: "" }
+            : { file: null, url: "", src: p.src || "", caption: p.caption || "" }
+        );
+        if (keepPhotos.length) photos = photos.concat(keepPhotos);
+
+        renderSections();
+        renderSocials();
+        renderPhotos();
+        updateCharPreview();
+        sync();
+      }
+
+      function mergeLoaded(data) {
+        const unsavedPhotos = photos.filter((p) => p.file);
+        applyData(data, { keepPhotos: unsavedPhotos });
+      }
+
+      fName.addEventListener("input", sync);
+      fTagline.addEventListener("input", sync);
+
+      AdminUpload.wirePicker(charDrop, charInput, {
+        onPick: (files) => {
+          const file = files[0];
+          if (!file || !file.type.startsWith("image/")) return;
+          if (characterUrl && characterUrl.startsWith("blob:")) URL.revokeObjectURL(characterUrl);
+          characterFile = file;
+          characterUrl = URL.createObjectURL(file);
+          updateCharPreview();
+          sync();
+        },
+        dragClass: "dragover",
+      });
+
+      AdminUpload.wirePicker(document.getElementById("drop-zone"), document.getElementById("img-input"), {
+        onPick: (files) => {
+          Array.from(files)
+            .filter((f) => f.type.startsWith("image/"))
+            .forEach((file) => {
+              photos.push({ file, url: URL.createObjectURL(file), src: "", caption: "" });
+            });
+          renderPhotos();
+        },
+        dragClass: "dragover",
+      });
+
+      document.getElementById("btn-add-section").addEventListener("click", () => {
+        sections.push({ heading: "", body: "" });
+        renderSections();
+        sync();
+      });
+
+      document.getElementById("btn-add-social").addEventListener("click", () => {
+        socials.push({ label: "", url: "" });
+        renderSocials();
+        sync();
+      });
+
+      btnCopy.addEventListener("click", () => {
+        navigator.clipboard.writeText(snippet.textContent).then(() => {
+          btnCopy.textContent = "Copied!";
+          setTimeout(() => (btnCopy.textContent = "Copy JSON"), 1500);
+        });
+      });
+
+      btnLoad.addEventListener("click", async () => {
+        btnLoad.disabled = true;
+        btnLoad.textContent = "Loading…";
+        const keptPhotos = photos.filter((p) => p.file).length;
+        try {
+          const res = await fetch("about/catalog.json", { cache: "no-store" });
+          if (!res.ok) throw new Error("Could not load about/catalog.json");
+          mergeLoaded(await res.json());
+          btnLoad.textContent = keptPhotos
+            ? `Loaded (+ ${keptPhotos} new photo${keptPhotos === 1 ? "" : "s"})`
+            : "Loaded";
+          setTimeout(() => (btnLoad.textContent = "Load current"), 2200);
+        } catch (err) {
+          alert(err.message || "Load failed. Open this page from your project folder.");
+          btnLoad.textContent = "Load current";
+        } finally {
+          btnLoad.disabled = false;
+        }
+      });
+
+      btnExport.addEventListener("click", async () => {
+        btnExport.disabled = true;
+        btnExport.textContent = "Exporting…";
+        try {
+          const zip = new JSZip();
+          const json = exportData();
+          const root = zip.folder("about");
+          root.file("catalog.json", JSON.stringify(json, null, 2));
+
+          if (characterFile) {
+            root.file(`character.${ext(characterFile.name)}`, characterFile);
+          }
+
+          photos.forEach((p, i) => {
+            if (p.file) {
+              root.file(`polaroid-${pad(i + 1)}.${ext(p.file.name)}`, p.file);
+            }
+          });
+
+          root.file(
+            "README.txt",
+            [
+              "About page export",
+              "",
+              "UNZIP INTO YOUR PROJECT ROOT (the flipbook-project folder).",
+              "Choose merge / overwrite when Windows asks.",
+              "",
+              "This updates:",
+              "  about/catalog.json",
+              "  about/character.png (if you uploaded one)",
+              "  about/polaroid-01.jpg (etc.)",
+              "",
+              "Then test with Open Site.bat → About page, then re-upload to Netlify.",
+              "See about/README.md in the project.",
+            ].join("\n")
+          );
+
+          const out = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(out);
+          a.download = "about-page-package.zip";
+          a.click();
+          URL.revokeObjectURL(a.href);
+          alert(
+            "Downloaded about-page-package.zip.\n\n" +
+            "Extract into your flipbook-project folder (merge / overwrite), " +
+            "then test the About page and re-upload to Netlify."
+          );
+        } finally {
+          btnExport.disabled = false;
+          btnExport.textContent = "Export package";
+        }
+      });
+
+      (async function () {
+        try {
+          const res = await fetch("about/catalog.json", { cache: "no-store" });
+          if (res.ok) {
+            applyData(await res.json());
+            return;
+          }
+        } catch (_) {}
+        sections = [
+          { heading: "Introduction", body: "" },
+          { heading: "Education", body: "" },
+          { heading: "Jobs", body: "" },
+          { heading: "Personal misc.", body: "" },
+        ];
+        socials = [{ label: "Instagram", url: "" }];
+        renderSections();
+        renderSocials();
+        renderPhotos();
+        sync();
+      })();
+    })();
+  </script>
+</body>
+</html>

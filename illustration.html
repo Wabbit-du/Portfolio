@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+  <title>Illustration Gallery</title>
+  <link rel="stylesheet" href="site/css/room.css?v=28">
+  <link rel="stylesheet" href="site/css/music.css?v=20">
+  <link rel="stylesheet" href="site/css/illustration.css?v=3">
+  <link rel="stylesheet" href="site/css/responsive.css?v=3">
+  <link rel="stylesheet" href="site/css/sounds.css?v=4">
+  <script src="site/js/page-nav-head.js"></script>
+</head>
+<body class="gallery-body" data-page="illustration">
+  <a href="index.html" class="site-logo">Logo</a>
+
+  <header class="page-title page-title--sky">
+    <p class="page-title__eyebrow">Frame</p>
+    <h1 class="page-title__main">Illustration</h1>
+    <span class="page-title__accent">gallery</span>
+  </header>
+
+  <main class="gallery-page">
+    <div class="gallery-wrap" id="gallery-wrap" aria-label="Illustration gallery — drag to explore">
+      <div class="gallery-inner" id="gallery-inner"></div>
+    </div>
+    <p class="gallery-loading" id="gallery-loading">loading…</p>
+    <p class="gallery-empty" id="gallery-empty" hidden>
+      No illustrations yet — add them in <strong>admin → Illustration gallery</strong>.
+    </p>
+    <p class="gallery-prompt subtle-prompt" id="gallery-prompt" tabindex="0" hidden>
+      drag to explore · click an image for its story · double-click to enlarge
+    </p>
+  </main>
+
+  <!-- info tooltip: title + scrollable description -->
+  <div class="art-tip" id="art-tip" role="dialog" aria-hidden="true">
+    <button type="button" class="art-tip__close" id="art-tip-close" aria-label="Close">×</button>
+    <h2 class="art-tip__title" id="art-tip-title"></h2>
+    <div class="art-tip__body" id="art-tip-desc"></div>
+    <p class="art-tip__hint">double-click the image to zoom</p>
+  </div>
+
+  <!-- zoom + drag lightbox -->
+  <div class="imgbox" id="imgbox" aria-hidden="true">
+    <div class="imgbox__zoom">
+      <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" id="zoom-reset" aria-label="Reset zoom">⤢</button>
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+    </div>
+    <p class="imgbox__hint">scroll to zoom · drag to move</p>
+    <button type="button" class="overlay-back" id="imgbox-back">Back</button>
+    <div class="imgbox__stage" id="imgbox-stage">
+      <img class="imgbox__img" id="imgbox-img" alt="">
+      <p class="imgbox__missing" id="imgbox-missing" hidden>
+        Image file missing.<br>Re-export from admin into <code>illustrations/</code>.
+      </p>
+    </div>
+  </div>
+
+  <script src="site/js/core.js?v=9"></script>
+  <script src="site/js/sounds.js?v=3"></script>
+  <script src="site/js/theme-typography.js?v=6"></script>
+  <script src="site/js/gradient-utils.js?v=22"></script>
+  <script src="site/js/theme.js?v=23"></script>
+  <script src="site/js/page-titles.js?v=1"></script>
+  <script src="site/js/responsive.js?v=2"></script>
+  <script src="site/js/music-icons.js?v=16"></script>
+  <script src="site/js/music-player.js?v=17"></script>
+  <script src="site/js/illustration.js?v=2"></script>
+</body>
+</html>

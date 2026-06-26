@@ -1,0 +1,284 @@
+/* Responsive layout for all admin pages */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Flipbook.css sets body { display:flex; overflow:hidden } — undo for admin */
+html:has(body.admin-body),
+html:has(body.admin-flex),
+html:has(body.admin-hub) {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body.admin-body {
+  display: grid;
+  align-items: stretch;
+  justify-content: stretch;
+  overflow-x: hidden;
+}
+
+body.admin-hub {
+  overflow-x: hidden;
+  min-height: 100dvh;
+}
+
+/* ---------- admin hub (admin.html) ---------- */
+@media (max-width: 720px) {
+  body.admin-hub {
+    padding: calc(28px + env(safe-area-inset-top, 0px)) 16px
+      calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  body.admin-hub h1 {
+    font-size: 22px;
+  }
+
+  body.admin-hub .grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  body.admin-hub .tool {
+    padding: 18px;
+  }
+
+  body.admin-hub .links a {
+    display: block;
+    margin: 0 0 10px;
+  }
+}
+
+/* ---------- two-column admin (admin.css + flipbook preview) ---------- */
+@media (max-width: 900px) {
+  html:has(body.admin-body) {
+    overflow-y: auto;
+  }
+
+  body.admin-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(300px, 1fr);
+    height: auto;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: visible;
+  }
+
+  .admin-panel {
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 20px 16px;
+    padding-left: calc(16px + env(safe-area-inset-left, 0px));
+    padding-right: calc(16px + env(safe-area-inset-right, 0px));
+  }
+
+  .admin-preview {
+    min-height: min(58vh, 560px);
+    overflow: visible;
+  }
+
+  .admin-preview .illus-board,
+  .admin-preview .photos-board {
+    flex: none;
+    min-height: min(40vh, 360px);
+    overflow-y: auto;
+  }
+
+  .admin-preview .flipbook-shell {
+    min-height: 260px;
+  }
+
+  .admin-preview .loading-overlay {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-panel h1 {
+    font-size: 18px;
+  }
+
+  .admin-panel .hint {
+    font-size: 12px;
+  }
+
+  .field-row {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .panel-row {
+    flex-direction: column;
+  }
+
+  .panel-row button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .cover-preview {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .upload-zone {
+    min-height: 110px;
+  }
+
+  .manifest-snippet pre {
+    font-size: 10px;
+  }
+}
+
+/* ---------- flex sidebar pages (hobbies, music, sky) ---------- */
+@media (max-width: 900px) {
+  body.admin-flex {
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: 100dvh;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  body.admin-flex > .panel {
+    width: 100% !important;
+    flex: 0 0 auto !important;
+    max-height: none;
+    height: auto !important;
+    overflow: visible !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+    padding: 0 !important;
+  }
+
+  body.admin-flex > .panel .panel-head {
+    padding: 18px 16px 0 !important;
+    padding-left: calc(16px + env(safe-area-inset-left, 0px)) !important;
+    padding-right: calc(16px + env(safe-area-inset-right, 0px)) !important;
+  }
+
+  body.admin-flex > .panel .panel-scroll {
+    max-height: none;
+    overflow: visible !important;
+    padding-left: calc(16px + env(safe-area-inset-left, 0px)) !important;
+    padding-right: calc(16px + env(safe-area-inset-right, 0px)) !important;
+  }
+
+  body.admin-flex > .panel .panel-foot {
+    padding: 12px 16px 16px !important;
+    padding-left: calc(16px + env(safe-area-inset-left, 0px)) !important;
+    padding-right: calc(16px + env(safe-area-inset-right, 0px)) !important;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  body.admin-flex > .stage-wrap {
+    flex: 1 1 auto !important;
+    width: 100%;
+    min-height: min(52vh, 480px);
+    padding: 16px !important;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    overflow: visible !important;
+  }
+
+  body.admin-flex .stage {
+    min-height: 300px;
+    height: min(52vh, 420px);
+  }
+}
+
+/* ---------- shared admin components ---------- */
+@media (max-width: 640px) {
+  .illus-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .illus-row .ctl {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .illus-board {
+    padding: 16px !important;
+  }
+
+  .cardrow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cardrow .ctl {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .objrow {
+    flex-wrap: wrap;
+  }
+
+  .hobby-item {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .hobby-item .move {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .row {
+    flex-direction: column;
+  }
+
+  .row .btn {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .cover-editor canvas {
+    width: min(220px, 78vw) !important;
+    height: min(220px, 78vw) !important;
+  }
+
+  .photos-board {
+    padding: 16px !important;
+    gap: 16px !important;
+    justify-content: center;
+  }
+
+  .pol-card {
+    width: min(168px, 44vw);
+  }
+
+  .pl-item {
+    flex-wrap: wrap;
+  }
+
+  .pl-item strong {
+    flex: 1 1 100%;
+  }
+
+  .selected-box {
+    padding: 12px;
+  }
+
+  .btn,
+  .admin-actions button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 400px) {
+  .pol-card {
+    width: 100%;
+    max-width: 200px;
+  }
+}

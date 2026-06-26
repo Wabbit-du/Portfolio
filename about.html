@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+  <title>About Me</title>
+  <link rel="stylesheet" href="site/css/room.css?v=28">
+  <link rel="stylesheet" href="site/css/music.css?v=20">
+  <link rel="stylesheet" href="site/css/about.css">
+  <link rel="stylesheet" href="site/css/responsive.css?v=3">
+  <link rel="stylesheet" href="site/css/sounds.css?v=4">
+  <script src="site/js/page-nav-head.js"></script>
+</head>
+<body data-page="about">
+  <a href="index.html" class="site-logo">Logo</a>
+
+  <!-- Hidden form so Netlify detects it at deploy time. The real form is built in the
+       lightbox by JS and submits to this same "contact" form. Do not remove. -->
+  <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+    <input type="hidden" name="form-name" value="contact" />
+    <input type="text" name="name" />
+    <input type="email" name="email" />
+    <textarea name="message"></textarea>
+    <input type="text" name="bot-field" />
+  </form>
+
+  <main class="about-page">
+    <div class="about-grid">
+      <!-- LEFT: title, character, polaroids -->
+      <section class="about-left">
+        <header class="page-title about-title" id="about-title">
+          <p class="page-title__eyebrow">Character</p>
+          <h1 class="page-title__main">About</h1>
+          <span class="page-title__accent">me</span>
+        </header>
+
+        <div id="character-slot"></div>
+        <div class="about-photos" id="about-photos" title="Polaroids — easy to update"></div>
+      </section>
+
+      <!-- RIGHT: scrollable bio + socials/message -->
+      <section class="about-right">
+        <div class="about-bio" id="about-bio"></div>
+        <div class="about-contact">
+          <nav class="about-socials" id="about-socials"></nav>
+          <a class="about-message" id="about-message" href="#">Leave me a message</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="site/js/core.js?v=9"></script>
+  <script src="site/js/sounds.js?v=3"></script>
+  <script src="site/js/theme-typography.js?v=6"></script>
+  <script src="site/js/gradient-utils.js?v=22"></script>
+  <script src="site/js/theme.js?v=23"></script>
+  <script src="site/js/page-titles.js?v=1"></script>
+  <script src="site/js/responsive.js?v=2"></script>
+  <script src="site/js/music-icons.js?v=16"></script>
+  <script src="site/js/music-player.js?v=17"></script>
+  <script src="site/js/section.js"></script>
+  <script>
+    (async function () {
+      let data = {};
+      try { data = await Site.load("about/catalog.json"); } catch (_) {}
+
+      // Title (optional image overrides text)
+      if (data.titleImage) {
+        document.getElementById("about-title").innerHTML =
+          `<img class="page-title__img" src="${Site.escapeAttr(data.titleImage)}" alt="About me">`;
+      }
+
+      // Character image (graceful placeholder)
+      const charSlot = document.getElementById("character-slot");
+      if (data.characterImage) {
+        const img = new Image();
+        img.className = "about-character";
+        img.alt = "";
+        img.onerror = () => {
+          charSlot.innerHTML = `<div class="about-character placeholder">character image<br>(about/)</div>`;
+        };
+        img.src = data.characterImage;
+        charSlot.appendChild(img);
+      } else {
+        charSlot.innerHTML = `<div class="about-character placeholder">character image</div>`;
+      }
+
+      // Polaroids
+      const photosWrap = document.getElementById("about-photos");
+      const photos = (data.photos || []).slice(0, 4);
+      if (!photos.length) {
+        photosWrap.innerHTML = `<figure class="polaroid"><div class="placeholder-fill">photo</div><figcaption>add photos</figcaption></figure>`;
+      } else {
+        photosWrap.innerHTML = photos.map((p) => {
+          const src = typeof p === "string" ? p : p.src;
+          const cap = typeof p === "string" ? "" : (p.caption || "");
+          return `<figure class="polaroid">
+            <img src="${Site.escapeAttr(src)}" alt="${Site.escapeAttr(cap)}"
+                 onerror="this.outerHTML='<div class=\\'placeholder-fill\\'>photo</div>'">
+            <figcaption>${Site.escapeHtml(cap)}</figcaption>
+          </figure>`;
+        }).join("");
+      }
+
+      // Bio sections (scrollable)
+      const bio = document.getElementById("about-bio");
+      const sections = data.sections || [];
+      bio.innerHTML = sections.map((s) =>
+        `<div class="about-bio__block">
+          <h2>${Site.escapeHtml(s.heading || "")}</h2>
+          <p>${Site.escapeHtml(s.body || "")}</p>
+        </div>`
+      ).join("") || `<p class="copy">Add sections in admin → About page</p>`;
+
+      // Socials
+      const socials = document.getElementById("about-socials");
+      socials.innerHTML = (data.socials || []).map((s) => {
+        const isMail = /^mailto:/i.test(s.url || "");
+        const tgt = isMail ? "" : ` target="_blank" rel="noopener"`;
+        return `<a href="${Site.escapeAttr(s.url)}"${tgt}>${Site.escapeHtml(s.label)}</a>`;
+      }).join("");
+
+      // Leave me a message → lightbox form (submits to Netlify Forms)
+      const msg = document.getElementById("about-message");
+      msg.addEventListener("click", (e) => {
+        e.preventDefault();
+        openMessageForm();
+      });
+
+      function openMessageForm() {
+        SiteSounds?.play?.("about.message.open");
+        const panel = Overlay.open(`
+          <div class="msg-form">
+            <h2>Leave me a message</h2>
+            <p class="msg-form__sub">I'll get an email when you send this.</p>
+            <form id="msg-form">
+              <input type="hidden" name="form-name" value="contact">
+              <p hidden><label>Don't fill this out: <input name="bot-field"></label></p>
+              <label>Your name<input type="text" name="name" required maxlength="80"></label>
+              <label>Your email<input type="email" name="email" required maxlength="120"></label>
+              <label>Message<textarea name="message" rows="5" required maxlength="2000"></textarea></label>
+              <button type="submit" class="msg-form__send">Send message</button>
+              <p class="msg-form__status" id="msg-status" role="status"></p>
+            </form>
+          </div>
+        `, { className: "overlay-panel--message" });
+
+        const form = panel.querySelector("#msg-form");
+        const status = panel.querySelector("#msg-status");
+
+        form.addEventListener("submit", async (ev) => {
+          ev.preventDefault();
+          const btn = form.querySelector("button");
+          btn.disabled = true;
+          status.className = "msg-form__status";
+          status.textContent = "Sending…";
+          try {
+            const res = await fetch("/", {
+              method: "POST",
+              headers: { "Content-Type": "application/x-www-form-urlencoded" },
+              body: new URLSearchParams(new FormData(form)).toString()
+            });
+            if (res.ok) {
+              SiteSounds?.play?.("about.message.sent");
+              form.innerHTML = `<p class="msg-form__status is-ok">Thanks — your message is on its way. ♥</p>`;
+            } else {
+              throw new Error("Send failed (" + res.status + ")");
+            }
+          } catch (err) {
+            btn.disabled = false;
+            status.className = "msg-form__status is-error";
+            status.textContent = "Sorry, that didn't send. (Note: the form only works once the site is live on Netlify.)";
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

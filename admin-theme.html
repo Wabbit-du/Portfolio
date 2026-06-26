@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin — Site theme</title>
+  <link rel="stylesheet" href="assets/css/admin-responsive.css?v=3">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="assets/js/admin-upload.js?v=1"></script>
+  <style>
+    :root { --bg:#0b0f1a; --card:#141a2b; --line:#28324f; --accent:#8fa8ff; --text:#e8ecf4; --muted:#9aa8c4; }
+    * { box-sizing: border-box; }
+    body { margin:0; height:100dvh; display:flex; font-family: ui-monospace, "Atkinson Hyperlegible Mono", monospace;
+      background: var(--bg); color: var(--text); overflow:hidden; }
+    .panel {
+      width:440px; flex:0 0 440px; background:var(--card); border-right:1px solid var(--line);
+      display:flex; flex-direction:column; min-height:0; overflow:hidden;
+    }
+    .panel-head { flex:0 0 auto; padding:16px 16px 0; display:flex; flex-direction:column; gap:10px; }
+    .panel-scroll {
+      flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden;
+      padding:10px 16px; display:flex; flex-direction:column; gap:10px;
+      -webkit-overflow-scrolling:touch;
+    }
+    .panel-foot {
+      flex:0 0 auto; padding:12px 16px 16px; display:flex; flex-direction:column; gap:10px;
+      border-top:1px solid var(--line); background:var(--card);
+    }
+    .panel h1 { font-size:17px; margin:0; }
+    .hint { color:var(--muted); font-size:11px; line-height:1.5; margin:0; }
+    .tabs { display:flex; gap:4px; flex-wrap:wrap; }
+    .tab { font:inherit; cursor:pointer; padding:7px 10px; border-radius:8px; border:1px solid var(--line);
+      background:#1b2236; color:var(--muted); font-size:11px; }
+    .tab.sel { border-color:var(--accent); color:var(--text); background:#172038; }
+    .btn { font:inherit; cursor:pointer; border-radius:8px; padding:8px 12px; border:1px solid var(--line);
+      background:#1b2236; color:var(--text); }
+    .btn:hover { border-color:var(--accent); }
+    .btn--accent { background:var(--accent); color:#0b0f1a; border-color:var(--accent); }
+    .btn--sm { padding:4px 8px; font-size:11px; }
+    .field { display:flex; flex-direction:column; gap:4px; font-size:10px; letter-spacing:.06em;
+      text-transform:uppercase; color:var(--muted); }
+    .field input, .field textarea, .field select { font:inherit; font-size:12px; text-transform:none;
+      letter-spacing:0; color:var(--text); background:#0e1322; border:1px solid var(--line); border-radius:6px; padding:7px 9px; }
+    .field input[type=color] { height:38px; padding:2px; cursor:pointer; }
+    .field input[type=range] { padding:4px 0; border:none; background:transparent; }
+    .color-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .section { border:1px solid var(--line); border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:8px; }
+    .section--nested { border:none; padding:8px 0 0; background:transparent; gap:6px; }
+    .icon-row { border:1px solid var(--line); border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:6px; }
+    .panel-cards { display:flex; flex-direction:column; gap:6px; }
+    .sub-h { font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); margin:0; }
+    .surface-card { border:1px solid var(--line); border-radius:8px; padding:10px; cursor:pointer; font-size:12px; }
+    .surface-card.sel { border-color:var(--accent); background:#172038; }
+    .drop { border:1px dashed var(--line); border-radius:8px; padding:16px; text-align:center;
+      color:var(--muted); font-size:11px; cursor:pointer; min-height:56px; display:flex; align-items:center;
+      justify-content:center; flex-direction:column; gap:6px; user-select:none; }
+    .drop:hover, .drop.dragover { border-color:var(--accent); color:var(--text); }
+    .drop.has { border-style:solid; background:#0e1322; }
+    .drop img { max-width:100%; max-height:64px; object-fit:contain; pointer-events:none; }
+    .opacity-val { font-size:10px; color:var(--muted); }
+    .divider { height:1px; background:var(--line); }
+    .row { display:flex; gap:8px; flex-wrap:wrap; }
+    .row .btn { flex:1; min-width:90px; }
+    .back { color:var(--accent); text-decoration:none; font-size:12px; margin-top:auto; }
+    pre { background:#0e1322; border:1px solid var(--line); border-radius:8px; padding:8px; font-size:10px;
+      max-height:90px; overflow:auto; white-space:pre-wrap; }
+    .stage-wrap {
+      flex:1; min-width:0; min-height:0; padding:20px 28px 28px; overflow:hidden; background:#07090f;
+      display:flex; flex-direction:column; align-items:center;
+    }
+    .stage-caption { color:var(--text); font-size:13px; margin:0 0 6px; text-align:center; font-weight:600; }
+    .stage-head { color:var(--muted); font-size:11px; margin:0 0 16px; text-align:center; max-width:520px; line-height:1.5; }
+    .preview-picker { margin:0 0 14px; display:flex; gap:8px; align-items:center; font-size:11px; color:var(--muted); }
+    .preview-picker select { font:inherit; font-size:12px; padding:6px 10px; border-radius:6px;
+      border:1px solid var(--line); background:#0e1322; color:var(--text); }
+    .preview-picker.hidden { display:none; }
+    .preview-stage { width:min(820px, 100%); flex:1; display:flex; align-items:center; justify-content:center; min-height:0; }
+    .preview-frame {
+      width:100%; height:min(75vh, 640px); min-height:420px; border-radius:14px;
+      border:1px solid var(--line); overflow:hidden; box-shadow:0 24px 70px rgba(0,0,0,.5);
+    }
+    .grad-editor { display:flex; flex-direction:column; gap:8px; margin:4px 0 8px; }
+    .grad-editor__modes { display:flex; gap:6px; }
+    .grad-editor__mode { flex:1; font:inherit; font-size:11px; padding:6px 8px; border-radius:6px;
+      border:1px solid var(--line); background:#0e1322; color:var(--muted); cursor:pointer; text-transform:none; letter-spacing:0; }
+    .grad-editor__mode.sel { border-color:var(--accent); color:var(--text); background:#172038; }
+    .grad-editor__preview { height:36px; border-radius:8px; border:1px solid var(--line); }
+    .grad-editor__bar { position:relative; height:28px; border-radius:8px; border:1px solid var(--line); cursor:crosshair; touch-action:none; }
+    .grad-editor__stop { position:absolute; top:50%; width:18px; height:18px; margin:-9px 0 0 -9px;
+      border-radius:50%; border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.45); cursor:grab; padding:0; }
+    .grad-editor__stop.sel { outline:2px solid var(--accent); outline-offset:2px; }
+    .grad-editor__stop-tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .grad-editor__opacity { flex:1; min-width:100px; }
+    .grad-editor__opacity-val { font-size:10px; color:var(--muted); min-width:32px; }
+    .grad-editor__hint { font-size:10px; color:var(--muted); line-height:1.45; margin:0; text-transform:none; letter-spacing:0; }
+    .grad-editor__angle { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .grad-editor__presets { display:flex; gap:4px; flex-wrap:wrap; }
+    .grad-editor__preset { font:inherit; width:32px; height:28px; border-radius:6px; border:1px solid var(--line);
+      background:#0e1322; color:var(--text); cursor:pointer; }
+    .fill-field > span:first-child { font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+    .preview-frame { background:#050608; }
+    .vn-btn {
+      display:block; width:100%; text-align:left; margin:0 0 8px; padding:10px 14px;
+      border-radius:8px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.05);
+      font:inherit; cursor:default;
+    }
+    .vn-btn:last-child { margin-bottom:0; }
+    .pane { display:none; flex-direction:column; gap:10px; }
+    .pane.open { display:flex; }
+    .page-titles-table {
+      overflow-x: auto;
+      overflow-y: visible;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+      padding-bottom: 4px;
+    }
+    .page-titles-table::-webkit-scrollbar { height: 6px; }
+    .page-titles-table::-webkit-scrollbar-thumb { background: var(--line); border-radius: 99px; }
+    .page-row {
+      display: grid;
+      grid-template-columns: 84px 112px 112px 112px;
+      gap: 8px;
+      align-items: center;
+      font-size: 11px;
+      border-radius: 6px;
+      padding: 4px 2px;
+      min-width: 436px;
+    }
+    .page-row:not(.page-row--head) { cursor: pointer; }
+    .page-row:not(.page-row--head):hover { background: rgba(143, 168, 255, 0.08); }
+    .page-row input {
+      font-size: 11px;
+      padding: 5px 7px;
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .page-row-head { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    .texture-preview-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .texture-preview-wrap canvas {
+      width: 100%; max-width: 280px; height: auto; aspect-ratio: 5 / 3;
+      border-radius: 10px; border: 1px solid var(--line); cursor: grab; background: #0e1322;
+    }
+    .texture-preview-wrap canvas:active { cursor: grabbing; }
+    .texture-preview-hint { font-size: 10px; color: var(--muted); line-height: 1.45; margin: 0; text-transform: none; letter-spacing: 0; }
+  </style>
+</head>
+<body class="admin-flex">
+  <aside class="panel">
+    <div class="panel-head">
+      <h1>Site theme</h1>
+      <p class="hint">Colours, images, dialogue, and UI panels. Export ZIP → unzip into project root (updates <code>theme/</code> only).</p>
+      <div class="tabs" id="tabs">
+        <button type="button" class="tab sel" data-pane="surfaces">Panels</button>
+        <button type="button" class="tab" data-pane="pages">Pages</button>
+        <button type="button" class="tab" data-pane="intro">Intro</button>
+        <button type="button" class="tab" data-pane="dialogue">Dialogue</button>
+        <button type="button" class="tab" data-pane="typography">Typography</button>
+      </div>
+    </div>
+    <div class="panel-scroll">
+      <div id="pane-surfaces" class="pane open"></div>
+      <div id="pane-pages" class="pane"></div>
+      <div id="pane-intro" class="pane"></div>
+      <div id="pane-dialogue" class="pane"></div>
+      <div id="pane-typography" class="pane"></div>
+    </div>
+    <div class="panel-foot">
+      <div class="row">
+        <button type="button" class="btn" id="import">Load current</button>
+        <button type="button" class="btn btn--accent" id="export">Export package</button>
+      </div>
+      <details><summary>Preview JSON</summary><pre id="json">—</pre></details>
+      <p class="hint"><strong>Publish:</strong> Export → extract ZIP into <strong>flipbook-project</strong> (merge / overwrite). See <code>theme/README.md</code>.</p>
+      <p class="hint"><strong>Undo:</strong> Ctrl+Z (⌘Z on Mac) reverts your last edit.</p>
+      <a class="back" href="admin.html">← Back to admin</a>
+    </div>
+  </aside>
+  <div class="stage-wrap">
+    <p class="stage-caption" id="stage-caption">Preview</p>
+    <p class="stage-head" id="stage-hint">Shows how the selected item will look on the site.</p>
+    <div class="preview-picker hidden" id="preview-picker">
+      <label for="preview-select">Previewing</label>
+      <select id="preview-select"></select>
+    </div>
+    <div class="preview-stage">
+      <iframe class="preview-frame" id="preview-frame" title="Theme preview" src="about:blank"></iframe>
+    </div>
+  </div>
+  <script src="site/js/gradient-utils.js?v=22"></script>
+  <script src="assets/js/admin-gradient.js?v=5"></script>
+  <script src="site/js/theme-typography.js?v=6"></script>
+  <script src="assets/js/admin-theme-typography.js?v=8"></script>
+  <script>
+    const SURFACE_KEYS = ["overlayLight","overlayWriting","overlayMusic","tooltip","contentPanel","contactBar","miniPlayer","musicDeck","soundMixerToggle","soundMixerPanel","skyCompass","skyCompassDial","projectPanel"];
+    const PAGE_BG_KEYS = ["illustration","archive","multimedia","about","worldbuilding","project"];
+    const PAGE_BG_ASSETS = { illustration:"page-illustration", archive:"page-archive", multimedia:"page-multimedia",
+      about:"page-about", worldbuilding:"page-worldbuilding", project:"page-project" };
+    const PANEL_KEYS = [...SURFACE_KEYS, "siteLogo", "musicIcons"];
+    const SURFACE_ASSETS = { overlayLight:"overlay-light", overlayWriting:"overlay-writing", overlayMusic:"overlay-music",
+      tooltip:"tooltip", contentPanel:"content-panel", contactBar:"contact-bar", miniPlayer:"mini-player", musicDeck:"music-deck",
+      soundMixerToggle:"sound-mixer-toggle", soundMixerPanel:"sound-mixer-panel",
+      skyCompass:"sky-compass", skyCompassDial:"sky-compass-dial", projectPanel:"project-panel" };
+    const FONT_PRESET_CSS = {};
+    const MUSIC_ICON_KEYS = ["shuffle","prev","play","pause","next","volDown","volUp"];
+    const MUSIC_ICON_FILES = { shuffle:"shuffle", prev:"prev", play:"play", pause:"pause", next:"next", volDown:"vol-down", volUp:"vol-up" };
+    const THEME_ASSETS = {
+      siteLogo: "theme/assets/site-logo.png",
+      introBg: "theme/assets/intro/background.png",
+      introRain: "theme/assets/intro/rain.gif",
+      introLogo: "theme/assets/intro/logo.png",
+      surface: (name) => `theme/assets/surfaces/${name}.png`,
+      musicIcon: (key) => `theme/assets/music/${MUSIC_ICON_FILES[key]}.png`,
+      dialogueBox: "theme/assets/dialogue/box.png",
+      dialogueScrim: "theme/assets/dialogue/scrim.png",
+      dialogueFace: (id) => `theme/assets/dialogue/faces/${id}.png`,
+    };
+    const LEGACY_ASSET_MAP = {
+      "theme/assets/intro-background.png": THEME_ASSETS.introBg,
+      "theme/assets/intro-rain.gif": THEME_ASSETS.introRain,
+      "theme/assets/intro-logo.png": THEME_ASSETS.introLogo,
+      "theme/assets/dialogue-box.png": THEME_ASSETS.dialogueBox,
+      "theme/assets/dialogue-scrim.png": THEME_ASSETS.dialogueScrim,
+      "theme/assets/tooltip.png": THEME_ASSETS.surface("tooltip"),
+      "theme/assets/mini-player.png": THEME_ASSETS.surface("mini-player"),
+      "theme/assets/music-deck.png": THEME_ASSETS.surface("music-deck"),
+      "theme/assets/overlay-light.png": THEME_ASSETS.surface("overlay-light"),
+      "theme/assets/overlay-writing.png": THEME_ASSETS.surface("overlay-writing"),
+      "theme/assets/overlay-music.png": THEME_ASSETS.surface("overlay-music"),
+      "theme/assets/content-panel.png": THEME_ASSETS.surface("content-panel"),
+      "theme/assets/contact-bar.png": THEME_ASSETS.surface("contact-bar"),
+      "theme/assets/sound-mixer-icon.png": "theme/assets/sound-mixer-icon.png",
+      "content/images/sky/star.png": "theme/assets/sky/star.png",
+    };
+    MUSIC_ICON_KEYS.forEach((key) => {
+      LEGACY_ASSET_MAP[`theme/assets/music-icon-${MUSIC_ICON_FILES[key]}.png`] = THEME_ASSETS.musicIcon(key);
+    });
+    PAGE_BG_KEYS.forEach((k) => {
+      LEGACY_ASSET_MAP[`theme/assets/page-backgrounds/${PAGE_BG_ASSETS[k]}.png`] =
+        `theme/assets/page-backgrounds/${PAGE_BG_ASSETS[k]}.png`;
+    });
+    SURFACE_KEYS.forEach((k) => {
+      LEGACY_ASSET_MAP[`theme/assets/${SURFACE_ASSETS[k]}.png`] = THEME_ASSETS.surface(SURFACE_ASSETS[k]);
+    });
+    const fileInputs = [];
+    const MUSIC_ICON_LABELS = { shuffle:"Shuffle", prev:"Previous", play:"Play", pause:"Pause", next:"Next",
+      volDown:"Volume down", volUp:"Volume up" };
+    const PAGE_KEYS = ["worldbuilding","illustration","archive","multimedia","about"];
+
+    let theme = defaultTheme();
+    let selectedSurface = "tooltip";
+    let selectedPageBg = "illustration";
+    let activePane = "surfaces";
+    let previewSurfaceKey = "tooltip";
+    let previewPageKey = "illustration";
+    let previewDialogueLine = "greeting";
+    let previewFrameReady = false;
+
+    const UNDO_MAX = 60;
+    let undoStack = [];
+    let undoGuard = false;
+
+    function deepCloneTheme(value) {
+      if (value == null || typeof value !== "object") return value;
+      if (value instanceof File) return value;
+      if (value instanceof Blob) return value;
+      if (Array.isArray(value)) return value.map(deepCloneTheme);
+      const out = {};
+      Object.keys(value).forEach((key) => {
+        out[key] = deepCloneTheme(value[key]);
+      });
+      return out;
+    }
+
+    function restorePreviewUrls(obj) {
+      if (!obj || typeof obj !== "object") return;
+      if (obj._file instanceof File) {
+        if (!obj._previewUrl || !String(obj._previewUrl).startsWith("blob:")) {
+          obj._previewUrl = URL.createObjectURL(obj._file);
+        }
+      }
+      if (obj._fileMap && typeof obj._fileMap === "object") {
+        Object.entries(obj._fileMap).forEach(([weight, blob]) => {
+          if (blob instanceof Blob) {
+            if (!obj._previewUrls) obj._previewUrls = {};
+            if (!obj._previewUrls[weight] || !String(obj._previewUrls[weight]).startsWith("blob:")) {
+              obj._previewUrls[weight] = URL.createObjectURL(blob);
+            }
+          }
+        });
+      }
+      Object.values(obj).forEach((v) => {
+        if (v && typeof v === "object") restorePreviewUrls(v);
+      });
+    }
+
+    function pushUndo() {
+      if (undoGuard) return;
+      undoStack.push(deepCloneTheme(theme));
+      if (undoStack.length > UNDO_MAX) undoStack.shift();
+    }
+
+    function clearUndo() {
+      undoStack = [];
+    }
+
+    function undo() {
+      if (!undoStack.length) return;
+      undoGuard = true;
+      theme = deepCloneTheme(undoStack.pop());
+      restorePreviewUrls(theme);
+      renderAll();
+      undoGuard = false;
+    }
+
+    const PAGE_BG_PREVIEW_LABELS = {
+      illustration: "Illustration gallery page background",
+      archive: "Practice archive page background",
+      multimedia: "Hobby projects page background",
+      about: "About page background",
+      worldbuilding: "Night sky page background",
+      project: "Project detail page background",
+    };
+    const PREVIEW_HINTS = {
+      surfaces: "Same CSS and components as the live site — tooltips, mini player, music deck, overlays. Use the preview dropdown to switch.",
+      pages: "Full-page backgrounds behind each section, plus the default night-sky star icon. Per-star size is edited in Night sky admin.",
+      intro: "Opening sequence when someone first visits the room (before the intro fades).",
+      dialogue: "Dialogue box preview — panel size, colour, texture, scrim, faces, and button labels update live on the right.",
+      typography: "Each section below controls one text role on the site — the preview on the right matches it exactly.",
+    };
+    const SURFACE_PREVIEW_LABELS = {
+      overlayLight: "Light overlay (gallery, archive, projects)",
+      overlayWriting: "Writing / hobby overlay",
+      overlayMusic: "Music player fullscreen overlay",
+      tooltip: "Tooltip panel",
+      contentPanel: "Content panels (About bio, contact bar)",
+      miniPlayer: "Mini player (expanded)",
+      musicDeck: "Music overlay controls",
+      soundMixerToggle: "Sound mixer button (♪)",
+      soundMixerPanel: "Sound mixer panel",
+      skyCompass: "Night sky compass panel",
+      skyCompassDial: "Night sky compass dial",
+      projectPanel: "About project panel (night sky project)",
+      contactBar: "Contact bar (Instagram, Behance, LinkedIn)",
+      siteLogo: "Corner logo (top-left)",
+      musicIcons: "Music control icons",
+    };
+
+    function clearFileInputs() {
+      fileInputs.forEach((inp) => inp.remove());
+      fileInputs.length = 0;
+    }
+
+    function panelCardLabel(key) {
+      if (key === "siteLogo") return "Corner logo";
+      if (key === "musicIcons") return "Music control icons";
+      return theme.surfaces[key]?.title || key;
+    }
+
+    function remapAssetPath(path) {
+      if (!path || typeof path !== "string") return path;
+      if (LEGACY_ASSET_MAP[path]) return LEGACY_ASSET_MAP[path];
+      const face = path.match(/^theme\/assets\/dialogue-face-(.+)\.png$/);
+      if (face) return THEME_ASSETS.dialogueFace(face[1]);
+      const icon = path.match(/^theme\/assets\/music-icon-(.+)\.png$/);
+      if (icon) return THEME_ASSETS.musicIcon(icon[1].replace("vol-down", "volDown").replace("vol-up", "volUp"));
+      return path;
+    }
+
+    function remapThemeAssets(data) {
+      const walk = (obj) => {
+        if (!obj || typeof obj !== "object") return;
+        if (typeof obj.image === "string" && obj.image) obj.image = remapAssetPath(obj.image);
+        Object.values(obj).forEach((v) => {
+          if (v && typeof v === "object") walk(v);
+        });
+      };
+      walk(data);
+      return data;
+    }
+
+    function defaultTheme() {
+      return JSON.parse(JSON.stringify({
+        colors: { accent:"#6b8cff", accentSoft:"#8fa8ff", text:"#e8ecf4", muted:"#9aa8c4",
+          border:"#ffffff", borderOpacity:0.14, glow:"#e8eef8", glowOpacity:0.45 },
+        surfaces: {
+          overlayLight: { title:"Light overlay", color:"#0c0e16", opacity:0.7, image:"", fillMode:"gradient", gradient:{ angle:180, stops:[{ position:0, color:"#0c0e16", opacity:0.7 }, { position:100, color:"#0c0e16", opacity:0.74 }] } },
+          overlayWriting: { title:"Writing overlay", color:"#0c0e16", opacity:0.85, image:"", fillMode:"gradient", gradient:{ angle:180, stops:[{ position:0, color:"#0c0e16", opacity:0.85 }, { position:100, color:"#0c0e16", opacity:0.89 }] } },
+          overlayMusic: { title:"Music overlay", color:"#050608", opacity:1, image:"", fillMode:"solid" },
+          tooltip: { title:"Tooltips", color:"#101522", opacity:0.97, image:"", borderColor:"#ffffff", borderOpacity:0.14, borderWidth:1, borderStyle:"solid", borderRadius:10, borderAccent:"glow", textureMode:"cover", textureScale:1, textureX:0, textureY:0, textureTile:128 },
+          contentPanel: { title:"Content panels", color:"#141a2a", opacity:0.6, image:"", borderColor:"#ffffff", borderOpacity:0.14, borderWidth:1, borderStyle:"solid", borderRadius:14, borderAccent:"inset", textureMode:"cover", textureScale:1, textureX:0, textureY:0, textureTile:128 },
+          contactBar: { title:"Contact bar (social links)", color:"#141a2a", opacity:0.6, image:"", borderColor:"#ffffff", borderOpacity:0.14, borderWidth:1, borderStyle:"solid", borderRadius:14, borderAccent:"inset", textureMode:"cover", textureScale:1, textureX:0, textureY:0, textureTile:128 },
+          miniPlayer: { title:"Mini player", color:"#101522", opacity:0.96, image:"", borderWidth:1, borderStyle:"solid", borderRadius:10, borderAccent:"none", textureMode:"cover", textureScale:1, textureX:0, textureY:0, textureTile:128 },
+          musicDeck: { title:"Music deck", color:"#080a12", opacity:0.72, image:"", borderWidth:1, borderStyle:"solid", borderRadius:10, borderAccent:"none", textureMode:"cover", textureScale:1, textureX:0, textureY:0, textureTile:128 },
+          soundMixerToggle: { title:"Sound mixer button", color:"#05070d", opacity:0.72, image:"", borderColor:"#ffffff", borderOpacity:0.14, borderWidth:1, borderStyle:"solid", borderRadius:999, borderAccent:"none", textureMode:"cover", textureScale:1, textureX:0, textureY:0, textureTile:128 },
+          soundMixerPanel: { title:"Sound mixer panel", color:"#080b12", opacity:0.94, image:"", borderColor:"#ffffff", borderOpacity:0.14, borderWidth:1, borderStyle:"solid", borderRadius:12, borderAccent:"glow", textureMode:"cover", textureScale:1, textureX:0, textureY:0, textureTile:128 },
+          skyCompass: { title:"Night sky compass panel", color:"#05070d", opacity:0.58, image:"", borderColor:"#8fa8ff", borderOpacity:0.22, borderWidth:1, borderStyle:"solid", borderRadius:14, borderAccent:"glow", textureMode:"cover", textureScale:1, textureX:0, textureY:0, textureTile:128 },
+          skyCompassDial: { title:"Night sky compass dial", color:"#05070d", opacity:0.35, image:"", borderColor:"#8fa8ff", borderOpacity:0.35, borderWidth:1, borderStyle:"solid", borderRadius:999, borderAccent:"inset", textureMode:"cover", textureScale:1, textureX:0, textureY:0, textureTile:128 },
+          projectPanel: { title:"About project panel", color:"#141a2a", opacity:0.55, image:"", borderColor:"#ffffff", borderOpacity:0.14, borderWidth:1, borderStyle:"solid", borderRadius:14, borderAccent:"none", textureMode:"cover", textureScale:1, textureX:0, textureY:0, textureTile:128 }
+        },
+        soundMixer: { icon: { image: "" } },
+        compass: { hintLabel: "Nearest star", needleStart: "#f2a6bd", needleEnd: "#8fa8ff" },
+        sky: { star: { image: "", baseSize: 58 } },
+        pageBackgrounds: {
+          illustration: { title:"Illustration gallery", color:"#0f1420", opacity:1, fillMode:"gradient", gradient:{ angle:180, stops:[{ position:0, color:"#0f1420", opacity:1 }, { position:100, color:"#07090f", opacity:1 }] } },
+          archive: { title:"Practice archive", color:"#0c0a08", opacity:1, fillMode:"gradient", gradient:{ angle:180, stops:[{ position:0, color:"#0c0a08", opacity:1 }, { position:100, color:"#070605", opacity:1 }] } },
+          multimedia: { title:"Hobby projects", color:"#0d0b09", opacity:1, fillMode:"gradient", gradient:{ angle:180, stops:[{ position:0, color:"#0d0b09", opacity:1 }, { position:100, color:"#070605", opacity:1 }] } },
+          about: { title:"About page", color:"#0f1420", opacity:1, fillMode:"gradient", gradient:{ angle:180, stops:[{ position:0, color:"#0f1420", opacity:1 }, { position:100, color:"#07090f", opacity:1 }] } },
+          worldbuilding: { title:"Night sky", color:"#05070d", opacity:1, fillMode:"solid" },
+          project: { title:"Project detail", color:"#0f1420", opacity:1, fillMode:"gradient", gradient:{ angle:180, stops:[{ position:0, color:"#0f1420", opacity:1 }, { position:100, color:"#07090f", opacity:1 }] } }
+        },
+        intro: {
+          background: { color:"#04060b", opacity:1, image:"" },
+          rain: { image:"", opacity:0.35 },
+          logo: { image:"", width:120, height:120, fallbackText:"LOGO" },
+          line: { text:"the rain's keeping me awake. you're free to look around if you want.", color:"#cdd6ea", fontSize:20 }
+        },
+        music: {
+          icons: {
+            shuffle:{ image:"" }, prev:{ image:"" }, play:{ image:"" }, pause:{ image:"" },
+            next:{ image:"" }, volDown:{ image:"" }, volUp:{ image:"" }
+          }
+        },
+        siteLogo: { image:"", width:140, height:56, fallbackText:"Logo" },
+        siteCredit: { text:"The Room · Indrani Sinha" },
+        dialogue: {
+          face: { width:96, height:120, borderColor:"#ffffff", borderOpacity:0.14, borderWidth:1, borderStyle:"dashed", borderRadius:10 },
+          lines: [
+            { id:"greeting", label:"Opening line", text:"Oh, you're here.", face:{ image:"" } },
+            { id:"hints", label:"Hints choice", text:"", face:{ image:"" } },
+            { id:"about", label:"About choice", text:"", face:{ image:"" } },
+            { id:"dismiss", label:"Nevermind choice", text:"", face:{ image:"" } }
+          ],
+          box: { color:"#1c2336", opacity:1, image:"", borderColor:"#ffffff", borderOpacity:0.14, width:640, height:0,
+            padding: { top: 34, right: 36, bottom: 34, left: 36 } },
+          scrim: { color:"#03050b", opacity:0.82, image:"" },
+          hintsLabel:"Where do you want to go?", aboutLabel:"Who are you?", dismissLabel:"Nevermind",
+          hintThanksLabel:"Thanks, I'll keep that in mind.",
+          hintSets:[
+            { id:"set-1", label:"Hint 1", text:"The window leads to my worldbuilding projects." },
+            { id:"set-2", label:"Hint 2", text:"The cabinet holds monthly practice sketchbooks." },
+            { id:"set-3", label:"Hint 3", text:"Try the desk for hobbies like sculpting and embroidery." },
+            { id:"set-4", label:"Hint 4", text:"The frame on the wall is my illustration gallery." },
+            { id:"set-5", label:"Hint 5", text:"The CD stack plays playlists — hover a case, then click to listen." }
+          ]
+        },
+        pageTitles: {
+          fontFamily:"",
+          fontPreset:"",
+          eyebrow: { color:"#c8d2eb", colorOpacity:0.5, fontSize:11, fontWeight:600 },
+          main: { color:"#f4f6fc", fontSize:38, fontWeight:600 },
+          accent: { color:"#dce4f5", colorOpacity:0.75, fontSize:26, fontWeight:400 },
+          pages: {
+            worldbuilding:{ eyebrow:"Window", main:"Night", accent:"sky" },
+            illustration:{ eyebrow:"Frame", main:"Illustration", accent:"gallery" },
+            archive:{ eyebrow:"Cabinet", main:"Practice", accent:"archive" },
+            multimedia:{ eyebrow:"Desk & chair", main:"Hobby", accent:"projects" },
+            about:{ eyebrow:"Character", main:"About", accent:"me" }
+          }
+        }
+      }));
+    }
+
+    function hexToRgb(hex) {
+      const h = String(hex||"#000").replace("#","");
+      const full = h.length===3 ? h.split("").map(c=>c+c).join("") : h;
+      const n = parseInt(full,16);
+      if (Number.isNaN(n)) return {r:0,g:0,b:0};
+      return { r:(n>>16)&255, g:(n>>8)&255, b:n&255 };
+    }
+    function rgba(hex, op) {
+      const {r,g,b}=hexToRgb(hex);
+      return `rgba(${r}, ${g}, ${b}, ${Math.max(0,Math.min(1,op))})`;
+    }
+
+    function fillField(label, obj, onChange, options) {
+      const w = document.createElement("div");
+      w.className = "field fill-field";
+      const lab = document.createElement("span");
+      lab.textContent = label;
+      w.appendChild(lab);
+      AdminGradientEditor.attach(w, obj, onChange, options);
+      return w;
+    }
+
+    function colorField(label, obj, key, onChange) {
+      const w = document.createElement("label"); w.className="field";
+      w.appendChild(document.createTextNode(label));
+      const inp = document.createElement("input"); inp.type="color";
+      const v = obj[key];
+      if (v && String(v).startsWith("#")) inp.value = v.slice(0,7);
+      inp.addEventListener("input", () => { obj[key]=inp.value; onChange(); });
+      w.appendChild(inp); return w;
+    }
+    function numField(label, obj, key, min, max, onChange) {
+      const w = document.createElement("label"); w.className="field";
+      w.appendChild(document.createTextNode(label));
+      const inp = document.createElement("input"); inp.type="number"; inp.min=min; inp.max=max;
+      inp.value = obj[key]??0;
+      inp.addEventListener("input", () => { obj[key]=parseFloat(inp.value)||0; onChange(); });
+      w.appendChild(inp); return w;
+    }
+    function textField(label, obj, key, rows, onChange) {
+      const w = document.createElement("label"); w.className="field";
+      w.appendChild(document.createTextNode(label));
+      const inp = document.createElement(rows?"textarea":"input");
+      if (rows) inp.rows=rows;
+      inp.value = obj[key]||"";
+      inp.addEventListener("input", () => { obj[key]=inp.value; onChange(); });
+      w.appendChild(inp); return w;
+    }
+    function opacityField(label, obj, key, onChange) {
+      const w = document.createElement("label"); w.className="field";
+      const head = document.createElement("div");
+      head.style.display="flex"; head.style.justifyContent="space-between";
+      const val = document.createElement("span"); val.className="opacity-val";
+      val.textContent = Math.round((obj[key]??1)*100)+"%";
+      head.appendChild(document.createTextNode(label)); head.appendChild(val);
+      w.appendChild(head);
+      const inp = document.createElement("input"); inp.type="range"; inp.min="0"; inp.max="100";
+      inp.value = String(Math.round((obj[key]??1)*100));
+      inp.addEventListener("input", () => {
+        obj[key]=parseInt(inp.value,10)/100; val.textContent=inp.value+"%"; onChange();
+      });
+      w.appendChild(inp); return w;
+    }
+
+    /** Fixed image drop — creates hidden file input + wires AdminUpload correctly */
+    function imageDrop(label, holder, onFile) {
+      const input = document.createElement("input");
+      input.type = "file"; input.accept = "image/*"; input.hidden = true;
+      document.body.appendChild(input);
+      fileInputs.push(input);
+      const drop = document.createElement("div");
+      drop.className = "drop" + (holder._previewUrl || holder.image ? " has" : "");
+      function paint() {
+        drop.innerHTML = "";
+        if (holder._previewUrl || holder.image) {
+          const im = document.createElement("img");
+          im.src = holder._previewUrl || holder.image;
+          drop.appendChild(im);
+          drop.appendChild(document.createTextNode("Click or drop to replace"));
+        } else {
+          drop.textContent = label;
+        }
+        drop.classList.toggle("has", Boolean(holder._previewUrl || holder.image));
+      }
+      paint();
+      AdminUpload.wirePicker(drop, input, {
+        dragClass: "dragover",
+        onPick: (files) => {
+          const f = files[0];
+          if (!f || !f.type.startsWith("image/")) return;
+          pushUndo();
+          holder._file = f;
+          if (holder._previewUrl?.startsWith("blob:")) URL.revokeObjectURL(holder._previewUrl);
+          const reader = new FileReader();
+          reader.onload = () => {
+            holder._previewUrl = reader.result;
+            paint();
+            onFile();
+          };
+          reader.onerror = () => {
+            holder._previewUrl = URL.createObjectURL(f);
+            paint();
+            onFile();
+          };
+          reader.readAsDataURL(f);
+        }
+      });
+      const rmSlot = document.createElement("div");
+      const wrap = document.createElement("div");
+      wrap.appendChild(drop);
+      wrap.appendChild(rmSlot);
+      function paintRm() {
+        rmSlot.innerHTML = "";
+        if (holder._previewUrl || holder.image || holder._file) {
+          const rm = document.createElement("button");
+          rm.type="button"; rm.className="btn btn--sm"; rm.textContent="Remove image";
+          rm.addEventListener("click", (e) => {
+            e.stopPropagation();
+            pushUndo();
+            holder._file=null;
+            if (holder._previewUrl?.startsWith("blob:")) URL.revokeObjectURL(holder._previewUrl);
+            holder._previewUrl=""; holder.image="";
+            paint(); paintRm(); onFile();
+          });
+          rmSlot.appendChild(rm);
+        }
+      }
+      paintRm();
+      const origPaint = paint;
+      paint = function() { origPaint(); paintRm(); };
+      return wrap;
+    }
+
+    function ensureSurfaceDefaults(s) {
+      if (!s) return;
+      if (s.borderWidth == null) s.borderWidth = 1;
+      if (!s.borderStyle) s.borderStyle = "solid";
+      if (s.borderRadius == null) s.borderRadius = 10;
+      if (!s.borderAccent) s.borderAccent = "none";
+      if (!s.textureMode) s.textureMode = "cover";
+      if (s.textureScale == null) s.textureScale = 1;
+      if (s.textureX == null) s.textureX = 0;
+      if (s.textureY == null) s.textureY = 0;
+      if (s.textureTile == null) s.textureTile = 128;
+    }
+
+    function selectField(label, obj, key, options, onChange) {
+      const w = document.createElement("label");
+      w.className = "field";
+      w.textContent = label;
+      const sel = document.createElement("select");
+      options.forEach(([val, text]) => {
+        const o = document.createElement("option");
+        o.value = val;
+        o.textContent = text;
+        o.selected = (obj[key] || "") === val;
+        sel.appendChild(o);
+      });
+      sel.addEventListener("change", () => { obj[key] = sel.value; onChange(); });
+      w.appendChild(sel);
+      return w;
+    }
+
+    function texturePanelEditor(s, onChange, imageDropFn) {
+      ensureSurfaceDefaults(s);
+      const wrap = document.createElement("div");
+      wrap.className = "texture-preview-wrap section--nested";
+      const hint = document.createElement("p");
+      hint.className = "texture-preview-hint";
+      hint.textContent = "Optional texture sits under your fill/gradient wash — it won’t resize the panel. Drag to pan; zoom adjusts scale.";
+      wrap.appendChild(hint);
+
+      if (typeof imageDropFn === "function") {
+        wrap.appendChild(imageDropFn("Drop background texture (optional)", s, () => {
+          loadTex(true);
+          onChange();
+        }));
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 280;
+      canvas.height = 168;
+      wrap.appendChild(canvas);
+      const ctx = canvas.getContext("2d");
+      let texImg = null;
+      let texSrcLoaded = "";
+      let drag = false;
+      let sx = 0;
+      let sy = 0;
+      let startX = 0;
+      let startY = 0;
+
+      function roundRectPath(x, y, w, h, r) {
+        const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+        if (typeof ctx.roundRect === "function") {
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, h, radius);
+          return;
+        }
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + w - radius, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+        ctx.lineTo(x + w, y + h - radius);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        ctx.lineTo(x + radius, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+      }
+
+      function hexToRgbLocal(hex) {
+        const h = String(hex || "#101522").replace("#", "");
+        const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
+        const n = parseInt(full, 16);
+        if (Number.isNaN(n)) return { r: 16, g: 21, b: 34 };
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+
+      function paint() {
+        const W = canvas.width;
+        const H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        const a = window.GradientUtils?.fillOpacity?.(s) ?? s.opacity ?? 1;
+        const GU = window.GradientUtils;
+        const { r, g, b } = hexToRgbLocal(s.color);
+        if (GU) GU.migrateFill(s);
+
+        ctx.save();
+        roundRectPath(8, 8, W - 16, H - 16, s.borderRadius || 10);
+        ctx.clip();
+
+        const src = s._previewUrl || s.image;
+        if (texImg && texImg.naturalWidth && src) {
+          const mode = s.textureMode || "cover";
+          const tx = Number(s.textureX) || 0;
+          const ty = Number(s.textureY) || 0;
+          const scale = Number(s.textureScale) || 1;
+          if (mode === "tile") {
+            const tile = Math.max(40, Number(s.textureTile) || 128);
+            const iw = texImg.naturalWidth;
+            const ih = texImg.naturalHeight;
+            for (let y = -H; y < H * 2; y += tile) {
+              for (let x = -W; x < W * 2; x += tile) {
+                ctx.drawImage(texImg, x + tx * 2, y + ty * 2, tile, tile);
+              }
+            }
+          } else {
+            const iw = texImg.naturalWidth;
+            const ih = texImg.naturalHeight;
+            const fit = mode === "contain"
+              ? Math.min((W - 16) / iw, (H - 16) / ih) * scale
+              : Math.max((W - 16) / iw, (H - 16) / ih) * scale;
+            const dw = iw * fit;
+            const dh = ih * fit;
+            ctx.drawImage(texImg, W / 2 + tx * 2 - dw / 2, H / 2 + ty * 2 - dh / 2, dw, dh);
+          }
+        }
+
+        if (GU && s.fillMode === "gradient") {
+          const norm = GU.normalizeGradient(s.gradient, s.color, a);
+          const rad = ((norm.angle - 90) * Math.PI) / 180;
+          const cx = W / 2;
+          const cy = H / 2;
+          const len = Math.max(W, H);
+          const grd = ctx.createLinearGradient(
+            cx - Math.cos(rad) * len,
+            cy - Math.sin(rad) * len,
+            cx + Math.cos(rad) * len,
+            cy + Math.sin(rad) * len
+          );
+          norm.stops.forEach((st) => grd.addColorStop(st.position / 100, GU.rgba(st.color, a)));
+          ctx.fillStyle = grd;
+        } else {
+          ctx.fillStyle = `rgba(${r},${g},${b},${a})`;
+        }
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+
+        ctx.strokeStyle = "rgba(255,255,255,0.2)";
+        ctx.lineWidth = 1;
+        roundRectPath(8, 8, W - 16, H - 16, s.borderRadius || 10);
+        ctx.stroke();
+      }
+
+      function loadTex(force) {
+        const src = s._previewUrl || s.image;
+        if (!src) {
+          texImg = null;
+          texSrcLoaded = "";
+          paint();
+          return;
+        }
+        if (!force && texImg && texSrcLoaded === src && texImg.complete && texImg.naturalWidth) {
+          paint();
+          return;
+        }
+        texSrcLoaded = src;
+        const img = new Image();
+        if (!src.startsWith("blob:") && !src.startsWith("data:")) {
+          img.crossOrigin = "anonymous";
+        }
+        img.onload = () => {
+          texImg = img;
+          paint();
+        };
+        img.onerror = () => {
+          if (texSrcLoaded === src) {
+            texImg = null;
+            paint();
+          }
+        };
+        img.src = src;
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (!(s._previewUrl || s.image)) return;
+        pushUndo();
+        drag = true;
+        sx = e.clientX;
+        sy = e.clientY;
+        startX = s.textureX || 0;
+        startY = s.textureY || 0;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!drag) return;
+        s.textureX = Math.round(startX + (e.clientX - sx) * 0.15);
+        s.textureY = Math.round(startY + (e.clientY - sy) * 0.15);
+        paint();
+      });
+      canvas.addEventListener("pointerup", () => { drag = false; onChange(); });
+      canvas.addEventListener("pointercancel", () => { drag = false; });
+
+      wrap.appendChild(selectField("Texture fit", s, "textureMode", [
+        ["cover", "Cover (fills panel)"],
+        ["contain", "Contain (full image visible)"],
+        ["tile", "Tile (seamless repeat)"],
+      ], () => { paint(); onChange(); }));
+      wrap.appendChild(numField("Zoom", s, "textureScale", 0.4, 2.4, () => { paint(); onChange(); }));
+      wrap.appendChild(numField("Tile size (px)", s, "textureTile", 40, 320, () => { paint(); onChange(); }));
+
+      wrap._refreshTexture = () => loadTex(true);
+      wrap._repaint = paint;
+      loadTex(false);
+      return wrap;
+    }
+
+    const OVERLAY_SURFACE_KEYS = ["overlayLight", "overlayWriting", "overlayMusic"];
+
+    function surfaceEditor(s, onChange, surfaceKey) {
+      ensureSurfaceDefaults(s);
+      const chromeless = OVERLAY_SURFACE_KEYS.includes(surfaceKey) || PAGE_BG_KEYS.includes(surfaceKey);
+      const frag = document.createDocumentFragment();
+      const touch = () => {
+        onChange();
+        frag._texWrap?._repaint?.();
+      };
+      frag.appendChild(fillField("Colour", s, touch));
+      if (!chromeless && s.borderColor != null) {
+        frag.appendChild(colorField("Border colour", s, "borderColor", touch));
+        frag.appendChild(opacityField("Border opacity", s, "borderOpacity", touch));
+      }
+      if (!chromeless) {
+        frag.appendChild(numField("Border width (px)", s, "borderWidth", 0, 6, touch));
+        frag.appendChild(selectField("Border style", s, "borderStyle", [
+          ["solid", "Solid"], ["dashed", "Dashed"], ["dotted", "Dotted"], ["double", "Double"],
+        ], touch));
+        frag.appendChild(numField("Corner radius (px)", s, "borderRadius", 0, 32, touch));
+        frag.appendChild(selectField("Border accent", s, "borderAccent", [
+          ["none", "None"], ["glow", "Soft glow"], ["inset", "Inset highlight"], ["double", "Double ring"],
+        ], touch));
+      }
+      const texWrap = texturePanelEditor(s, onChange, imageDrop);
+      frag._texWrap = texWrap;
+      frag.appendChild(texWrap);
+      return frag;
+    }
+
+    function renderSurfaceDetail() {
+      const pane = document.getElementById("pane-surfaces");
+      let detail = pane.querySelector("#surface-detail");
+      if (!detail) return;
+      detail.innerHTML = "";
+      const onEdit = () => { sync(); updatePreview(); refreshSurfaceCards(); };
+
+      if (selectedSurface === "siteLogo") {
+        detail.innerHTML = "<p class=\"sub-h\">Corner logo (top-left)</p>";
+        detail.appendChild(imageDrop("Drop transparent logo PNG", theme.siteLogo, onEdit));
+        detail.appendChild(numField("Width (px)", theme.siteLogo, "width", 24, 320, onEdit));
+        detail.appendChild(numField("Height (px)", theme.siteLogo, "height", 16, 200, onEdit));
+        detail.appendChild(textField("Fallback text (no image)", theme.siteLogo, "fallbackText", 0, onEdit));
+        return;
+      }
+
+      if (selectedSurface === "musicIcons") {
+        ensureMusicIcons();
+        detail.innerHTML = "<p class=\"sub-h\">Music control icons</p><p class=\"hint\">Deck + mini player. Text labels show until an icon is uploaded.</p>";
+        MUSIC_ICON_KEYS.forEach((key) => {
+          const row = document.createElement("div");
+          row.className = "icon-row";
+          row.innerHTML = `<p class=\"sub-h\">${MUSIC_ICON_LABELS[key]}</p>`;
+          row.appendChild(imageDrop(`Drop ${MUSIC_ICON_LABELS[key]} icon`, theme.music.icons[key], onEdit));
+          detail.appendChild(row);
+        });
+        return;
+      }
+
+      if (SURFACE_KEYS.includes(selectedSurface)) {
+        detail.innerHTML = `<p class=\"sub-h\">${panelCardLabel(selectedSurface)}</p>`;
+        detail.appendChild(surfaceEditor(theme.surfaces[selectedSurface], onEdit, selectedSurface));
+        if (selectedSurface === "soundMixerToggle") {
+          if (!theme.soundMixer) theme.soundMixer = { icon: { image: "" } };
+          if (!theme.soundMixer.icon) theme.soundMixer.icon = { image: "" };
+          const iconRow = document.createElement("div");
+          iconRow.className = "section";
+          iconRow.innerHTML = "<p class=\"sub-h\">Custom icon (optional)</p><p class=\"hint\">Replaces the ♪ character when uploaded. Leave empty to keep the default note.</p>";
+          iconRow.appendChild(imageDrop("Drop mixer icon PNG", theme.soundMixer.icon, onEdit));
+          detail.appendChild(iconRow);
+        }
+        if (selectedSurface === "skyCompass") {
+          if (!theme.compass) theme.compass = defaultTheme().compass;
+          const compRow = document.createElement("div");
+          compRow.className = "section";
+          compRow.innerHTML = "<p class=\"sub-h\">Compass extras</p>";
+          compRow.appendChild(textField("Hint label", theme.compass, "hintLabel", 0, onEdit));
+          compRow.appendChild(colorField("Needle colour (top)", theme.compass, "needleStart", onEdit));
+          compRow.appendChild(colorField("Needle colour (base)", theme.compass, "needleEnd", onEdit));
+          detail.appendChild(compRow);
+        }
+      }
+    }
+
+    function refreshSurfaceCards() {
+      const pane = document.getElementById("pane-surfaces");
+      const cards = pane.querySelector(".panel-cards");
+      if (!cards) return;
+      PANEL_KEYS.forEach((key) => {
+        const card = cards.querySelector(`[data-panel="${key}"]`);
+        if (!card) return;
+        card.classList.toggle("sel", key === selectedSurface);
+        let tag = "";
+        if (key === "siteLogo") tag = theme.siteLogo._previewUrl || theme.siteLogo.image ? " · image" : "";
+        else if (key === "musicIcons") {
+          ensureMusicIcons();
+          tag = MUSIC_ICON_KEYS.some((k) => theme.music.icons[k]._previewUrl || theme.music.icons[k].image) ? " · icons" : "";
+        } else {
+          const s = theme.surfaces[key];
+          tag = s._previewUrl || s.image ? " · image" : "";
+        }
+        card.textContent = panelCardLabel(key) + tag;
+      });
+    }
+
+    function renderSurfacesPane() {
+      const pane = document.getElementById("pane-surfaces");
+      pane.innerHTML = "";
+      const cards = document.createElement("div");
+      cards.className = "panel-cards";
+      PANEL_KEYS.forEach((key) => {
+        const card = document.createElement("div");
+        card.className = "surface-card" + (key === selectedSurface ? " sel" : "");
+        card.dataset.panel = key;
+        let tag = "";
+        if (key === "siteLogo") tag = theme.siteLogo._previewUrl || theme.siteLogo.image ? " · image" : "";
+        else if (key === "musicIcons") {
+          ensureMusicIcons();
+          tag = MUSIC_ICON_KEYS.some((k) => theme.music.icons[k]._previewUrl || theme.music.icons[k].image) ? " · icons" : "";
+        } else {
+          const s = theme.surfaces[key];
+          tag = s._previewUrl || s.image ? " · image" : "";
+        }
+        card.textContent = panelCardLabel(key) + tag;
+        card.addEventListener("click", () => {
+          selectedSurface = key;
+          previewSurfaceKey = key;
+          renderSurfaceDetail();
+          refreshSurfaceCards();
+          const sel = document.getElementById("preview-select");
+          if (sel) sel.value = key;
+          updatePreview();
+        });
+        cards.appendChild(card);
+      });
+      pane.appendChild(cards);
+      const detail = document.createElement("div");
+      detail.id = "surface-detail";
+      detail.className = "section";
+      pane.appendChild(detail);
+      renderSurfaceDetail();
+    }
+
+    function renderPagesPane() {
+      const pane = document.getElementById("pane-pages");
+      pane.innerHTML = "";
+      const starSec = document.createElement("div");
+      starSec.className = "section";
+      starSec.innerHTML = "<p class=\"sub-h\">Night sky star icon</p><p class=\"hint\">Default star image for all projects. Resize individual stars in <strong>Night sky admin</strong>.</p>";
+      if (!theme.sky) theme.sky = defaultTheme().sky;
+      if (!theme.sky.star) theme.sky.star = { image:"", baseSize:58 };
+      starSec.appendChild(imageDrop("Drop star PNG (transparent)", theme.sky.star, () => { sync(); updatePreview(); }));
+      starSec.appendChild(numField("Base size (px)", theme.sky.star, "baseSize", 32, 96, () => { sync(); updatePreview(); }));
+      pane.appendChild(starSec);
+
+      const cards = document.createElement("div");
+      cards.className = "panel-cards";
+      PAGE_BG_KEYS.forEach((key) => {
+        const card = document.createElement("div");
+        card.className = "surface-card" + (key === selectedPageBg ? " sel" : "");
+        card.dataset.pageBg = key;
+        const bg = theme.pageBackgrounds?.[key];
+        const tag = bg?._previewUrl || bg?.image ? " · image" : "";
+        card.textContent = (PAGE_BG_PREVIEW_LABELS[key] || key) + tag;
+        card.addEventListener("click", () => {
+          selectedPageBg = key;
+          renderPagesPane();
+          const sel = document.getElementById("preview-select");
+          if (sel) sel.value = "page-" + key;
+          updatePreview();
+        });
+        cards.appendChild(card);
+      });
+      pane.appendChild(cards);
+
+      const detail = document.createElement("div");
+      detail.className = "section";
+      if (!theme.pageBackgrounds) theme.pageBackgrounds = defaultTheme().pageBackgrounds;
+      if (!theme.pageBackgrounds[selectedPageBg]) {
+        theme.pageBackgrounds[selectedPageBg] = { title: PAGE_BG_PREVIEW_LABELS[selectedPageBg] || selectedPageBg, color:"#0f1420", opacity:1, fillMode:"solid" };
+      }
+      ensureSurfaceDefaults(theme.pageBackgrounds[selectedPageBg]);
+      detail.appendChild(surfaceEditor(theme.pageBackgrounds[selectedPageBg], () => { sync(); updatePreview(); }, selectedPageBg));
+      pane.appendChild(detail);
+    }
+
+    function ensureMusicIcons() {
+      if (!theme.music) theme.music = defaultTheme().music;
+      if (!theme.music.icons) theme.music.icons = defaultTheme().music.icons;
+      MUSIC_ICON_KEYS.forEach((key) => {
+        if (!theme.music.icons[key]) theme.music.icons[key] = { image:"" };
+      });
+    }
+
+    function renderIntroPane() {
+      const pane = document.getElementById("pane-intro");
+      pane.innerHTML = "";
+      const bg = document.createElement("div"); bg.className="section";
+      bg.innerHTML="<p class=\"sub-h\">Intro screen background</p>";
+      bg.appendChild(surfaceEditor(theme.intro.background, () => { sync(); updatePreview(); }, "introBackground"));
+      pane.appendChild(bg);
+      const rain = document.createElement("div"); rain.className="section";
+      rain.innerHTML="<p class=\"sub-h\">Rain overlay (GIF)</p><p class=\"hint\">Low-opacity falling rain on top of the intro background. GIF or looping image.</p>";
+      if (!theme.intro.rain) theme.intro.rain = { image:"", opacity:0.35 };
+      rain.appendChild(imageDrop("Drop rain GIF / image", theme.intro.rain, () => { sync(); updatePreview(); }));
+      rain.appendChild(opacityField("Rain opacity", theme.intro.rain, "opacity", () => { sync(); updatePreview(); }));
+      pane.appendChild(rain);
+      const logo = document.createElement("div"); logo.className="section";
+      logo.innerHTML="<p class=\"sub-h\">Intro logo</p>";
+      logo.appendChild(imageDrop("Drop transparent logo PNG", theme.intro.logo, () => { sync(); updatePreview(); }));
+      logo.appendChild(numField("Width (px)", theme.intro.logo, "width", 40, 400, () => { sync(); updatePreview(); }));
+      logo.appendChild(numField("Height (px)", theme.intro.logo, "height", 40, 400, () => { sync(); updatePreview(); }));
+      logo.appendChild(textField("Fallback text", theme.intro.logo, "fallbackText", 0, () => { sync(); updatePreview(); }));
+      pane.appendChild(logo);
+      const line = document.createElement("div"); line.className="section";
+      line.innerHTML = "<p class=\"sub-h\">Intro line</p><p class=\"hint\">Wording only — style under Typography → Intro line.</p>";
+      line.appendChild(textField("Text", theme.intro.line, "text", 3, () => { sync(); updatePreview(); }));
+      pane.appendChild(line);
+    }
+
+    function ensureDialogueLines() {
+      const d = theme.dialogue;
+      if (!d.lines?.length) {
+        d.lines = defaultTheme().dialogue.lines.map((line) => ({ ...line, face: { image:"" } }));
+        const greeting = d.lines.find((l) => l.id === "greeting");
+        if (greeting && d.greeting) greeting.text = d.greeting;
+      }
+      d.lines.forEach((line) => {
+        if (!line.face || typeof line.face === "string") {
+          line.face = { image: typeof line.face === "string" ? line.face : "" };
+        }
+      });
+      if (!d.face) d.face = { width:96, height:120 };
+      ensureFaceDefaults(d.face);
+    }
+
+    function ensureFaceDefaults(face) {
+      if (!face) return;
+      if (face.borderWidth == null) face.borderWidth = 1;
+      if (!face.borderStyle) face.borderStyle = "dashed";
+      if (face.borderRadius == null) face.borderRadius = 10;
+      if (!face.borderColor) face.borderColor = "#ffffff";
+      if (face.borderOpacity == null) face.borderOpacity = 0.14;
+    }
+
+    function renderDialoguePane() {
+      const d = theme.dialogue;
+      ensureDialogueLines();
+      const pane = document.getElementById("pane-dialogue");
+      pane.innerHTML = "";
+      ensureFaceDefaults(d.face);
+      const faceSlot = document.createElement("div"); faceSlot.className="section";
+      faceSlot.innerHTML =
+        "<p class=\"sub-h\">Face slot (inside dialogue box)</p>" +
+        "<p class=\"hint\">Portrait frame beside the dialogue line.</p>";
+      faceSlot.appendChild(numField("Width (px)", d.face, "width", 48, 200, () => { sync(); updatePreview(); }));
+      faceSlot.appendChild(numField("Height (px)", d.face, "height", 48, 280, () => { sync(); updatePreview(); }));
+      faceSlot.appendChild(colorField("Border colour", d.face, "borderColor", () => { sync(); updatePreview(); }));
+      faceSlot.appendChild(opacityField("Border opacity", d.face, "borderOpacity", () => { sync(); updatePreview(); }));
+      faceSlot.appendChild(numField("Border width (px)", d.face, "borderWidth", 0, 6, () => { sync(); updatePreview(); }));
+      faceSlot.appendChild(selectField("Border style", d.face, "borderStyle", [
+        ["solid", "Solid"], ["dashed", "Dashed"], ["dotted", "Dotted"], ["double", "Double"],
+      ], () => { sync(); updatePreview(); }));
+      faceSlot.appendChild(numField("Corner radius (px)", d.face, "borderRadius", 0, 24, () => { sync(); updatePreview(); }));
+      pane.appendChild(faceSlot);
+      const lines = document.createElement("div"); lines.className="section";
+      lines.innerHTML="<p class=\"sub-h\">Portrait per response</p><p class=\"hint\">Upload a face for each moment — opening line and each button choice. Leave blank until you have art.</p>";
+      d.lines.forEach((line) => {
+        const block = document.createElement("div");
+        block.className = "section section--nested";
+        block.innerHTML = `<p class=\"sub-h\">${line.label || line.id}</p>`;
+        if (line.id === "greeting") {
+          block.appendChild(textField("Line text", line, "text", 2, () => { sync(); updatePreview(); }));
+        }
+        block.appendChild(imageDrop(`Drop face for ${line.label || line.id}`, line.face, () => { sync(); updatePreview(); }));
+        lines.appendChild(block);
+      });
+      pane.appendChild(lines);
+      const box = document.createElement("div"); box.className="section";
+      ensureSurfaceDefaults(d.box);
+      box.innerHTML =
+        "<p class=\"sub-h\">Dialogue box</p>" +
+        "<p class=\"hint\">Set panel size first, then colour, texture, and border. Dialogue text styling lives under Typography.</p>";
+      box.appendChild(numField("Box width (px)", d.box, "width", 280, 900, () => { sync(); updatePreview(); }));
+      box.appendChild(numField("Box height (px, 0 = auto)", d.box, "height", 0, 900, () => { sync(); updatePreview(); }));
+      box.appendChild(numField("Pad top (px)", d.box.padding || (d.box.padding = { top: 34, right: 36, bottom: 34, left: 36 }), "top", 0, 80, () => { sync(); updatePreview(); }));
+      box.appendChild(numField("Pad right (px)", d.box.padding, "right", 0, 120, () => { sync(); updatePreview(); }));
+      box.appendChild(numField("Pad bottom (px)", d.box.padding, "bottom", 0, 80, () => { sync(); updatePreview(); }));
+      box.appendChild(numField("Pad left (px)", d.box.padding, "left", 0, 120, () => { sync(); updatePreview(); }));
+      box.appendChild(surfaceEditor(d.box, () => { sync(); updatePreview(); }, "dialogueBox"));
+      pane.appendChild(box);
+      const scrim = document.createElement("div"); scrim.className="section";
+      ensureSurfaceDefaults(d.scrim);
+      scrim.innerHTML =
+        "<p class=\"sub-h\">Room darken (scrim)</p>" +
+        "<p class=\"hint\">Full-screen overlay behind the dialogue box.</p>";
+      scrim.appendChild(surfaceEditor(d.scrim, () => { sync(); updatePreview(); }, "dialogueScrim"));
+      pane.appendChild(scrim);
+      const copy = document.createElement("div"); copy.className="section";
+      copy.innerHTML="<p class=\"sub-h\">Choice buttons</p>";
+      copy.appendChild(textField("Button 1", d, "hintsLabel", 0, () => { sync(); updatePreview(); }));
+      copy.appendChild(textField("Button 2", d, "aboutLabel", 0, () => { sync(); updatePreview(); }));
+      copy.appendChild(textField("Button 3 (close)", d, "dismissLabel", 0, () => { sync(); updatePreview(); }));
+      copy.appendChild(textField("Player reply (closes hint)", d, "hintThanksLabel", 0, () => { sync(); updatePreview(); }));
+      pane.appendChild(copy);
+      ensureHintSets();
+      const setsSec = document.createElement("div");
+      setsSec.className = "section";
+      setsSec.innerHTML = "<p class=\"sub-h\">Character hints</p><p class=\"hint\">One line per option — a random hint is shown each time the player picks “where to go”. They reply with your thanks line to return to the room.</p>";
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "btn btn--sm";
+      addBtn.textContent = "+ Add hint";
+      addBtn.addEventListener("click", () => {
+        pushUndo();
+        const n = d.hintSets.length + 1;
+        d.hintSets.push({ id: `set-${n}`, label: `Hint ${n}`, text: "" });
+        renderPane(renderDialoguePane);
+        sync();
+      });
+      setsSec.appendChild(addBtn);
+      d.hintSets.forEach((set, idx) => {
+        const block = document.createElement("div");
+        block.className = "section section--nested";
+        const head = document.createElement("div");
+        head.style.display = "flex";
+        head.style.justifyContent = "space-between";
+        head.style.alignItems = "center";
+        head.style.gap = "8px";
+        const title = document.createElement("p");
+        title.className = "sub-h";
+        title.style.margin = "0";
+        title.textContent = set.label || set.id || `Hint ${idx + 1}`;
+        head.appendChild(title);
+        if (d.hintSets.length > 1) {
+          const rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "btn btn--sm";
+          rm.textContent = "Remove";
+          rm.addEventListener("click", () => {
+            pushUndo();
+            d.hintSets.splice(idx, 1);
+            renderPane(renderDialoguePane);
+            sync();
+          });
+          head.appendChild(rm);
+        }
+        block.appendChild(head);
+        const labelField = document.createElement("label");
+        labelField.className = "field";
+        labelField.textContent = "Label (admin only)";
+        const labelInp = document.createElement("input");
+        labelInp.value = set.label || "";
+        labelInp.addEventListener("input", () => { set.label = labelInp.value; sync(); });
+        labelField.appendChild(labelInp);
+        block.appendChild(labelField);
+        block.appendChild(textField("Character hint", set, "text", 2, () => { sync(); updatePreview(); }));
+        setsSec.appendChild(block);
+      });
+      pane.appendChild(setsSec);
+    }
+
+    function normalizeHintSet(set, idx) {
+      return {
+        id: set.id || `set-${idx + 1}`,
+        label: set.label || `Hint ${idx + 1}`,
+        text: (set.text || set.response || "").trim(),
+      };
+    }
+
+    function flattenHintSets(sets) {
+      const out = [];
+      (sets || []).forEach((set) => {
+        const direct = (set.text || set.response || "").trim();
+        if (direct) {
+          out.push(normalizeHintSet({ ...set, text: direct }, out.length));
+          return;
+        }
+        if (Array.isArray(set.hints)) {
+          set.hints.forEach((line) => {
+            const t = String(line || "").trim();
+            if (t) out.push({ id: `set-${out.length + 1}`, label: `Hint ${out.length + 1}`, text: t });
+          });
+        }
+      });
+      return out;
+    }
+
+    function ensureHintSets() {
+      const d = theme.dialogue;
+      if (!d.hintThanksLabel) d.hintThanksLabel = defaultTheme().dialogue.hintThanksLabel;
+      if (!d.hintSets?.length) {
+        if (Array.isArray(d.hints) && d.hints.length) {
+          d.hintSets = d.hints.map((line, i) => ({
+            id: `set-${i + 1}`, label: `Hint ${i + 1}`, text: line,
+          }));
+        } else {
+          d.hintSets = defaultTheme().dialogue.hintSets.map((s) => ({ ...s }));
+        }
+      }
+      d.hintSets = d.hintSets.map((set, i) => ({
+        id: set.id || `set-${i + 1}`,
+        label: set.label || `Hint ${i + 1}`,
+        text: set.text ?? set.response ?? "",
+      }));
+    }
+
+    function renderTypographyPane() {
+      AdminThemeTypography.renderPane({
+        theme,
+        helpers: { colorField, fillField, opacityField, numField, textField, selectField },
+        PAGE_KEYS,
+        setPreviewPageKey: (pk) => {
+          previewPageKey = pk;
+          const sel = document.getElementById("preview-select");
+          if (sel) sel.value = pk;
+        },
+        sync,
+        updatePreview,
+        scrollTypographyPreview,
+        fileInputs,
+        pushUndo,
+      });
+    }
+
+    function renderPreviewPicker() {
+      const picker = document.getElementById("preview-picker");
+      const sel = document.getElementById("preview-select");
+      sel.innerHTML = "";
+      if (activePane === "surfaces") {
+        picker.classList.remove("hidden");
+        PANEL_KEYS.forEach((k) => {
+          const o = document.createElement("option");
+          o.value = k;
+          o.textContent = SURFACE_PREVIEW_LABELS[k] || k;
+          o.selected = k === previewSurfaceKey;
+          sel.appendChild(o);
+        });
+      } else if (activePane === "pages") {
+        picker.classList.remove("hidden");
+        PAGE_BG_KEYS.forEach((k) => {
+          const o = document.createElement("option");
+          o.value = "page-" + k;
+          o.textContent = PAGE_BG_PREVIEW_LABELS[k] || k;
+          o.selected = k === selectedPageBg;
+          sel.appendChild(o);
+        });
+      } else if (activePane === "typography") {
+        picker.classList.remove("hidden");
+        PAGE_KEYS.forEach((k) => {
+          const o = document.createElement("option");
+          o.value = k;
+          o.textContent = k.charAt(0).toUpperCase() + k.slice(1);
+          o.selected = k === previewPageKey;
+          sel.appendChild(o);
+        });
+      } else if (activePane === "dialogue") {
+        picker.classList.remove("hidden");
+        ensureDialogueLines();
+        theme.dialogue.lines.forEach((line) => {
+          const o = document.createElement("option");
+          o.value = line.id;
+          o.textContent = line.label || line.id;
+          o.selected = line.id === previewDialogueLine;
+          sel.appendChild(o);
+        });
+      } else {
+        picker.classList.add("hidden");
+      }
+    }
+
+    function previewMode() {
+      if (activePane === "surfaces") {
+        const key = document.getElementById("preview-select")?.value || previewSurfaceKey;
+        return key;
+      }
+      if (activePane === "pages") {
+        return document.getElementById("preview-select")?.value || ("page-" + selectedPageBg);
+      }
+      if (activePane === "dialogue") return "dialogue";
+      if (activePane === "typography") return "typography";
+      if (activePane === "intro") return "intro";
+      return activePane;
+    }
+
+    function previewSubmode() {
+      if (activePane === "dialogue") {
+        return document.getElementById("preview-select")?.value || previewDialogueLine;
+      }
+      if (activePane === "typography") {
+        return document.getElementById("preview-select")?.value || previewPageKey;
+      }
+      return null;
+    }
+
+    function updatePreviewCaptions() {
+      const caption = document.getElementById("stage-caption");
+      const hint = document.getElementById("stage-hint");
+      hint.textContent = PREVIEW_HINTS[activePane] || "";
+      if (activePane === "surfaces") {
+        previewSurfaceKey = document.getElementById("preview-select")?.value || previewSurfaceKey;
+        caption.textContent = SURFACE_PREVIEW_LABELS[previewSurfaceKey] || "Panel preview";
+      } else if (activePane === "intro") {
+        caption.textContent = "Intro screen";
+      } else if (activePane === "dialogue") {
+        previewDialogueLine = document.getElementById("preview-select")?.value || previewDialogueLine;
+        const line = theme.dialogue.lines?.find((l) => l.id === previewDialogueLine);
+        caption.textContent = `Dialogue — ${line?.label || previewDialogueLine}`;
+      } else if (activePane === "pages") {
+        selectedPageBg = (document.getElementById("preview-select")?.value || "page-illustration").replace(/^page-/, "");
+        caption.textContent = PAGE_BG_PREVIEW_LABELS[selectedPageBg] || "Page background";
+      } else if (activePane === "typography") {
+        previewPageKey = document.getElementById("preview-select")?.value || previewPageKey;
+        caption.textContent = `Typography — ${previewPageKey} page title + live specimens`;
+      }
+    }
+
+    function copyPreviewUrls(src, dest) {
+      if (!src || !dest || typeof src !== "object") return;
+      if (src._previewUrl && typeof src._previewUrl === "string") dest._previewUrl = src._previewUrl;
+      if (src._previewUrls && typeof src._previewUrls === "object") {
+        dest._previewUrls = dest._previewUrls || {};
+        Object.keys(src._previewUrls).forEach((k) => {
+          if (typeof src._previewUrls[k] === "string") dest._previewUrls[k] = src._previewUrls[k];
+        });
+      }
+      if (Array.isArray(src)) {
+        src.forEach((item, i) => {
+          if (dest[i] != null) copyPreviewUrls(item, dest[i]);
+        });
+        return;
+      }
+      Object.keys(src).forEach((key) => {
+        if (key === "_file" || key === "_fileMap") return;
+        if (dest[key] && typeof dest[key] === "object") copyPreviewUrls(src[key], dest[key]);
+      });
+    }
+
+    function cloneThemeForPreview(src) {
+      const out = JSON.parse(JSON.stringify(src, (key, val) => {
+        if (key === "_file" || key === "_fileMap") return undefined;
+        return val;
+      }));
+      copyPreviewUrls(src, out);
+      if (window.ThemeTypography) ThemeTypography.migrateTypography(out);
+      return out;
+    }
+
+    function markPreviewReady() {
+      previewFrameReady = true;
+      updatePreview();
+    }
+
+    function postPreview() {
+      const frame = document.getElementById("preview-frame");
+      const win = frame?.contentWindow;
+      if (!win || !previewFrameReady) return;
+      ensureMusicIcons();
+      ensureDialogueLines();
+      const payload = {
+        type: "theme-preview",
+        mode: previewMode(),
+        submode: previewSubmode(),
+        theme: null,
+      };
+      try {
+        if (win.ThemePreview?.apply) {
+          payload.theme = theme;
+          win.ThemePreview.apply(payload);
+        } else {
+          payload.theme = cloneThemeForPreview(theme);
+          win.postMessage(payload, "*");
+        }
+      } catch (err) {
+        console.error("Theme preview apply failed:", err);
+      }
+    }
+
+    function scrollTypographyPreview(section) {
+      const frame = document.getElementById("preview-frame");
+      const win = frame?.contentWindow;
+      if (!win || !previewFrameReady || !section) return;
+      if (win.ThemePreview?.scrollSection) {
+        win.ThemePreview.scrollSection(section);
+        return;
+      }
+      win.postMessage({ type: "theme-preview-scroll", section }, "*");
+    }
+
+    function updatePreview() {
+      renderPreviewPicker();
+      updatePreviewCaptions();
+      postPreview();
+    }
+
+    function stripUploadMeta(obj) {
+      if (!obj || typeof obj !== "object") return;
+      delete obj._file; delete obj._previewUrl; delete obj._previewUrls; delete obj._fileMap;
+    }
+
+    function holderHasImage(holder) {
+      if (!holder) return false;
+      if (holder._file) return true;
+      if (holder._previewUrl && String(holder._previewUrl).trim()) return true;
+      return Boolean(holder.image && String(holder.image).trim());
+    }
+
+    async function assetBlob(holder) {
+      if (!holder) return null;
+      if (holder._file instanceof Blob) return holder._file;
+      const url = holder._previewUrl || holder.image;
+      if (!url || typeof url !== "string") return null;
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (res.ok) return await res.blob();
+      } catch (_) {}
+      return null;
+    }
+
+    function normalizeThemeForExport(out) {
+      const GU = window.GradientUtils;
+      if (GU) {
+        SURFACE_KEYS.forEach((k) => GU.migrateFill(out.surfaces?.[k]));
+        PAGE_BG_KEYS.forEach((k) => GU.migrateFill(out.pageBackgrounds?.[k]));
+        GU.migrateFill(out.intro?.background);
+        GU.migrateFill(out.dialogue?.box);
+        GU.migrateFill(out.dialogue?.scrim);
+      }
+      out.exportedAt = new Date().toISOString();
+      return out;
+    }
+
+    function exportData() {
+      const out = JSON.parse(JSON.stringify(theme));
+      normalizeThemeForExport(out);
+      SURFACE_KEYS.forEach((k) => {
+        if (holderHasImage(theme.surfaces[k])) {
+          out.surfaces[k].image = THEME_ASSETS.surface(SURFACE_ASSETS[k]);
+        }
+        stripUploadMeta(out.surfaces[k]);
+      });
+      if (holderHasImage(theme.intro.background)) out.intro.background.image = THEME_ASSETS.introBg;
+      if (holderHasImage(theme.intro.rain)) out.intro.rain.image = THEME_ASSETS.introRain;
+      if (holderHasImage(theme.intro.logo)) out.intro.logo.image = THEME_ASSETS.introLogo;
+      ensureMusicIcons();
+      MUSIC_ICON_KEYS.forEach((key) => {
+        if (holderHasImage(theme.music.icons[key])) {
+          out.music.icons[key].image = THEME_ASSETS.musicIcon(key);
+        }
+        stripUploadMeta(out.music.icons[key]);
+      });
+      if (holderHasImage(theme.siteLogo)) out.siteLogo.image = THEME_ASSETS.siteLogo;
+      if (holderHasImage(theme.soundMixer?.icon)) out.soundMixer.icon.image = "theme/assets/sound-mixer-icon.png";
+      if (holderHasImage(theme.sky?.star)) out.sky.star.image = "theme/assets/sky/star.png";
+      if (out.sky?.star) stripUploadMeta(out.sky.star);
+      if (out.pageBackgrounds) {
+        PAGE_BG_KEYS.forEach((k) => {
+          const src = theme.pageBackgrounds?.[k];
+          if (holderHasImage(src)) {
+            out.pageBackgrounds[k].image = `theme/assets/page-backgrounds/${PAGE_BG_ASSETS[k]}.png`;
+          }
+          stripUploadMeta(out.pageBackgrounds[k]);
+        });
+      }
+      ensureDialogueLines();
+      (out.dialogue.lines || []).forEach((line, i) => {
+        const src = theme.dialogue.lines[i];
+        if (holderHasImage(src?.face)) line.face.image = THEME_ASSETS.dialogueFace(line.id);
+        stripUploadMeta(line.face);
+      });
+      if (holderHasImage(theme.dialogue.box)) out.dialogue.box.image = THEME_ASSETS.dialogueBox;
+      if (holderHasImage(theme.dialogue.scrim)) out.dialogue.scrim.image = THEME_ASSETS.dialogueScrim;
+      stripUploadMeta(out.intro.background); stripUploadMeta(out.intro.rain); stripUploadMeta(out.intro.logo); stripUploadMeta(out.siteLogo);
+      if (out.soundMixer?.icon) stripUploadMeta(out.soundMixer.icon);
+      stripUploadMeta(out.dialogue.box); stripUploadMeta(out.dialogue.scrim);
+      delete out.dialogue.portrait;
+      delete out.dialogue.greeting;
+      delete out.dialogue.hints;
+      if (out.dialogue.hintSets) {
+        out.dialogue.hintSets = out.dialogue.hintSets
+          .map((set, i) => normalizeHintSet(set, i))
+          .filter((set) => set.text);
+      }
+      if (window.ThemeTypography) {
+        ThemeTypography.migrateTypography(out);
+        ThemeTypography.stripUploadMeta(out.typography);
+      }
+      if (out.pageTitles) {
+        delete out.pageTitles.fontFamily;
+        delete out.pageTitles.fontPreset;
+        delete out.pageTitles.eyebrow;
+        delete out.pageTitles.main;
+        delete out.pageTitles.accent;
+      }
+      if (out.dialogue?.box) {
+        delete out.dialogue.box.textColor;
+        delete out.dialogue.box.fontSize;
+      }
+      if (out.intro?.line) {
+        delete out.intro.line.color;
+        delete out.intro.line.fontSize;
+      }
+      return out;
+    }
+
+    function sync() { document.getElementById("json").textContent = JSON.stringify(exportData(), null, 2); }
+
+    function migrate(data) {
+      const t = defaultTheme();
+      if (!data) return t;
+      remapThemeAssets(data);
+      if (data.colors) Object.assign(t.colors, data.colors);
+      if (data.surfaces) SURFACE_KEYS.forEach(k => {
+        if (data.surfaces[k]) Object.assign(t.surfaces[k], data.surfaces[k]);
+        else if (defaultTheme().surfaces[k]) t.surfaces[k] = defaultTheme().surfaces[k];
+        ensureSurfaceDefaults(t.surfaces[k]);
+      });
+      if (data.intro) {
+        if (data.intro.background) Object.assign(t.intro.background, data.intro.background);
+        if (data.intro.rain) Object.assign(t.intro.rain, data.intro.rain);
+        if (data.intro.logo) Object.assign(t.intro.logo, data.intro.logo);
+        if (data.intro.line) Object.assign(t.intro.line, data.intro.line);
+      }
+      if (!t.intro.rain) t.intro.rain = { image:"", opacity:0.35 };
+      if (!t.music) t.music = defaultTheme().music;
+      if (data.music?.icons) {
+        MUSIC_ICON_KEYS.forEach((key) => {
+          if (data.music.icons[key]) Object.assign(t.music.icons[key], data.music.icons[key]);
+        });
+      }
+      if (data.copy) {
+        if (data.copy.introLine) t.intro.line.text = data.copy.introLine;
+        if (data.copy.logo) t.siteLogo.fallbackText = data.copy.logo;
+      }
+      if (data.siteLogo) Object.assign(t.siteLogo, data.siteLogo);
+      if (data.soundMixer) {
+        if (!t.soundMixer) t.soundMixer = defaultTheme().soundMixer;
+        if (data.soundMixer.icon) Object.assign(t.soundMixer.icon || (t.soundMixer.icon = {}), data.soundMixer.icon);
+      }
+      if (data.compass) Object.assign(t.compass || (t.compass = defaultTheme().compass), data.compass);
+      if (data.sky) {
+        if (!t.sky) t.sky = defaultTheme().sky;
+        if (data.sky.star) Object.assign(t.sky.star || (t.sky.star = {}), data.sky.star);
+      }
+      if (data.pageBackgrounds) {
+        if (!t.pageBackgrounds) t.pageBackgrounds = defaultTheme().pageBackgrounds;
+        PAGE_BG_KEYS.forEach((k) => {
+          if (data.pageBackgrounds[k]) Object.assign(t.pageBackgrounds[k] || (t.pageBackgrounds[k] = {}), data.pageBackgrounds[k]);
+          ensureSurfaceDefaults(t.pageBackgrounds[k]);
+        });
+      }
+      if (data.dialogue) {
+        Object.assign(t.dialogue, data.dialogue);
+        if (data.dialogue.box) {
+          Object.assign(t.dialogue.box, data.dialogue.box);
+          if (!t.dialogue.box.padding) {
+            t.dialogue.box.padding = { top: 34, right: 36, bottom: 34, left: 36 };
+          }
+        }
+        if (data.dialogue.scrim) Object.assign(t.dialogue.scrim, data.dialogue.scrim);
+        if (data.dialogue.face) Object.assign(t.dialogue.face, data.dialogue.face);
+        else if (data.dialogue.portrait) {
+          t.dialogue.face = { width: data.dialogue.portrait.width || 96, height: data.dialogue.portrait.height || 120 };
+        }
+        if (data.dialogue.lines?.length) {
+          t.dialogue.lines = data.dialogue.lines.map((line) => ({
+            ...line,
+            face: typeof line.face === "string" ? { image: line.face } : { ...(line.face || { image:"" }) },
+          }));
+        } else {
+          const greetingFace = data.dialogue.portrait?.image ? { image: data.dialogue.portrait.image } : { image:"" };
+          t.dialogue.lines = defaultTheme().dialogue.lines.map((line) => {
+            if (line.id === "greeting") return { ...line, text: data.dialogue.greeting || line.text, face: greetingFace };
+            return { ...line, face: { image:"" } };
+          });
+        }
+        if (!t.dialogue.hintThanksLabel) {
+          t.dialogue.hintThanksLabel = data.dialogue.hintThanksLabel || defaultTheme().dialogue.hintThanksLabel;
+        }
+        if (data.dialogue.hintSets?.length) {
+          t.dialogue.hintSets = flattenHintSets(data.dialogue.hintSets);
+        } else if (data.dialogue.hints?.length) {
+          t.dialogue.hintSets = data.dialogue.hints.map((line, i) => ({
+            id: `set-${i + 1}`, label: `Hint ${i + 1}`, text: line,
+          }));
+        } else if (!t.dialogue.hintSets?.length) {
+          t.dialogue.hintSets = defaultTheme().dialogue.hintSets.map((s) => ({ ...s }));
+        }
+        if (!t.dialogue.hintSets.length) {
+          t.dialogue.hintSets = defaultTheme().dialogue.hintSets.map((s) => ({ ...s }));
+        }
+        delete t.dialogue.hints;
+      }
+      if (data.pageTitles) {
+        Object.assign(t.pageTitles, data.pageTitles);
+        if (data.pageTitles.pages) PAGE_KEYS.forEach(pk => { if (data.pageTitles.pages[pk]) Object.assign(t.pageTitles.pages[pk], data.pageTitles.pages[pk]); });
+      }
+      if (data.siteCredit) Object.assign(t.siteCredit || (t.siteCredit = {}), data.siteCredit);
+      if (data.typography) t.typography = data.typography;
+      if (window.ThemeTypography) ThemeTypography.migrateTypography(t);
+      if (window.GradientUtils) {
+        const GU = GradientUtils;
+        SURFACE_KEYS.forEach((k) => GU.migrateFill(t.surfaces[k]));
+        GU.migrateFill(t.intro.background);
+        GU.migrateFill(t.dialogue?.box);
+        GU.migrateFill(t.dialogue?.scrim);
+        PAGE_BG_KEYS.forEach((k) => GU.migrateFill(t.pageBackgrounds?.[k]));
+      }
+      if (!t.siteCredit) t.siteCredit = { text: "The Room · Indrani Sinha" };
+      return remapThemeAssets(t);
+    }
+
+    function renderPane(fn) {
+      clearFileInputs();
+      fn();
+    }
+
+    function renderAll() {
+      undoGuard = true;
+      clearFileInputs();
+      renderSurfacesPane(); renderPagesPane(); renderIntroPane(); renderDialoguePane(); renderTypographyPane();
+      sync(); updatePreview();
+      undoGuard = false;
+    }
+
+    document.getElementById("tabs").addEventListener("click", (e) => {
+      const tab = e.target.closest(".tab");
+      if (!tab) return;
+      activePane = tab.dataset.pane;
+      if (activePane === "surfaces") {
+        previewSurfaceKey = selectedSurface;
+        const sel = document.getElementById("preview-select");
+        if (sel) sel.value = selectedSurface;
+      }
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("sel", t===tab));
+      document.querySelectorAll(".pane").forEach(p => p.classList.toggle("open", p.id==="pane-"+activePane));
+      updatePreview();
+    });
+
+    document.getElementById("preview-select").addEventListener("change", () => {
+      if (activePane === "surfaces") previewSurfaceKey = document.getElementById("preview-select").value;
+      if (activePane === "pages") {
+        selectedPageBg = (document.getElementById("preview-select").value || "page-illustration").replace(/^page-/, "");
+      }
+      if (activePane === "typography") previewPageKey = document.getElementById("preview-select").value;
+      if (activePane === "dialogue") previewDialogueLine = document.getElementById("preview-select").value;
+      updatePreview();
+    });
+
+    document.getElementById("export").addEventListener("click", async () => {
+      const btn = document.getElementById("export");
+      btn.disabled = true; btn.textContent = "Exporting…";
+      try {
+        const zip = new JSZip(), root = zip.folder("theme");
+        const catalog = exportData();
+        root.file("catalog.json", JSON.stringify(catalog, null, 2));
+        let n = 0;
+        const failed = [];
+        const put = async (path, holder, label) => {
+          if (!holderHasImage(holder)) return;
+          const blob = await assetBlob(holder);
+          if (blob) {
+            root.file(path, blob);
+            n++;
+          } else {
+            failed.push(label || path);
+          }
+        };
+        for (const k of SURFACE_KEYS) {
+          await put(`assets/surfaces/${SURFACE_ASSETS[k]}.png`, theme.surfaces[k], `Surface: ${k}`);
+        }
+        await put("assets/intro/background.png", theme.intro.background, "Intro background");
+        await put("assets/intro/rain.gif", theme.intro.rain, "Intro rain");
+        await put("assets/intro/logo.png", theme.intro.logo, "Intro logo");
+        ensureMusicIcons();
+        for (const key of MUSIC_ICON_KEYS) {
+          await put(`assets/music/${MUSIC_ICON_FILES[key]}.png`, theme.music.icons[key], `Music icon: ${key}`);
+        }
+        await put("assets/site-logo.png", theme.siteLogo, "Site logo");
+        await put("assets/sound-mixer-icon.png", theme.soundMixer?.icon, "Sound mixer icon");
+        await put("assets/sky/star.png", theme.sky?.star, "Sky star icon");
+        for (const k of PAGE_BG_KEYS) {
+          await put(`assets/page-backgrounds/${PAGE_BG_ASSETS[k]}.png`, theme.pageBackgrounds?.[k], `Page bg: ${k}`);
+        }
+        ensureDialogueLines();
+        for (const line of theme.dialogue.lines) {
+          await put(`assets/dialogue/faces/${line.id}.png`, line.face, `Face: ${line.id}`);
+        }
+        await put("assets/dialogue/box.png", theme.dialogue.box, "Dialogue box texture");
+        await put("assets/dialogue/scrim.png", theme.dialogue.scrim, "Dialogue scrim texture");
+        if (window.AdminThemeTypography) await AdminThemeTypography.exportFonts(root, theme);
+        root.file("README.txt", [
+          "Site theme export",
+          "",
+          "UNZIP INTO YOUR PROJECT ROOT (the flipbook-project folder).",
+          "Choose merge / overwrite when Windows asks.",
+          "",
+          "This updates:",
+          "  theme/catalog.json",
+          "  theme/assets/intro/",
+          "  theme/assets/surfaces/",
+          "  theme/assets/page-backgrounds/",
+          "  theme/assets/music/",
+          "  theme/assets/dialogue/  (box, scrim, faces/)",
+          "  theme/assets/sky/",
+          "  theme/assets/fonts/",
+          "  theme/assets/site-logo.png",
+          "  theme/assets/sound-mixer-icon.png",
+          "",
+          "Then test with Open Site.bat and re-upload to Netlify.",
+          "See theme/README.md in the project.",
+        ].join("\n"));
+        const out = await zip.generateAsync({ type:"blob", compression:"DEFLATE" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(out); a.download = "site-theme-package.zip"; a.click();
+        URL.revokeObjectURL(a.href);
+        let msg =
+          `Downloaded site-theme-package.zip (${n} image${n === 1 ? "" : "s"}).\n\n` +
+          "Next:\n" +
+          "1. Right-click the ZIP → Extract All\n" +
+          "2. Extract into your flipbook-project folder (merge / overwrite)\n" +
+          "3. Check theme/ has catalog.json + assets subfolders\n" +
+          "4. Test with Open Site.bat, then re-upload to Netlify";
+        if (failed.length) {
+          msg += `\n\nWarning — ${failed.length} asset(s) could not be bundled:\n• ${failed.slice(0, 8).join("\n• ")}`;
+          if (failed.length > 8) msg += `\n• …and ${failed.length - 8} more`;
+          msg += "\n\nRe-upload those images in admin, or run export via Open Admin.bat (localhost).";
+        }
+        alert(msg);
+      } finally { btn.disabled = false; btn.textContent = "Export package"; }
+    });
+
+    document.getElementById("import").addEventListener("click", async () => {
+      try {
+        const res = await fetch("theme/catalog.json", { cache:"no-store" });
+        if (!res.ok) throw new Error();
+        theme = migrate(await res.json());
+        clearUndo();
+        renderAll();
+      } catch (_) { alert("Could not load theme/catalog.json"); }
+    });
+
+    document.querySelector(".panel-scroll").addEventListener("focusin", (e) => {
+      if (undoGuard) return;
+      const t = e.target;
+      if (t.matches("input, textarea, select")) pushUndo();
+    });
+
+    document.getElementById("pane-typography")?.addEventListener("focusin", (e) => {
+      if (activePane !== "typography") return;
+      const sec = e.target.closest("[data-typo-section]");
+      if (!sec?.dataset.typoSection) return;
+      scrollTypographyPreview(sec.dataset.typoSection);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z" || e.shiftKey) return;
+      e.preventDefault();
+      undo();
+    });
+
+    window.addEventListener("message", (e) => {
+      if (e.data?.type === "theme-preview-ready") markPreviewReady();
+    });
+
+    const previewFrameEl = document.getElementById("preview-frame");
+    previewFrameEl.addEventListener("load", () => {
+      if (previewFrameEl.src && !previewFrameEl.src.endsWith("about:blank")) markPreviewReady();
+    });
+
+    (async () => {
+      try {
+        const res = await fetch("theme/catalog.json", { cache:"no-store" });
+        if (res.ok) { theme = migrate(await res.json()); clearUndo(); }
+      } catch (_) {}
+      renderAll();
+      previewFrameEl.src = "admin-theme-preview.html?v=19";
+    })();
+  </script>
+</body>
+</html>

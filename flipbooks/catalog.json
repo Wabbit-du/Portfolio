@@ -1,0 +1,38 @@
+{
+  "shelf": [
+    {
+      "slug": "2026-06",
+      "title": "June 2026",
+      "subtitle": "",
+      "year": 2026,
+      "visible": true,
+      "order": 6
+    }
+  ],
+  "books": {
+    "2026-06": {
+      "title": "June 2026",
+      "subtitle": "",
+      "pages": [
+        "page-001.jpg",
+        "page-002.jpg",
+        "page-003.jpg",
+        "page-004.jpg",
+        "page-005.jpg",
+        "page-006.jpg",
+        "page-007.jpg",
+        "page-008.jpg",
+        "page-009.jpg",
+        "page-010.jpg",
+        "page-011.jpg",
+        "page-012.jpg",
+        "page-013.jpg",
+        "page-014.jpg",
+        "page-015.jpg",
+        "page-016.jpg",
+        "page-017.jpg",
+        "page-018.jpg"
+      ]
+    }
+  }
+}

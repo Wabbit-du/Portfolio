@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin — Hobby projects</title>
+  <link rel="stylesheet" href="assets/css/admin-responsive.css?v=2">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="assets/js/admin-upload.js?v=1"></script>
+  <script src="assets/js/pdf-renderer.js?v=2"></script>
+  <style>
+    :root { --bg:#0b0f1a; --card:#141a2b; --line:#28324f; --accent:#8fa8ff; --text:#e8ecf4; --muted:#9aa8c4; }
+    * { box-sizing: border-box; }
+    body { margin:0; height:100vh; display:flex; font-family: ui-monospace, "Atkinson Hyperlegible Mono", monospace;
+      background: var(--bg); color: var(--text); overflow:hidden; }
+
+    .panel { width:420px; flex:0 0 420px; background:var(--card); border-right:1px solid var(--line);
+      padding:22px; overflow-y:auto; display:flex; flex-direction:column; gap:16px; }
+    .panel h1 { font-size:18px; margin:0; }
+    .panel .hint { color:var(--muted); font-size:12px; line-height:1.5; margin:0; }
+    .btn { font:inherit; cursor:pointer; border-radius:8px; padding:10px 14px; border:1px solid var(--line);
+      background:#1b2236; color:var(--text); transition:border-color .2s, background .2s; }
+    .btn:hover { border-color:var(--accent); }
+    .btn--accent { background:var(--accent); color:#0b0f1a; border-color:var(--accent); }
+    .btn--danger { color:#ff9a9a; }
+    .btn--sm { padding:5px 9px; font-size:12px; }
+    .row { display:flex; gap:8px; }
+    .row .btn { flex:1; }
+
+    .field { display:flex; flex-direction:column; gap:5px; font-size:11px; letter-spacing:.06em;
+      text-transform:uppercase; color:var(--muted); }
+    .field input, .field textarea { font:inherit; font-size:13px; text-transform:none; letter-spacing:0;
+      color:var(--text); background:#0e1322; border:1px solid var(--line); border-radius:7px; padding:9px 11px; resize:vertical; }
+    .field input:focus, .field textarea:focus { outline:none; border-color:var(--accent); }
+
+    .selected-box { border:1px solid var(--line); border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:12px; }
+    .empty-note { color:var(--muted); font-size:12px; font-style:italic; }
+    .divider { height:1px; background:var(--line); margin:4px 0; }
+    .sub-h { font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); margin:0; }
+
+    .drop { border:1px dashed var(--line); border-radius:8px; padding:14px; text-align:center;
+      color:var(--muted); font-size:12px; cursor:pointer; }
+    .drop.drag { border-color:var(--accent); color:var(--text); }
+    .cardrow { display:flex; gap:10px; border:1px solid var(--line); border-radius:8px; padding:8px; }
+    .cardrow img, .cardrow .ph { width:54px; height:54px; flex:0 0 54px; object-fit:cover; border-radius:5px;
+      background:#0e1322; display:flex; align-items:center; justify-content:center; color:#5a6786; font-size:9px; text-align:center; }
+    .cardrow .meta { flex:1; display:flex; flex-direction:column; gap:6px; min-width:0; }
+    .cardrow .meta input, .cardrow .meta textarea { width:100%; font:inherit; font-size:12px;
+      color:var(--text); background:#0e1322; border:1px solid var(--line); border-radius:5px; padding:5px 7px; resize:vertical; }
+    .cardrow .ctl { display:flex; flex-direction:column; gap:4px; }
+    .cardrow .ctl button { background:none; border:1px solid var(--line); border-radius:5px; color:var(--muted);
+      cursor:pointer; font-size:11px; padding:2px 6px; }
+    .cardrow .ctl button:hover { border-color:var(--accent); color:var(--text); }
+
+    .objrow { display:flex; gap:12px; align-items:center; }
+    .objrow .obj-prev, .objrow .obj-ph { width:64px; height:64px; flex:0 0 64px; border-radius:8px; object-fit:contain;
+      background:#0e1322; display:flex; align-items:center; justify-content:center; color:#5a6786; font-size:9px; text-align:center; }
+
+    details summary { cursor:pointer; color:var(--accent); font-size:13px; }
+    pre { background:#0e1322; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:11px;
+      max-height:160px; overflow:auto; white-space:pre-wrap; word-break:break-word; }
+    .back { color:var(--accent); text-decoration:none; font-size:12px; margin-top:auto; }
+
+    .stage-wrap { flex:1; position:relative; display:flex; flex-direction:column; padding:24px; gap:14px; overflow:hidden; }
+    .stage-head { color:var(--muted); font-size:12px; }
+    .hobby-list { display:flex; flex-direction:column; gap:10px; overflow-y:auto; }
+    .hobby-item { display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid var(--line);
+      border-radius:10px; background:var(--card); cursor:pointer; transition:border-color .2s, background .2s; }
+    .hobby-item:hover { border-color:var(--accent); }
+    .hobby-item.sel { border-color:var(--accent); background:#172038; }
+    .hobby-item .thumb, .hobby-item .thumb-ph { width:46px; height:46px; flex:0 0 46px; border-radius:8px; object-fit:contain;
+      background:#0e1322; display:flex; align-items:center; justify-content:center; color:#5a6786; font-size:9px; text-align:center; }
+    .hobby-item .info { flex:1; min-width:0; }
+    .hobby-item .info strong { display:block; font-size:14px; }
+    .hobby-item .info span { font-size:11px; color:var(--muted); }
+    .hobby-item .move { display:flex; gap:4px; }
+    .hobby-item .move button { background:none; border:1px solid var(--line); border-radius:5px; color:var(--muted);
+      cursor:pointer; font-size:11px; padding:2px 7px; }
+    .hobby-item .move button:hover { border-color:var(--accent); color:var(--text); }
+
+    .text-preview {
+      width: 100%;
+      font: inherit;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--muted);
+      background: #0a0f1c;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 6px 8px;
+      resize: vertical;
+      min-height: 56px;
+      max-height: 140px;
+    }
+    .text-preview:focus { outline: none; border-color: var(--accent); }
+    .pdf-badge { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: #7a8ab8; }
+    .drop.is-busy { opacity: 0.65; pointer-events: none; }
+  </style>
+</head>
+<body class="admin-flex">
+  <aside class="panel">
+    <h1>Hobby projects</h1>
+    <p class="hint">The desk drawer. Each hobby is a compartment with an object illustration; clicking it opens a gallery of project images. Add as many hobbies as you like.</p>
+
+    <details class="upload-guide" open>
+      <summary>Step-by-step: add hobbies &amp; publish</summary>
+      <ol class="hint" style="margin:8px 0 0; padding-left:18px; line-height:1.55;">
+        <li>Click <strong>+ Add hobby</strong> (or pick one on the right to edit).</li>
+        <li>Enter the <strong>hobby name</strong> and <strong>hover tooltip</strong>.</li>
+        <li>Upload an <strong>object illustration</strong> (PNG with transparent background works best).</li>
+        <li>Choose <strong>Images</strong> or <strong>Text blocks</strong> for the gallery.</li>
+        <li>Drop gallery images, or drop <strong>PDFs</strong> for writing (text is extracted automatically).</li>
+        <li>Use <strong>↑ ↓</strong> on the right to reorder drawer compartments.</li>
+        <li>Click <strong>Load current</strong> if the site already has hobbies (keeps new uploads).</li>
+        <li>Click <strong>Export package</strong> → unzip into <strong>flipbook-project</strong> (merge / overwrite).</li>
+        <li>Run <strong>Open Site.bat</strong> → desk in the room → test drawer &amp; galleries.</li>
+        <li>Re-upload the whole project to Netlify.</li>
+      </ol>
+    </details>
+
+    <button type="button" class="btn btn--accent" id="add">+ Add hobby</button>
+
+    <div id="editor">
+      <p class="empty-note">No hobby selected. Pick one on the right, or add a new one.</p>
+    </div>
+
+    <div class="divider"></div>
+    <div class="row">
+      <button type="button" class="btn" id="import">Load current</button>
+      <button type="button" class="btn btn--accent" id="export">Export package</button>
+    </div>
+    <input type="file" id="file" accept="application/json" hidden>
+
+    <details>
+      <summary>Preview JSON</summary>
+      <pre id="json">—</pre>
+      <button type="button" class="btn btn--sm" id="copy" style="width:100%;margin-top:8px">Copy JSON</button>
+    </details>
+
+    <p class="hint"><strong>How to publish:</strong><br>
+      1. Click <strong>Export package</strong> — downloads a ZIP.<br>
+      2. Extract into your <strong>flipbook-project</strong> folder (merge / overwrite).
+      It updates the <code>hobbies/</code> folder only.<br>
+      3. Test with Open Site.bat (desk in the room), then re-upload to Netlify.<br>
+      Full guide: <code>hobbies/README.md</code></p>
+
+    <a class="back" href="admin.html">← Back to admin</a>
+  </aside>
+
+  <div class="stage-wrap">
+    <p class="stage-head">Hobbies (drawer compartments) — click to edit, use ↑ ↓ to reorder</p>
+    <div class="hobby-list" id="list"></div>
+  </div>
+
+  <script>
+    const editor = document.getElementById("editor");
+    const jsonPre = document.getElementById("json");
+    const listEl = document.getElementById("list");
+
+    let hobbies = [];
+    let selected = null;
+
+    function slugify(s) {
+      return (s || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || ("hobby-" + Date.now());
+    }
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function extOf(name) { const m = /\.([a-z0-9]+)$/i.exec(name || ""); return m ? m[1].toLowerCase() : "jpg"; }
+    function swap(arr, a, b) { const t = arr[a]; arr[a] = arr[b]; arr[b] = t; }
+
+    function defaultHobby() {
+      return { id: slugify("new hobby " + (hobbies.length + 1)), title: "New hobby",
+        gallery: "images", objectFile: null, objectUrl: "", object: "", description: "",
+        images: [], texts: [] };
+    }
+
+    function isTextHobby(h) {
+      return h.gallery === "text" || h.id === "writing";
+    }
+
+    /* ---------- list ---------- */
+    function render() {
+      listEl.innerHTML = "";
+      hobbies.forEach((h, i) => {
+        const item = document.createElement("div");
+        item.className = "hobby-item" + (h === selected ? " sel" : "");
+        const prev = h.objectUrl || h.object;
+        item.innerHTML =
+          (prev ? `<img class="thumb" src="${prev}" alt="">` : `<div class="thumb-ph">object</div>`) +
+          `<div class="info"><strong>${esc(h.title || h.id)}</strong><span>${isTextHobby(h) ? (h.texts || []).length + " text piece(s)" : (h.images || []).length + " image(s)"}</span></div>
+           <div class="move">
+             <button data-act="up">↑</button>
+             <button data-act="down">↓</button>
+           </div>`;
+        item.addEventListener("click", (e) => {
+          if (e.target.closest(".move")) return;
+          selected = h; render(); renderEditor();
+        });
+        item.querySelector('[data-act="up"]').addEventListener("click", () => { if (i > 0) { swap(hobbies, i, i - 1); render(); sync(); } });
+        item.querySelector('[data-act="down"]').addEventListener("click", () => { if (i < hobbies.length - 1) { swap(hobbies, i, i + 1); render(); sync(); } });
+        listEl.appendChild(item);
+      });
+      sync();
+    }
+
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    }
+
+    /* ---------- editor ---------- */
+    function renderEditor() {
+      if (!selected) {
+        editor.innerHTML = `<p class="empty-note">No hobby selected. Pick one on the right, or add a new one.</p>`;
+        return;
+      }
+      const h = selected;
+      let idInput = null;
+      const box = document.createElement("div");
+      box.className = "selected-box";
+
+      box.appendChild(field("Hobby name", "input", h.title || "", (v) => {
+        h.title = v;
+        if (!box._idEdited) { h.id = slugify(v); if (idInput) idInput.value = h.id; }
+        render();
+      }));
+
+      box.appendChild(field("ID (folder name)", "input", h.id || "", (v) => {
+        box._idEdited = true; h.id = v; sync();
+      }, (el) => { idInput = el; }));
+
+      box.appendChild(field("Hover tooltip (short description)", "textarea", h.description || "", (v) => {
+        h.description = v; sync();
+      }, null, 3));
+
+      const galRow = document.createElement("label");
+      galRow.className = "field";
+      galRow.appendChild(document.createTextNode("Gallery type"));
+      const galSel = document.createElement("select");
+      galSel.style.cssText = "font:inherit;font-size:13px;color:var(--text);background:#0e1322;border:1px solid var(--line);border-radius:7px;padding:9px 11px;";
+      galSel.innerHTML = '<option value="images">Images (polaroids)</option><option value="text">Text blocks (writing)</option>';
+      galSel.value = isTextHobby(h) ? "text" : "images";
+      galSel.addEventListener("change", () => {
+        h.gallery = galSel.value;
+        if (h.gallery === "text" && !h.texts) h.texts = [];
+        if (h.gallery === "images" && !h.images) h.images = [];
+        renderEditor(); render(); sync();
+      });
+      galRow.appendChild(galSel);
+      box.appendChild(galRow);
+
+      // object illustration
+      const oh = document.createElement("p"); oh.className = "sub-h"; oh.textContent = "Object illustration (stands in the drawer)";
+      box.appendChild(oh);
+
+      const objRow = document.createElement("div");
+      objRow.className = "objrow";
+      const prev = h.objectUrl || h.object;
+      objRow.innerHTML = prev ? `<img class="obj-prev" src="${prev}" alt="">` : `<div class="obj-ph">no object</div>`;
+      const objDrop = document.createElement("label");
+      objDrop.className = "drop"; objDrop.style.flex = "1";
+      objDrop.textContent = "Drop / click to set object (PNG works best)";
+      const objIn = document.createElement("input");
+      objIn.type = "file"; objIn.accept = "image/*"; objIn.hidden = true;
+      objDrop.appendChild(objIn);
+      AdminUpload.wirePicker(objDrop, objIn, {
+        onPick: (files) => setObject(h, files[0]),
+        dragClass: "drag",
+      });
+      objRow.appendChild(objDrop);
+      box.appendChild(objRow);
+
+      box.appendChild(divider());
+
+      if (isTextHobby(h)) {
+        const th = document.createElement("p");
+        th.className = "sub-h";
+        th.textContent = "Writing PDFs (each PDF becomes one scrollable text block)";
+        box.appendChild(th);
+
+        const pdfDrop = document.createElement("label");
+        pdfDrop.className = "drop";
+        pdfDrop.id = "pdf-drop-zone";
+        pdfDrop.textContent = "Drop PDFs here or click to add writing";
+        const pdfIn = document.createElement("input");
+        pdfIn.type = "file";
+        pdfIn.accept = "application/pdf";
+        pdfIn.multiple = true;
+        pdfIn.hidden = true;
+        pdfDrop.appendChild(pdfIn);
+        AdminUpload.wirePicker(pdfDrop, pdfIn, {
+          onPick: (files) => addPdfs(h, files),
+          dragClass: "drag",
+        });
+        box.appendChild(pdfDrop);
+
+        const tlist = document.createElement("div");
+        tlist.style.display = "flex";
+        tlist.style.flexDirection = "column";
+        tlist.style.gap = "8px";
+        (h.texts || []).forEach((t, ti) => tlist.appendChild(textRow(h, t, ti)));
+        box.appendChild(tlist);
+      } else {
+        const ch = document.createElement("p"); ch.className = "sub-h"; ch.textContent = "Gallery images (polaroids, scroll sideways)";
+        box.appendChild(ch);
+
+        const drop = document.createElement("label");
+        drop.className = "drop";
+        drop.textContent = "Drop images here or click to add";
+        const fileIn = document.createElement("input");
+        fileIn.type = "file"; fileIn.accept = "image/*"; fileIn.multiple = true; fileIn.hidden = true;
+        drop.appendChild(fileIn);
+        AdminUpload.wirePicker(drop, fileIn, {
+          onPick: (files) => addImages(h, files),
+          dragClass: "drag",
+        });
+        box.appendChild(drop);
+
+        const list = document.createElement("div");
+        list.style.display = "flex"; list.style.flexDirection = "column"; list.style.gap = "8px";
+        (h.images || []).forEach((c, ci) => list.appendChild(imageRow(h, c, ci)));
+        box.appendChild(list);
+      }
+
+      box.appendChild(divider());
+      const rm = document.createElement("button");
+      rm.className = "btn btn--danger"; rm.textContent = "Remove this hobby";
+      rm.addEventListener("click", () => { hobbies = hobbies.filter((x) => x !== h); selected = null; render(); renderEditor(); });
+      box.appendChild(rm);
+
+      editor.innerHTML = "";
+      editor.appendChild(box);
+    }
+
+    function field(label, kind, value, onInput, ref, rows) {
+      const wrap = document.createElement("label");
+      wrap.className = "field";
+      wrap.appendChild(document.createTextNode(label));
+      const el = document.createElement(kind === "textarea" ? "textarea" : "input");
+      if (kind !== "textarea") el.type = "text";
+      if (rows) el.rows = rows;
+      el.value = value;
+      el.addEventListener("input", () => onInput(el.value));
+      wrap.appendChild(el);
+      if (ref) ref(el);
+      return wrap;
+    }
+    function divider() { const d = document.createElement("div"); d.className = "divider"; return d; }
+
+    function setObject(h, file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      if (h.objectUrl && h.objectUrl.startsWith("blob:")) URL.revokeObjectURL(h.objectUrl);
+      h.objectFile = file;
+      h.objectUrl = URL.createObjectURL(file);
+      renderEditor(); render();
+    }
+
+    function pdfTitleFromName(name) {
+      return (name || "").replace(/\.pdf$/i, "").replace(/[-_]/g, " ").trim();
+    }
+
+    async function addPdfs(h, files) {
+      const pdfs = Array.from(files).filter((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
+      if (!pdfs.length) {
+        alert("Please choose PDF files.");
+        return;
+      }
+      if (!h.texts) h.texts = [];
+      const drop = document.getElementById("pdf-drop-zone");
+      if (drop) {
+        drop.classList.add("is-busy");
+        drop.textContent = "Extracting text from PDF…";
+      }
+      try {
+        for (const file of pdfs) {
+          const buf = await file.arrayBuffer();
+          const body = await PdfRenderer.extractText(buf, {
+            onProgress: (cur, tot) => {
+              if (drop) drop.textContent = `Extracting “${file.name}”… ${cur}/${tot}`;
+            },
+          });
+          if (!body) {
+            alert(`“${file.name}” has no readable text. Try a PDF exported from Word/Google Docs, not a scanned image.`);
+            continue;
+          }
+          h.texts.push({
+            title: pdfTitleFromName(file.name),
+            details: "",
+            body,
+            pdfName: file.name,
+            _unsaved: true,
+          });
+        }
+        renderEditor();
+        render();
+        sync();
+      } catch (err) {
+        alert(err.message || "Could not read that PDF. Wait for the page to fully load and try again.");
+      } finally {
+        if (drop) {
+          drop.classList.remove("is-busy");
+          drop.textContent = "Drop PDFs here or click to add writing";
+        }
+      }
+    }
+
+    async function replacePdf(h, t, file) {
+      if (!file || (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name))) return;
+      try {
+        const body = await PdfRenderer.extractText(await file.arrayBuffer());
+        if (!body) {
+          alert("That PDF has no readable text.");
+          return;
+        }
+        t.body = body;
+        t.pdfName = file.name;
+        t._unsaved = true;
+        if (!t.title) t.title = pdfTitleFromName(file.name);
+        renderEditor();
+        sync();
+      } catch (err) {
+        alert(err.message || "Could not read that PDF.");
+      }
+    }
+
+    function textRow(h, t, ti) {
+      const row = document.createElement("div");
+      row.className = "cardrow";
+      const ph = document.createElement("div");
+      ph.className = "ph";
+      ph.innerHTML = `<span class="pdf-badge">PDF</span>`;
+      row.appendChild(ph);
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const title = document.createElement("input");
+      title.placeholder = "Title";
+      title.value = t.title || "";
+      title.addEventListener("input", () => { t.title = title.value; sync(); });
+      const det = document.createElement("input");
+      det.placeholder = "Genre / year / note";
+      det.value = t.details || "";
+      det.addEventListener("input", () => { t.details = det.value; sync(); });
+      const preview = document.createElement("textarea");
+      preview.className = "text-preview";
+      preview.readOnly = true;
+      preview.rows = 3;
+      preview.value = (t.body || t.text || "").trim() || "(no text extracted yet)";
+      meta.appendChild(title);
+      meta.appendChild(det);
+      meta.appendChild(preview);
+      if (t.pdfName) {
+        const src = document.createElement("span");
+        src.className = "pdf-badge";
+        src.textContent = t.pdfName;
+        meta.appendChild(src);
+      }
+      row.appendChild(meta);
+
+      const ctl = document.createElement("div");
+      ctl.className = "ctl";
+      const rep = document.createElement("label");
+      rep.style.cursor = "pointer";
+      rep.innerHTML = `<span style="font-size:10px;color:var(--muted)">swap PDF</span><input type="file" accept="application/pdf" hidden>`;
+      rep.querySelector("input").addEventListener("change", (e) => {
+        const f = e.target.files[0];
+        e.target.value = "";
+        if (f) replacePdf(h, t, f);
+      });
+      const up = document.createElement("button");
+      up.textContent = "↑";
+      const dn = document.createElement("button");
+      dn.textContent = "↓";
+      const rm = document.createElement("button");
+      rm.textContent = "✕";
+      up.addEventListener("click", () => { if (ti > 0) { swap(h.texts, ti, ti - 1); renderEditor(); sync(); } });
+      dn.addEventListener("click", () => { if (ti < h.texts.length - 1) { swap(h.texts, ti, ti + 1); renderEditor(); sync(); } });
+      rm.addEventListener("click", () => { h.texts.splice(ti, 1); renderEditor(); sync(); });
+      ctl.appendChild(rep);
+      ctl.appendChild(up);
+      ctl.appendChild(dn);
+      ctl.appendChild(rm);
+      row.appendChild(ctl);
+      return row;
+    }
+
+    function imageRow(h, c, ci) {
+      const row = document.createElement("div");
+      row.className = "cardrow";
+      const preview = c.url || c.src;
+      if (preview) {
+        const img = document.createElement("img"); img.src = preview; img.alt = ""; row.appendChild(img);
+      } else {
+        const ph = document.createElement("div"); ph.className = "ph"; ph.textContent = "no img"; row.appendChild(ph);
+      }
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const t = document.createElement("input");
+      t.placeholder = "Image title"; t.value = c.title || "";
+      t.addEventListener("input", () => { c.title = t.value; sync(); });
+      const d = document.createElement("textarea");
+      d.placeholder = "Details / note"; d.rows = 2; d.value = c.details || "";
+      d.addEventListener("input", () => { c.details = d.value; sync(); });
+      meta.appendChild(t); meta.appendChild(d);
+      row.appendChild(meta);
+
+      const ctl = document.createElement("div");
+      ctl.className = "ctl";
+      const up = document.createElement("button"); up.textContent = "↑";
+      const dn = document.createElement("button"); dn.textContent = "↓";
+      const rm = document.createElement("button"); rm.textContent = "✕";
+      up.addEventListener("click", () => { if (ci > 0) { swap(h.images, ci, ci - 1); renderEditor(); sync(); } });
+      dn.addEventListener("click", () => { if (ci < h.images.length - 1) { swap(h.images, ci, ci + 1); renderEditor(); sync(); } });
+      rm.addEventListener("click", () => { h.images.splice(ci, 1); renderEditor(); sync(); });
+      ctl.appendChild(up); ctl.appendChild(dn); ctl.appendChild(rm);
+      row.appendChild(ctl);
+      return row;
+    }
+
+    function addImages(h, files) {
+      Array.from(files).filter((f) => f.type.startsWith("image/")).forEach((file) => {
+        h.images.push({ file, url: URL.createObjectURL(file), src: "", title: "", details: "" });
+      });
+      renderEditor(); render();
+    }
+
+    document.getElementById("add").addEventListener("click", () => {
+      const h = defaultHobby(); hobbies.push(h); selected = h; render(); renderEditor();
+    });
+
+    /* ---------- export ---------- */
+    function objectPath(h) {
+      const ext = h.objectFile ? extOf(h.objectFile.name) : (h.object ? extOf(h.object.split("/").pop()) : "png");
+      return `hobbies/${h.id}/object.${ext}`;
+    }
+    function imagePath(h, idx, im) {
+      const ext = im.file ? extOf(im.file.name) : (im.src ? extOf(im.src.split("/").pop()) : "jpg");
+      return `hobbies/${h.id}/${pad(idx + 1)}.${ext}`;
+    }
+
+    function exportData() {
+      return {
+        drawer: { columns: 0 },
+        hobbies: hobbies.map((h, hi) => {
+          const out = {
+            id: h.id,
+            title: h.title || h.id,
+            object: (h.objectFile || h.object) ? objectPath(h) : "",
+            description: h.description || "",
+            order: hi + 1
+          };
+          if (isTextHobby(h)) {
+            out.gallery = "text";
+            out.texts = (h.texts || []).map((t) => ({
+              title: t.title || "",
+              details: t.details || "",
+              body: t.body || t.text || ""
+            }));
+          } else {
+            out.images = (h.images || []).map((im, ii) => ({
+              src: im.file ? imagePath(h, ii, im) : (im.src || ""),
+              title: im.title || "",
+              details: im.details || ""
+            }));
+          }
+          return out;
+        })
+      };
+    }
+
+    function sync() { jsonPre.textContent = JSON.stringify(exportData(), null, 2); }
+
+    document.getElementById("export").addEventListener("click", async () => {
+      const btn = document.getElementById("export");
+      btn.disabled = true;
+      btn.textContent = "Exporting…";
+      try {
+        const zip = new JSZip();
+        const root = zip.folder("hobbies");
+        root.file("catalog.json", JSON.stringify(exportData(), null, 2));
+        let imgCount = 0;
+        hobbies.forEach((h) => {
+          if (h.objectFile) { root.file(`${h.id}/object.${extOf(h.objectFile.name)}`, h.objectFile); imgCount++; }
+          (h.images || []).forEach((im, ii) => {
+            if (im.file) {
+              root.file(`${h.id}/${pad(ii + 1)}.${extOf(im.file.name)}`, im.file);
+              imgCount++;
+            }
+          });
+        });
+        root.file(
+          "README.txt",
+          [
+            "Hobby projects export",
+            "",
+            "UNZIP INTO YOUR PROJECT ROOT (the flipbook-project folder).",
+            "Choose merge / overwrite when Windows asks.",
+            "",
+            "This updates:",
+            "  hobbies/catalog.json",
+            "  hobbies/writing/object.png (etc.)",
+            "  hobbies/sculpting/01.jpg (etc.)",
+            "",
+            "Then test with Open Site.bat and re-upload to Netlify.",
+            "See hobbies/README.md in the project.",
+          ].join("\n")
+        );
+        const out = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
+        const mb = (out.size / (1024 * 1024)).toFixed(1);
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(out);
+        a.download = "hobby-projects-package.zip";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        alert(
+          `Downloaded hobby-projects-package.zip (${mb} MB, ${imgCount} image${imgCount === 1 ? "" : "s"}).\n\n` +
+          "Next:\n" +
+          "1. Right-click the ZIP → Extract All\n" +
+          "2. Extract into your flipbook-project folder (merge / overwrite)\n" +
+          "3. Check hobbies/ has your object + gallery files\n" +
+          "4. Test with Open Site.bat, then re-upload to Netlify"
+        );
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Export package";
+      }
+    });
+
+    document.getElementById("copy").addEventListener("click", () => {
+      navigator.clipboard.writeText(JSON.stringify(exportData(), null, 2));
+      const b = document.getElementById("copy"); b.textContent = "Copied!";
+      setTimeout(() => (b.textContent = "Copy JSON"), 1400);
+    });
+
+    /* ---------- load ---------- */
+    function loadData(data) {
+      if (data && Array.isArray(data.hobbies)) {
+        hobbies = data.hobbies
+          .slice()
+          .sort((a, b) => (a.order || 0) - (b.order || 0))
+          .map((h) => ({
+            id: h.id || slugify(h.title), title: h.title || h.id,
+            gallery: h.gallery || (h.id === "writing" ? "text" : "images"),
+            objectFile: null, objectUrl: "", object: h.object || "",
+            description: h.description || "",
+            texts: (h.texts || []).map((t) => ({
+              title: t.title || "", details: t.details || "", body: t.body || t.text || ""
+            })),
+            images: (h.images || []).map((im) =>
+              typeof im === "string"
+                ? { src: im, title: "", details: "" }
+                : { src: im.src || im.image || "", title: im.title || "", details: im.details || "" })
+          }));
+        selected = null; render(); renderEditor();
+      }
+    }
+    function mergeLoaded(data) {
+      if (!data || !Array.isArray(data.hobbies)) return;
+      const unsaved = hobbies.filter(
+        (h) =>
+          h.objectFile ||
+          (h.images || []).some((im) => im.file) ||
+          (h.texts || []).some((t) => t._unsaved)
+      );
+      const unsavedIds = new Set(unsaved.map((h) => h.id));
+      const arr = data.hobbies.slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+      const loaded = arr
+        .filter((h) => !unsavedIds.has(h.id))
+        .map((h) => ({
+          id: h.id || slugify(h.title),
+          title: h.title || h.id,
+          gallery: h.gallery || (h.id === "writing" ? "text" : "images"),
+          objectFile: null,
+          objectUrl: "",
+          object: h.object || "",
+          description: h.description || "",
+          texts: (h.texts || []).map((t) => ({
+            title: t.title || "",
+            details: t.details || "",
+            body: t.body || t.text || "",
+          })),
+          images: (h.images || []).map((im) =>
+            typeof im === "string"
+              ? { src: im, title: "", details: "" }
+              : { src: im.src || im.image || "", title: im.title || "", details: im.details || "" }
+          ),
+        }));
+      hobbies = loaded.concat(unsaved);
+      selected = null;
+      render();
+      renderEditor();
+      return { loaded: loaded.length, keptNew: unsaved.length };
+    }
+
+    document.getElementById("import").addEventListener("click", async () => {
+      const btn = document.getElementById("import");
+      btn.disabled = true;
+      btn.textContent = "Loading…";
+      try {
+        const res = await fetch("hobbies/catalog.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("Could not load hobbies/catalog.json");
+        const { loaded, keptNew } = mergeLoaded(await res.json());
+        btn.textContent = keptNew
+          ? `Loaded ${loaded} (+ ${keptNew} new)`
+          : `Loaded ${loaded} hobby${loaded === 1 ? "" : "ies"}`;
+        setTimeout(() => (btn.textContent = "Load current"), 2200);
+      } catch (_) {
+        btn.textContent = "Load current";
+        document.getElementById("file").click();
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    document.getElementById("file").addEventListener("change", (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => { try { loadData(JSON.parse(reader.result)); } catch (_) { alert("That file isn't valid JSON."); } };
+      reader.readAsText(f);
+    });
+
+    (async function () {
+      try {
+        const res = await fetch("hobbies/catalog.json", { cache: "no-store" });
+        if (res.ok) { mergeLoaded(await res.json()); return; }
+      } catch (_) {}
+      render(); renderEditor();
+    })();
+  </script>
+</body>
+</html>

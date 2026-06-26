@@ -1,0 +1,1515 @@
+{
+  "colors": {
+    "accent": "#6b8cff",
+    "accentSoft": "#8fa8ff",
+    "text": "#e8ecf4",
+    "muted": "#9aa8c4",
+    "border": "#ffffff",
+    "borderOpacity": 0.14,
+    "glow": "#e8eef8",
+    "glowOpacity": 0.45
+  },
+  "surfaces": {
+    "overlayLight": {
+      "title": "Light overlay (gallery, archive, projects)",
+      "color": "#0c0e16",
+      "opacity": 0.7,
+      "image": "",
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#0c0e16",
+            "opacity": 1
+          },
+          {
+            "position": 100,
+            "color": "#0c0e16",
+            "opacity": 1
+          }
+        ]
+      },
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "borderRadius": 10,
+      "borderAccent": "none",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128
+    },
+    "overlayWriting": {
+      "title": "Writing / hobby overlay",
+      "color": "#0c0e16",
+      "opacity": 0.85,
+      "image": "",
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#0c0e16",
+            "opacity": 1
+          },
+          {
+            "position": 100,
+            "color": "#0c0e16",
+            "opacity": 1
+          }
+        ]
+      },
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "borderRadius": 10,
+      "borderAccent": "none",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128
+    },
+    "overlayMusic": {
+      "title": "Music player fullscreen overlay",
+      "color": "#050608",
+      "opacity": 1,
+      "image": "theme/assets/surfaces/overlay-music.png",
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#050608",
+            "opacity": 1
+          },
+          {
+            "position": 100,
+            "color": "#050608",
+            "opacity": 1
+          }
+        ]
+      },
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "borderRadius": 10,
+      "borderAccent": "none",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128
+    },
+    "tooltip": {
+      "title": "Tooltips",
+      "color": "#1c092a",
+      "opacity": 0.93,
+      "image": "theme/assets/surfaces/tooltip.png",
+      "borderColor": "#ffffff",
+      "borderOpacity": 0.14,
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "borderRadius": 10,
+      "borderAccent": "inset",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128,
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#1c092a",
+            "opacity": 1
+          }
+        ]
+      }
+    },
+    "contentPanel": {
+      "title": "Content panels (About bio, contact bar)",
+      "color": "#10091a",
+      "opacity": 0.86,
+      "image": "theme/assets/surfaces/content-panel.png",
+      "borderColor": "#ac98b9",
+      "borderOpacity": 0.14,
+      "borderWidth": 4,
+      "borderStyle": "double",
+      "borderRadius": 10,
+      "borderAccent": "inset",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128,
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 100,
+            "color": "#10091a",
+            "opacity": 1
+          }
+        ]
+      }
+    },
+    "contactBar": {
+      "title": "Contact bar (social links)",
+      "color": "#10091a",
+      "opacity": 0.86,
+      "image": "theme/assets/surfaces/contact-bar.png",
+      "borderColor": "#ffffff",
+      "borderOpacity": 0.14,
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "borderRadius": 14,
+      "borderAccent": "inset",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128,
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#10091a",
+            "opacity": 1
+          }
+        ]
+      }
+    },
+    "miniPlayer": {
+      "title": "Mini player panel",
+      "color": "#2d1735",
+      "opacity": 0.96,
+      "image": "",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "borderRadius": 10,
+      "borderAccent": "none",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128,
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#2d1735",
+            "opacity": 1
+          },
+          {
+            "position": 100,
+            "color": "#06050b",
+            "opacity": 1
+          }
+        ]
+      }
+    },
+    "musicDeck": {
+      "title": "Music overlay control deck",
+      "color": "#2b1541",
+      "opacity": 0.84,
+      "image": "theme/assets/surfaces/music-deck.png",
+      "borderWidth": 4,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "borderAccent": "none",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": -2,
+      "textureY": 50,
+      "textureTile": 128,
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#2b1541",
+            "opacity": 1
+          },
+          {
+            "position": 100,
+            "color": "#09050f",
+            "opacity": 1
+          }
+        ]
+      }
+    },
+    "soundMixerToggle": {
+      "title": "Sound mixer button (♪)",
+      "color": "#18203a",
+      "opacity": 0.72,
+      "image": "",
+      "borderColor": "#ffffff",
+      "borderOpacity": 0.14,
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "borderRadius": 999,
+      "borderAccent": "none",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128,
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#18203a",
+            "opacity": 1
+          },
+          {
+            "position": 100,
+            "color": "#05070d",
+            "opacity": 1
+          }
+        ]
+      }
+    },
+    "soundMixerPanel": {
+      "title": "Sound mixer panel",
+      "color": "#140c27",
+      "opacity": 0.93,
+      "image": "theme/assets/surfaces/sound-mixer-panel.png",
+      "borderColor": "#ffffff",
+      "borderOpacity": 0.14,
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "borderRadius": 12,
+      "borderAccent": "inset",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128,
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#140c27",
+            "opacity": 1
+          },
+          {
+            "position": 0,
+            "color": "#140c27",
+            "opacity": 1
+          },
+          {
+            "position": 99,
+            "color": "#040208",
+            "opacity": 1
+          }
+        ]
+      }
+    },
+    "skyCompass": {
+      "title": "Night sky compass panel",
+      "color": "#261943",
+      "opacity": 0.68,
+      "image": "",
+      "borderColor": "#74767b",
+      "borderOpacity": 0.22,
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "borderRadius": 14,
+      "borderAccent": "inset",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128,
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#261943",
+            "opacity": 1
+          }
+        ]
+      }
+    },
+    "skyCompassDial": {
+      "title": "Night sky compass dial",
+      "color": "#030408",
+      "opacity": 0.35,
+      "image": "",
+      "borderColor": "#a358ad",
+      "borderOpacity": 0.35,
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "borderRadius": 999,
+      "borderAccent": "inset",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128,
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 100,
+            "color": "#030408",
+            "opacity": 1
+          }
+        ]
+      }
+    },
+    "projectPanel": {
+      "title": "About project panel",
+      "color": "#210b37",
+      "opacity": 0.71,
+      "image": "theme/assets/surfaces/project-panel.png",
+      "borderColor": "#ffffff",
+      "borderOpacity": 0.14,
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "borderRadius": 14,
+      "borderAccent": "none",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128,
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#210b37",
+            "opacity": 1
+          },
+          {
+            "position": 100,
+            "color": "#12051f",
+            "opacity": 1
+          }
+        ]
+      }
+    }
+  },
+  "soundMixer": {
+    "icon": {
+      "image": ""
+    }
+  },
+  "compass": {
+    "hintLabel": "Nearest star",
+    "needleStart": "#f2a6bd",
+    "needleEnd": "#8fa8ff"
+  },
+  "sky": {
+    "star": {
+      "image": "",
+      "baseSize": 58
+    }
+  },
+  "pageBackgrounds": {
+    "illustration": {
+      "title": "Illustration gallery",
+      "color": "#1a0f29",
+      "opacity": 1,
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#1a0f29",
+            "opacity": 1
+          },
+          {
+            "position": 100,
+            "color": "#07090f",
+            "opacity": 1
+          }
+        ]
+      },
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "borderRadius": 10,
+      "borderAccent": "none",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128
+    },
+    "archive": {
+      "title": "Practice archive",
+      "color": "#1a0f29",
+      "opacity": 1,
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#1a0f29",
+            "opacity": 1
+          },
+          {
+            "position": 100,
+            "color": "#070605",
+            "opacity": 1
+          }
+        ]
+      },
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "borderRadius": 10,
+      "borderAccent": "none",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128
+    },
+    "multimedia": {
+      "title": "Hobby projects",
+      "color": "#1a0f29",
+      "opacity": 1,
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#1a0f29",
+            "opacity": 1
+          },
+          {
+            "position": 100,
+            "color": "#070605",
+            "opacity": 1
+          }
+        ]
+      },
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "borderRadius": 10,
+      "borderAccent": "none",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128
+    },
+    "about": {
+      "title": "About page",
+      "color": "#1a0f29",
+      "opacity": 1,
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#1a0f29",
+            "opacity": 1
+          },
+          {
+            "position": 100,
+            "color": "#07090f",
+            "opacity": 1
+          }
+        ]
+      },
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "borderRadius": 10,
+      "borderAccent": "none",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128
+    },
+    "worldbuilding": {
+      "title": "Night sky",
+      "color": "#1a0f29",
+      "opacity": 1,
+      "fillMode": "gradient",
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "borderRadius": 10,
+      "borderAccent": "none",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128,
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#1a0f29",
+            "opacity": 1
+          },
+          {
+            "position": 100,
+            "color": "#05070d",
+            "opacity": 1
+          }
+        ]
+      }
+    },
+    "project": {
+      "title": "Project detail",
+      "color": "#1a0f29",
+      "opacity": 1,
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#1a0f29",
+            "opacity": 1
+          },
+          {
+            "position": 100,
+            "color": "#07090f",
+            "opacity": 1
+          }
+        ]
+      },
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "borderRadius": 10,
+      "borderAccent": "none",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128
+    }
+  },
+  "intro": {
+    "background": {
+      "color": "#04060b",
+      "opacity": 1,
+      "image": "",
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#1a0f29",
+            "opacity": 1
+          },
+          {
+            "position": 97,
+            "color": "#000000",
+            "opacity": 1
+          }
+        ]
+      },
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "borderRadius": 10,
+      "borderAccent": "none",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128
+    },
+    "rain": {
+      "image": "theme/assets/intro/rain.gif",
+      "opacity": 0.15
+    },
+    "logo": {
+      "image": "theme/assets/intro/logo.png",
+      "width": 200,
+      "height": 200,
+      "fallbackText": "LOGO"
+    },
+    "line": {
+      "text": "Hi, I'm Indrani. The rain's keeping me awake. You're free to look around if you want. Click on things in my room to explore."
+    }
+  },
+  "music": {
+    "icons": {
+      "shuffle": {
+        "image": "theme/assets/music/shuffle.png"
+      },
+      "prev": {
+        "image": "theme/assets/music/prev.png"
+      },
+      "play": {
+        "image": "theme/assets/music/play.png"
+      },
+      "pause": {
+        "image": "theme/assets/music/pause.png"
+      },
+      "next": {
+        "image": "theme/assets/music/next.png"
+      },
+      "volDown": {
+        "image": "theme/assets/music/vol-down.png"
+      },
+      "volUp": {
+        "image": "theme/assets/music/vol-up.png"
+      }
+    }
+  },
+  "siteLogo": {
+    "image": "theme/assets/site-logo.png",
+    "width": 85,
+    "height": 63,
+    "fallbackText": "Logo"
+  },
+  "siteCredit": {
+    "text": "The Room · Indrani Sinha"
+  },
+  "dialogue": {
+    "face": {
+      "width": 200,
+      "height": 230,
+      "borderColor": "#ffffff",
+      "borderOpacity": 0.14,
+      "borderWidth": 1,
+      "borderStyle": "dashed",
+      "borderRadius": 10
+    },
+    "lines": [
+      {
+        "id": "greeting",
+        "label": "Opening line",
+        "text": "Can't sleep either?",
+        "face": {
+          "image": "theme/assets/dialogue/faces/greeting.png"
+        }
+      },
+      {
+        "id": "hints",
+        "label": "Hints choice",
+        "text": "",
+        "face": {
+          "image": "theme/assets/dialogue/faces/hints.png"
+        }
+      },
+      {
+        "id": "about",
+        "label": "About choice",
+        "text": "",
+        "face": {
+          "image": "theme/assets/dialogue/faces/about.png"
+        }
+      },
+      {
+        "id": "dismiss",
+        "label": "Nevermind choice",
+        "text": "",
+        "face": {
+          "image": "theme/assets/dialogue/faces/dismiss.png"
+        }
+      }
+    ],
+    "box": {
+      "color": "#261a32",
+      "opacity": 0.85,
+      "image": "theme/assets/dialogue/box.png",
+      "borderColor": "#ffffff",
+      "borderOpacity": 0.14,
+      "width": 640,
+      "height": 0,
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#261a32",
+            "opacity": 1
+          },
+          {
+            "position": 100,
+            "color": "#0a0411",
+            "opacity": 1
+          }
+        ]
+      },
+      "borderWidth": 6,
+      "borderStyle": "double",
+      "borderRadius": 13,
+      "borderAccent": "inset",
+      "textureMode": "contain",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128,
+      "padding": {
+        "top": 34,
+        "right": 36,
+        "bottom": 34,
+        "left": 36
+      }
+    },
+    "scrim": {
+      "color": "#03050b",
+      "opacity": 0.82,
+      "image": "",
+      "fillMode": "gradient",
+      "gradient": {
+        "angle": 180,
+        "stops": [
+          {
+            "position": 0,
+            "color": "#03050b",
+            "opacity": 1
+          },
+          {
+            "position": 100,
+            "color": "#03050b",
+            "opacity": 1
+          }
+        ]
+      },
+      "borderWidth": 1,
+      "borderStyle": "solid",
+      "borderRadius": 10,
+      "borderAccent": "none",
+      "textureMode": "cover",
+      "textureScale": 1,
+      "textureX": 0,
+      "textureY": 0,
+      "textureTile": 128
+    },
+    "hintsLabel": "Where should I go?",
+    "aboutLabel": "Who are you?",
+    "dismissLabel": "Nevermind",
+    "hintThanksLabel": "Thanks, I'll keep that in mind.",
+    "hintSets": [
+      {
+        "id": "set-1",
+        "label": "Hint 1",
+        "text": "The window leads to my worldbuilding projects."
+      },
+      {
+        "id": "set-2",
+        "label": "Hint 2",
+        "text": "The cabinet holds monthly practice sketchbooks."
+      },
+      {
+        "id": "set-3",
+        "label": "Hint 3",
+        "text": "Try the desk for hobbies like sculpting and embroidery."
+      },
+      {
+        "id": "set-4",
+        "label": "Hint 4",
+        "text": "The frame on the wall is my illustration gallery."
+      },
+      {
+        "id": "set-5",
+        "label": "Hint 5",
+        "text": "The CD stack plays playlists — hover a case, then click to listen."
+      }
+    ]
+  },
+  "pageTitles": {
+    "pages": {
+      "worldbuilding": {
+        "eyebrow": "Window",
+        "main": "Night",
+        "accent": "sky"
+      },
+      "illustration": {
+        "eyebrow": "Frame",
+        "main": "Illustration",
+        "accent": "gallery"
+      },
+      "archive": {
+        "eyebrow": "Cabinet",
+        "main": "Practice",
+        "accent": "archive"
+      },
+      "multimedia": {
+        "eyebrow": "Desk & chair",
+        "main": "Hobby",
+        "accent": "projects"
+      },
+      "about": {
+        "eyebrow": "Character",
+        "main": "About",
+        "accent": "me"
+      }
+    }
+  },
+  "typography": {
+    "defaultFontId": "atkinson",
+    "fonts": [
+      {
+        "id": "atkinson",
+        "label": "Atkinson Hyperlegible Mono",
+        "source": "google",
+        "family": "Atkinson Hyperlegible Mono"
+      },
+      {
+        "id": "montserratalternates-regular",
+        "label": "MontserratAlternates-Regular",
+        "source": "file",
+        "family": "MontserratAlternates-Regular",
+        "files": {
+          "400": "theme/assets/fonts/montserratalternates-regular-400.ttf"
+        }
+      },
+      {
+        "id": "imfellfrenchcanon-regular",
+        "label": "IMFellFrenchCanon-Regular",
+        "source": "file",
+        "family": "IMFellFrenchCanon-Regular",
+        "files": {
+          "400": "theme/assets/fonts/imfellfrenchcanon-regular-400.ttf"
+        }
+      },
+      {
+        "id": "imfellfrenchcanon-italic",
+        "label": "IMFellFrenchCanon-Italic",
+        "source": "file",
+        "family": "IMFellFrenchCanon-Italic",
+        "files": {
+          "400": "theme/assets/fonts/imfellfrenchcanon-italic-400.ttf"
+        }
+      }
+    ],
+    "roles": {
+      "pageEyebrow": {
+        "label": "Page title eyebrow",
+        "fontId": "atkinson",
+        "color": "#c8d2eb",
+        "colorOpacity": 0.5,
+        "fontSize": 11,
+        "fontWeight": 600,
+        "letterSpacing": "0.18em",
+        "textTransform": "uppercase",
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#c8d2eb",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#c8d2eb",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "pageMain": {
+        "label": "Page title main",
+        "fontId": "imfellfrenchcanon-italic",
+        "color": "#f4f6fc",
+        "colorOpacity": 1,
+        "fontSize": 40,
+        "fontWeight": 200,
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#ffffff",
+              "opacity": 1
+            },
+            {
+              "position": 81,
+              "color": "#42336c",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "pageAccent": {
+        "label": "Page title accent",
+        "fontId": "montserratalternates-regular",
+        "color": "#9383be",
+        "colorOpacity": 0.75,
+        "fontSize": 26,
+        "fontWeight": 400,
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#dce4f5",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#dce4f5",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "body": {
+        "label": "Body text (About bio, overlays)",
+        "fontId": "montserratalternates-regular",
+        "color": "#c1c5cd",
+        "colorOpacity": 1,
+        "fontSize": 15,
+        "fontWeight": 400,
+        "lineHeight": 1.7,
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#e8ecf4",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#e8ecf4",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "sectionHeading": {
+        "label": "Section heading (About bio blocks)",
+        "fontId": "imfellfrenchcanon-regular",
+        "color": "#8a8a8a",
+        "colorOpacity": 1,
+        "fontSize": 16,
+        "fontWeight": 600,
+        "letterSpacing": "0.19em",
+        "textTransform": "uppercase",
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#8fa8ff",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#8fa8ff",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "tooltipTitle": {
+        "label": "Tooltip title",
+        "fontId": "imfellfrenchcanon-regular",
+        "color": "#a68db0",
+        "colorOpacity": 1,
+        "fontSize": 15,
+        "fontWeight": 500,
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#e8ecf4",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#e8ecf4",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "tooltipBody": {
+        "label": "Tooltip description",
+        "fontId": "montserratalternates-regular",
+        "color": "#c1c5cd",
+        "colorOpacity": 1,
+        "fontSize": 12,
+        "fontWeight": 400,
+        "lineHeight": 1.45,
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#9aa8c4",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#9aa8c4",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "dialogueLine": {
+        "label": "Dialogue line",
+        "fontId": "imfellfrenchcanon-italic",
+        "color": "#c1c5cd",
+        "colorOpacity": 1,
+        "fontSize": 26,
+        "fontWeight": 400,
+        "lineHeight": 0.8,
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#e8ecf4",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#e8ecf4",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "dialogueButton": {
+        "label": "Dialogue buttons",
+        "fontId": "imfellfrenchcanon-regular",
+        "color": "#c1c5cd",
+        "colorOpacity": 1,
+        "fontSize": 19,
+        "fontWeight": 500,
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#e8ecf4",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#e8ecf4",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "introLine": {
+        "label": "Intro line",
+        "fontId": "imfellfrenchcanon-regular",
+        "color": "#c1c5cd",
+        "colorOpacity": 1,
+        "fontSize": 21,
+        "fontWeight": 400,
+        "lineHeight": 1.8,
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#cdd6ea",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#cdd6ea",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "siteCredit": {
+        "label": "Site credit (top centre)",
+        "fontId": "montserratalternates-regular",
+        "color": "#9aa8c4",
+        "colorOpacity": 1,
+        "fontSize": 11,
+        "fontWeight": 500,
+        "letterSpacing": "0.16em",
+        "textTransform": "uppercase",
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#9aa8c4",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#9aa8c4",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "subtlePrompt": {
+        "label": "Subtle prompts (bottom hints)",
+        "fontId": "montserratalternates-regular",
+        "color": "#9aa8c4",
+        "colorOpacity": 1,
+        "fontSize": 11,
+        "fontWeight": 500,
+        "letterSpacing": "0.16em",
+        "textTransform": "uppercase",
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#9aa8c4",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#9aa8c4",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "miniPlayerTrack": {
+        "label": "Mini player track",
+        "fontId": "montserratalternates-regular",
+        "color": "#c1c5cd",
+        "colorOpacity": 1,
+        "fontSize": 12,
+        "fontWeight": 600,
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#e8ecf4",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#e8ecf4",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "miniPlayerMeta": {
+        "label": "Mini player playlist",
+        "fontId": "atkinson",
+        "color": "#9aa8c4",
+        "colorOpacity": 1,
+        "fontSize": 11,
+        "fontWeight": 400,
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#9aa8c4",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#9aa8c4",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "overlayBack": {
+        "label": "Back / overlay links",
+        "fontId": "atkinson",
+        "color": "#9aa8c4",
+        "colorOpacity": 1,
+        "fontSize": 13,
+        "fontWeight": 500,
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#9aa8c4",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#9aa8c4",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "soundMixerTitle": {
+        "label": "Sound mixer title",
+        "fontId": "atkinson",
+        "color": "#8fa8ff",
+        "colorOpacity": 1,
+        "fontSize": 11,
+        "fontWeight": 600,
+        "letterSpacing": "0.14em",
+        "textTransform": "uppercase",
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#8fa8ff",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#8fa8ff",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "soundMixerLabel": {
+        "label": "Sound mixer slider labels",
+        "fontId": "atkinson",
+        "color": "#9aa8c4",
+        "colorOpacity": 1,
+        "fontSize": 11,
+        "fontWeight": 500,
+        "letterSpacing": "0.06em",
+        "textTransform": "uppercase",
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#9aa8c4",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#9aa8c4",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "soundMixerHint": {
+        "label": "Sound mixer hint text",
+        "fontId": "atkinson",
+        "color": "#9aa8c4",
+        "colorOpacity": 1,
+        "fontSize": 10,
+        "fontWeight": 400,
+        "lineHeight": 1.45,
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#9aa8c4",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#9aa8c4",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "skyCompassHint": {
+        "label": "Sky compass hint (e.g. Nearest star)",
+        "fontId": "atkinson",
+        "color": "#9aa8c4",
+        "colorOpacity": 1,
+        "fontSize": 9,
+        "fontWeight": 500,
+        "letterSpacing": "0.12em",
+        "textTransform": "uppercase",
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#9aa8c4",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#9aa8c4",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "skyCompassName": {
+        "label": "Sky compass star name",
+        "fontId": "montserratalternates-regular",
+        "color": "#c485db",
+        "colorOpacity": 1,
+        "fontSize": 11,
+        "fontWeight": 600,
+        "letterSpacing": "0.02em",
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#f2a6bd",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#f2a6bd",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "socialLink": {
+        "label": "Social links (Instagram, Behance, etc.)",
+        "fontId": "atkinson",
+        "color": "#e8ecf4",
+        "colorOpacity": 1,
+        "fontSize": 14,
+        "fontWeight": 400,
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#e8ecf4",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#e8ecf4",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "contactMessage": {
+        "label": "Contact message button",
+        "fontId": "atkinson",
+        "color": "#8fa8ff",
+        "colorOpacity": 1,
+        "fontSize": 14,
+        "fontWeight": 400,
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 0,
+              "color": "#8fa8ff",
+              "opacity": 1
+            },
+            {
+              "position": 100,
+              "color": "#8fa8ff",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "projectTitle": {
+        "label": "Project title (night sky project)",
+        "fontId": "atkinson",
+        "color": "#8fa8ff",
+        "colorOpacity": 1,
+        "fontSize": 38,
+        "fontWeight": 400,
+        "letterSpacing": "0.01em",
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 50,
+              "color": "#8fa8ff",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "projectAboutHeading": {
+        "label": "Project — About this project heading",
+        "fontId": "atkinson",
+        "color": "#c8d2eb",
+        "colorOpacity": 0.85,
+        "fontSize": 13,
+        "fontWeight": 600,
+        "letterSpacing": "0.14em",
+        "textTransform": "uppercase",
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 50,
+              "color": "#c8d2eb",
+              "opacity": 1
+            }
+          ]
+        }
+      },
+      "projectAboutBody": {
+        "label": "Project — About this project body",
+        "fontId": "atkinson",
+        "color": "#e8ecf4",
+        "colorOpacity": 1,
+        "fontSize": 15,
+        "fontWeight": 400,
+        "lineHeight": 1.75,
+        "fillMode": "gradient",
+        "gradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "position": 50,
+              "color": "#e8ecf4",
+              "opacity": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  "exportedAt": "2026-06-24T14:58:41.662Z"
+}

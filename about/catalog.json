@@ -1,0 +1,52 @@
+{
+  "name": "Indrani Sinha",
+  "tagline": "Illustrator / artist",
+  "titleImage": "",
+  "characterImage": "about/character.png",
+  "sections": [
+    {
+      "heading": "Introduction",
+      "body": "A short introduction about you. Who you are, what you make, what this little night room is."
+    },
+    {
+      "heading": "Education",
+      "body": "Where you studied, degrees, courses — one line each is fine."
+    },
+    {
+      "heading": "Jobs",
+      "body": "Roles, freelance work, clients. Keep it brief and readable."
+    },
+    {
+      "heading": "Personal misc.",
+      "body": "Hobbies, favourite things, anything fun you want visitors to know."
+    }
+  ],
+  "photos": [
+    {
+      "src": "about/polaroid-01.png",
+      "caption": "me when the"
+    },
+    {
+      "src": "about/polaroid-02.png",
+      "caption": "the huh"
+    }
+  ],
+  "socials": [
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/indu_wabbit/"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/indrani-sinha-0bb444241/"
+    },
+    {
+      "label": "Behance",
+      "url": "https://www.behance.net/indranisinha14"
+    },
+    {
+      "label": "Email",
+      "url": "mailto:sinhaindrani1406@gmail.com"
+    }
+  ]
+}

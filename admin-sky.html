@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin — Night sky &amp; projects</title>
+  <link rel="stylesheet" href="assets/css/admin-responsive.css?v=1">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="assets/js/admin-upload.js?v=1"></script>
+  <style>
+    :root { --bg:#0b0f1a; --card:#141a2b; --line:#28324f; --accent:#8fa8ff; --text:#e8ecf4; --muted:#9aa8c4; }
+    * { box-sizing: border-box; }
+    body { margin:0; height:100vh; display:flex; font-family: ui-monospace, "Atkinson Hyperlegible Mono", monospace;
+      background: var(--bg); color: var(--text); overflow:hidden; }
+
+    .panel { width:380px; flex:0 0 380px; background:var(--card); border-right:1px solid var(--line);
+      padding:22px; overflow-y:auto; display:flex; flex-direction:column; gap:16px; }
+    .panel h1 { font-size:18px; margin:0; }
+    .panel .hint { color:var(--muted); font-size:12px; line-height:1.5; margin:0; }
+    .btn { font:inherit; cursor:pointer; border-radius:8px; padding:10px 14px; border:1px solid var(--line);
+      background:#1b2236; color:var(--text); transition:border-color .2s, background .2s; }
+    .btn:hover { border-color:var(--accent); }
+    .btn--accent { background:var(--accent); color:#0b0f1a; border-color:var(--accent); }
+    .btn--danger { color:#ff9a9a; }
+    .btn--sm { padding:5px 9px; font-size:12px; }
+    .row { display:flex; gap:8px; }
+    .row .btn { flex:1; }
+
+    .field { display:flex; flex-direction:column; gap:5px; font-size:11px; letter-spacing:.06em;
+      text-transform:uppercase; color:var(--muted); }
+    .field input, .field textarea { font:inherit; font-size:13px; text-transform:none; letter-spacing:0;
+      color:var(--text); background:#0e1322; border:1px solid var(--line); border-radius:7px; padding:9px 11px; resize:vertical; }
+    .field input:focus, .field textarea:focus { outline:none; border-color:var(--accent); }
+
+    .selected-box { border:1px solid var(--line); border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:12px; }
+    .empty-note { color:var(--muted); font-size:12px; font-style:italic; }
+    .divider { height:1px; background:var(--line); margin:4px 0; }
+    .sub-h { font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); margin:0; }
+
+    /* cards manager */
+    .drop { border:1px dashed var(--line); border-radius:8px; padding:14px; text-align:center;
+      color:var(--muted); font-size:12px; cursor:pointer; }
+    .drop.drag { border-color:var(--accent); color:var(--text); }
+    .cardrow { display:flex; gap:10px; border:1px solid var(--line); border-radius:8px; padding:8px; }
+    .cardrow img, .cardrow .ph { width:54px; height:54px; flex:0 0 54px; object-fit:cover; border-radius:5px;
+      background:#0e1322; display:flex; align-items:center; justify-content:center; color:#5a6786; font-size:9px; }
+    .cardrow .meta { flex:1; display:flex; flex-direction:column; gap:6px; min-width:0; }
+    .cardrow .meta input, .cardrow .meta textarea { width:100%; font:inherit; font-size:12px;
+      color:var(--text); background:#0e1322; border:1px solid var(--line); border-radius:5px; padding:5px 7px; resize:vertical; }
+    .cardrow .ctl { display:flex; flex-direction:column; gap:4px; }
+    .cardrow .ctl button { background:none; border:1px solid var(--line); border-radius:5px; color:var(--muted);
+      cursor:pointer; font-size:11px; padding:2px 6px; }
+    .cardrow .ctl button:hover { border-color:var(--accent); color:var(--text); }
+
+    details summary { cursor:pointer; color:var(--accent); font-size:13px; }
+    pre { background:#0e1322; border:1px solid var(--line); border-radius:8px; padding:10px; font-size:11px;
+      max-height:160px; overflow:auto; white-space:pre-wrap; word-break:break-word; }
+    .back { color:var(--accent); text-decoration:none; font-size:12px; margin-top:auto; }
+
+    .stage-wrap { flex:1; position:relative; display:flex; align-items:center; justify-content:center; padding:24px; min-height:0; }
+    .stage {
+      position:relative; width:100%; height:100%; border-radius:14px; overflow:hidden;
+      border:1px solid var(--line); cursor:grab; touch-action:none;
+      background:#05070d;
+    }
+    .stage:active { cursor:grabbing; }
+    .sky-inner {
+      position:absolute; width:180%; height:180%; left:-40%; top:-40%;
+      background:
+        radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,.5), transparent),
+        radial-gradient(1px 1px at 70% 60%, rgba(255,255,255,.4), transparent),
+        radial-gradient(1.5px 1.5px at 45% 80%, rgba(255,255,255,.35), transparent),
+        radial-gradient(ellipse at 50% 95%, #16203a, #05070d 70%);
+    }
+    .stage__hint { position:absolute; top:12px; left:14px; font-size:11px; color:var(--muted); pointer-events:none; z-index:2; }
+    .es { position:absolute; transform:translate(-50%,-50%); width:46px; height:46px;
+      cursor:grab; touch-action:none; display:flex; align-items:center; justify-content:center; }
+    .es img { width:100%; height:100%; object-fit:contain; pointer-events:none;
+      filter:drop-shadow(0 0 5px rgba(180,200,255,.4)); }
+    .es .lbl { position:absolute; top:100%; left:50%; transform:translateX(-50%); margin-top:2px;
+      font-size:10px; color:#f2a6bd; white-space:nowrap; pointer-events:none; }
+    .es.sel { outline:2px dashed var(--accent); outline-offset:6px; border-radius:50%; }
+    .es:active { cursor:grabbing; }
+  </style>
+</head>
+<body class="admin-flex">
+  <aside class="panel">
+    <h1>Night sky &amp; projects</h1>
+    <p class="hint">Click the sky to add a star. <strong>Drag the sky</strong> to pan (same as the live site). Drag stars to move them within the full canvas.</p>
+
+    <button type="button" class="btn btn--accent" id="add">+ Add star</button>
+
+    <div id="editor">
+      <p class="empty-note">No star selected. Click one on the right to edit it.</p>
+    </div>
+
+    <div class="divider"></div>
+    <div class="row">
+      <button type="button" class="btn" id="import">Load current</button>
+      <button type="button" class="btn btn--accent" id="export">Export package</button>
+    </div>
+    <button type="button" class="btn btn--danger" id="clear">Empty the sky (remove all)</button>
+    <input type="file" id="file" accept="application/json" hidden>
+
+    <details>
+      <summary>Preview JSON</summary>
+      <pre id="json">—</pre>
+      <button type="button" class="btn btn--sm" id="copy" style="width:100%;margin-top:8px">Copy JSON</button>
+    </details>
+
+    <p class="hint"><strong>To publish:</strong> click <strong>Export package</strong> → unzip the download
+      <em>into your project folder</em> (it fills in <code>content/worldbuilding.json</code> and the
+      <code>content/images/worldbuilding/…</code> pictures), then re-upload your site.</p>
+
+    <a class="back" href="admin.html">← Back to admin</a>
+  </aside>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage">
+      <div class="sky-inner" id="sky-inner"></div>
+      <span class="stage__hint">drag sky to pan · click empty sky = add star · drag star = move</span>
+    </div>
+  </div>
+
+  <script>
+    const STAR_ICON = "content/images/sky/star.png";
+    let STAR_BASE = 58;
+    const stage = document.getElementById("stage");
+    const inner = document.getElementById("sky-inner");
+    const editor = document.getElementById("editor");
+    const jsonPre = document.getElementById("json");
+
+    let projects = [];
+    let selected = null;
+    let panX = 0, panY = 0, skyDrag = false, skyMoved = false, sx = 0, sy = 0, spx = 0, spy = 0;
+
+    function applyPan() { inner.style.transform = `translate(${panX}px, ${panY}px)`; }
+
+    function skyCoords(clientX, clientY) {
+      const r = inner.getBoundingClientRect();
+      return {
+        x: Math.min(1, Math.max(0, (clientX - r.left) / r.width)),
+        y: Math.min(1, Math.max(0, (clientY - r.top) / r.height)),
+      };
+    }
+
+    stage.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".es")) return;
+      skyDrag = true; skyMoved = false;
+      sx = e.clientX; sy = e.clientY; spx = panX; spy = panY;
+      stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener("pointermove", (e) => {
+      if (!skyDrag) return;
+      if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 4) skyMoved = true;
+      panX = spx + (e.clientX - sx); panY = spy + (e.clientY - sy);
+      applyPan();
+    });
+    stage.addEventListener("pointerup", (e) => {
+      if (!skyDrag) return;
+      skyDrag = false;
+      if (!skyMoved && !e.target.closest(".es")) {
+        const p = defaultStar();
+        const c = skyCoords(e.clientX, e.clientY);
+        p.sky.x = c.x; p.sky.y = c.y;
+        projects.push(p); selected = p; render();
+      }
+    });
+    stage.addEventListener("pointercancel", () => { skyDrag = false; });
+
+    function slugify(s) {
+      return (s || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || ("star-" + Date.now());
+    }
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function extOf(name) { const m = /\.([a-z0-9]+)$/i.exec(name || ""); return m ? m[1].toLowerCase() : "jpg"; }
+
+    function defaultStar() {
+      return { id: slugify("new star " + (projects.length + 1)), title: "New star",
+        description: "", sky: { x: 0.5, y: 0.45, size: 1 }, cards: [] };
+    }
+
+    // ---------- sky render ----------
+    function render() {
+      inner.querySelectorAll(".es").forEach((n) => n.remove());
+      projects.forEach((p) => {
+        const el = document.createElement("div");
+        el.className = "es" + (p === selected ? " sel" : "");
+        el.style.left = (p.sky.x * 100) + "%";
+        el.style.top = (p.sky.y * 100) + "%";
+        const sz = STAR_BASE * (p.sky.size || 1);
+        el.style.width = sz + "px"; el.style.height = sz + "px";
+        el.innerHTML = `<img src="${STAR_ICON}" alt=""><span class="lbl"></span>`;
+        el.querySelector(".lbl").textContent = p.title || p.id;
+        wireDrag(el, p);
+        inner.appendChild(el);
+      });
+      renderEditor();
+      sync();
+    }
+
+    function syncStarLabel(p) {
+      const node = [...inner.querySelectorAll(".es")][projects.indexOf(p)];
+      if (node) node.querySelector(".lbl").textContent = p.title || p.id;
+    }
+
+    // ---------- editor ----------
+    function renderEditor() {
+      if (!selected) {
+        editor.innerHTML = `<p class="empty-note">No star selected. Click one on the right to edit it.</p>`;
+        return;
+      }
+      const p = selected;
+      let titleInput = null, idInput = null;
+      const box = document.createElement("div");
+      box.className = "selected-box";
+
+      box.appendChild(field("Title", "input", p.title || "", (v) => {
+        p.title = v;
+        if (!box._idEdited) { p.id = slugify(v); idInput.value = p.id; }
+        syncStarLabel(p); sync();
+      }, (el) => { titleInput = el; }));
+
+      box.appendChild(field("ID (used in the project link)", "input", p.id || "", (v) => {
+        box._idEdited = true; p.id = v; sync();
+      }, (el) => { idInput = el; }));
+
+      box.appendChild(field("Project description (scrollable text)", "textarea", p.description || "", (v) => {
+        p.description = v; sync();
+      }, null, 4));
+
+      // size slider
+      const sizeWrap = document.createElement("label");
+      sizeWrap.className = "field";
+      sizeWrap.innerHTML = `Star size: <span id="sz-val">${(p.sky.size || 1).toFixed(2)}</span>
+        <input type="range" min="0.6" max="1.8" step="0.05" value="${p.sky.size || 1}">`;
+      sizeWrap.querySelector("input").addEventListener("input", (e) => {
+        p.sky.size = parseFloat(e.target.value);
+        sizeWrap.querySelector("#sz-val").textContent = p.sky.size.toFixed(2);
+        render();
+      });
+      box.appendChild(sizeWrap);
+
+      box.appendChild(divider());
+
+      // cards manager
+      const ch = document.createElement("p");
+      ch.className = "sub-h";
+      ch.textContent = "Gallery cards (add as many images as you want)";
+      box.appendChild(ch);
+
+      const drop = document.createElement("label");
+      drop.className = "drop";
+      drop.textContent = "Drop images here or click to add";
+      const fileIn = document.createElement("input");
+      fileIn.type = "file"; fileIn.accept = "image/*"; fileIn.multiple = true; fileIn.hidden = true;
+      drop.appendChild(fileIn);
+      AdminUpload.wirePicker(drop, fileIn, {
+        onPick: (files) => addCardImages(p, files),
+        dragClass: "drag",
+      });
+      box.appendChild(drop);
+
+      const list = document.createElement("div");
+      list.style.display = "flex"; list.style.flexDirection = "column"; list.style.gap = "8px";
+      (p.cards || []).forEach((c, ci) => list.appendChild(cardRow(p, c, ci)));
+      box.appendChild(list);
+
+      box.appendChild(divider());
+      const rm = document.createElement("button");
+      rm.className = "btn btn--danger"; rm.textContent = "Remove this star";
+      rm.addEventListener("click", () => { projects = projects.filter((x) => x !== p); selected = null; render(); });
+      box.appendChild(rm);
+
+      editor.innerHTML = "";
+      editor.appendChild(box);
+    }
+
+    function field(label, kind, value, onInput, ref, rows) {
+      const wrap = document.createElement("label");
+      wrap.className = "field";
+      wrap.appendChild(document.createTextNode(label));
+      const el = document.createElement(kind === "textarea" ? "textarea" : "input");
+      if (kind !== "textarea") el.type = "text";
+      if (rows) el.rows = rows;
+      el.value = value;
+      el.addEventListener("input", () => onInput(el.value));
+      wrap.appendChild(el);
+      if (ref) ref(el);
+      return wrap;
+    }
+    function divider() { const d = document.createElement("div"); d.className = "divider"; return d; }
+
+    function cardRow(p, c, ci) {
+      const row = document.createElement("div");
+      row.className = "cardrow";
+
+      const preview = c.url || c.src;
+      if (preview) {
+        const img = document.createElement("img");
+        img.src = preview; img.alt = "";
+        row.appendChild(img);
+      } else {
+        const ph = document.createElement("div");
+        ph.className = "ph"; ph.textContent = "no img";
+        row.appendChild(ph);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const t = document.createElement("input");
+      t.placeholder = "Image title"; t.value = c.title || "";
+      t.addEventListener("input", () => { c.title = t.value; sync(); });
+      const d = document.createElement("textarea");
+      d.placeholder = "Image description"; d.rows = 2; d.value = c.description || "";
+      d.addEventListener("input", () => { c.description = d.value; sync(); });
+      meta.appendChild(t); meta.appendChild(d);
+      row.appendChild(meta);
+
+      const ctl = document.createElement("div");
+      ctl.className = "ctl";
+      const up = document.createElement("button"); up.textContent = "↑";
+      const dn = document.createElement("button"); dn.textContent = "↓";
+      const rm = document.createElement("button"); rm.textContent = "✕";
+      up.addEventListener("click", () => { if (ci > 0) { swap(p.cards, ci, ci - 1); renderEditor(); sync(); } });
+      dn.addEventListener("click", () => { if (ci < p.cards.length - 1) { swap(p.cards, ci, ci + 1); renderEditor(); sync(); } });
+      rm.addEventListener("click", () => { p.cards.splice(ci, 1); renderEditor(); sync(); });
+      ctl.appendChild(up); ctl.appendChild(dn); ctl.appendChild(rm);
+      row.appendChild(ctl);
+      return row;
+    }
+    function swap(arr, a, b) { const t = arr[a]; arr[a] = arr[b]; arr[b] = t; }
+
+    function addCardImages(p, files) {
+      Array.from(files).filter((f) => f.type.startsWith("image/")).forEach((file) => {
+        p.cards.push({ file, url: URL.createObjectURL(file), src: "", title: "", description: "" });
+      });
+      renderEditor(); sync();
+    }
+
+    // ---------- drag stars ----------
+    function wireDrag(el, p) {
+      let down = false, moved = false, ox = 0, oy = 0;
+      el.addEventListener("pointerdown", (e) => {
+        e.stopPropagation(); down = true; moved = false;
+        el.setPointerCapture(e.pointerId); ox = e.clientX; oy = e.clientY;
+      });
+      el.addEventListener("pointermove", (e) => {
+        if (!down) return;
+        if (Math.abs(e.clientX - ox) + Math.abs(e.clientY - oy) > 3) moved = true;
+        const c = skyCoords(e.clientX, e.clientY);
+        p.sky.x = c.x; p.sky.y = c.y;
+        el.style.left = (p.sky.x * 100) + "%"; el.style.top = (p.sky.y * 100) + "%";
+        sync();
+      });
+      el.addEventListener("pointerup", () => { down = false; if (!moved) { selected = p; render(); } });
+    }
+
+    document.getElementById("add").addEventListener("click", () => {
+      const p = defaultStar(); projects.push(p); selected = p; render();
+    });
+    document.getElementById("clear").addEventListener("click", () => {
+      if (!projects.length || confirm("Remove all stars? Export afterwards to clear the live sky.")) {
+        projects = []; selected = null; render();
+      }
+    });
+
+    // ---------- export ----------
+    function cardPath(projId, idx, card) {
+      const ext = card.file ? extOf(card.file.name) : "jpg";
+      return `content/images/worldbuilding/${projId}/card-${pad(idx + 1)}.${ext}`;
+    }
+
+    function exportData() {
+      return {
+        projects: projects.map((p) => ({
+          id: p.id, title: p.title, description: p.description || "",
+          sky: { x: +p.sky.x.toFixed(4), y: +p.sky.y.toFixed(4), size: +(p.sky.size || 1).toFixed(2) },
+          cards: (p.cards || []).map((c, ci) => ({
+            src: c.file ? cardPath(p.id, ci, c) : (c.src || ""),
+            title: c.title || "", description: c.description || ""
+          }))
+        }))
+      };
+    }
+
+    function sync() { jsonPre.textContent = JSON.stringify(exportData(), null, 2); }
+
+    document.getElementById("export").addEventListener("click", async () => {
+      const zip = new JSZip();
+      zip.file("content/worldbuilding.json", JSON.stringify(exportData(), null, 2));
+      projects.forEach((p) => {
+        (p.cards || []).forEach((c, ci) => {
+          if (c.file) zip.file(cardPath(p.id, ci, c), c.file);
+        });
+      });
+      const blob = await zip.generateAsync({ type: "blob" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "worldbuilding-package.zip"; a.click();
+    });
+
+    document.getElementById("copy").addEventListener("click", () => {
+      navigator.clipboard.writeText(JSON.stringify(exportData(), null, 2));
+      const b = document.getElementById("copy"); b.textContent = "Copied!";
+      setTimeout(() => (b.textContent = "Copy JSON"), 1400);
+    });
+
+    // ---------- load ----------
+    function normCards(p) {
+      if (Array.isArray(p.cards)) {
+        return p.cards.map((c) => (typeof c === "string"
+          ? { src: c, title: "", description: "" }
+          : { src: c.src || "", title: c.title || "", description: c.description || "" }));
+      }
+      if (Array.isArray(p.gallery)) return p.gallery.map((s) => ({ src: s, title: "", description: "" }));
+      return [];
+    }
+    function loadProjects(data) {
+      if (data && Array.isArray(data.projects)) {
+        projects = data.projects.map((p) => ({
+          id: p.id || slugify(p.title), title: p.title || p.id, description: p.description || "",
+          sky: { x: p.sky?.x ?? 0.5, y: p.sky?.y ?? 0.45, size: p.sky?.size || 1 },
+          cards: normCards(p)
+        }));
+        selected = null; render();
+      }
+    }
+    document.getElementById("import").addEventListener("click", async () => {
+      await loadThemeStar();
+      try {
+        const res = await fetch("content/worldbuilding.json", { cache: "no-store" });
+        if (!res.ok) throw new Error();
+        loadProjects(await res.json());
+      } catch (_) { document.getElementById("file").click(); }
+    });
+    document.getElementById("file").addEventListener("change", (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => { try { loadProjects(JSON.parse(reader.result)); } catch (_) { alert("That file isn't valid JSON."); } };
+      reader.readAsText(f);
+    });
+
+    async function loadThemeStar() {
+      try {
+        const res = await fetch("theme/catalog.json", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.sky?.star?.image) STAR_ICON = data.sky.star.image;
+        if (data.sky?.star?.baseSize) STAR_BASE = data.sky.star.baseSize;
+      } catch (_) {}
+    }
+
+    (async function () {
+      await loadThemeStar();
+      try {
+        const res = await fetch("content/worldbuilding.json", { cache: "no-store" });
+        if (res.ok) { loadProjects(await res.json()); return; }
+      } catch (_) {}
+      render();
+    })();
+  </script>
+</body>
+</html>

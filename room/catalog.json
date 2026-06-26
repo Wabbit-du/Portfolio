@@ -1,0 +1,138 @@
+{
+  "stage": { "width": 1920, "height": 1080 },
+  "layers": [
+    {
+      "id": "base",
+      "title": "Room base",
+      "layerId": "layer-base",
+      "action": "decor",
+      "order": 0,
+      "visible": true,
+      "images": { "default": "content/images/room/room-base.png" }
+    },
+    {
+      "id": "gallery",
+      "title": "Gallery wall",
+      "layerId": "layer-gallery",
+      "hitClass": "hit-frame",
+      "go": "illustration.html",
+      "label": "Gallery · Illustration",
+      "transformOrigin": "64% 27%",
+      "hit": { "left": 56, "top": 10, "width": 16, "height": 34 },
+      "images": { "default": "content/images/room/room-gallery-wall.png", "hover": "", "active": "" },
+      "action": "navigate",
+      "order": 2,
+      "visible": true
+    },
+    {
+      "id": "window",
+      "title": "Window",
+      "layerId": "layer-window",
+      "hitClass": "hit-window",
+      "go": "worldbuilding.html",
+      "label": "Window · Night sky",
+      "transformOrigin": "33% 21%",
+      "hit": { "left": 17, "top": 6, "width": 32, "height": 28 },
+      "images": { "default": "content/images/room/room-window.png", "hover": "", "active": "" },
+      "action": "navigate",
+      "order": 3,
+      "visible": true
+    },
+    {
+      "id": "cd",
+      "title": "CD player",
+      "layerId": "layer-cd",
+      "hitClass": "hit-cd",
+      "go": "",
+      "label": "CD player · Music",
+      "transformOrigin": "47% 55%",
+      "hit": { "left": 41, "top": 36, "width": 12, "height": 38 },
+      "images": { "default": "content/images/room/room-cd-default.png", "hover": "", "active": "" },
+      "action": "music",
+      "order": 4,
+      "visible": true
+    },
+    {
+      "id": "cabinet",
+      "title": "Cabinet",
+      "layerId": "layer-cabinet",
+      "hitClass": "hit-cabinet",
+      "go": "archive.html",
+      "label": "Hutch · Practice archive",
+      "transformOrigin": "83% 40%",
+      "hit": { "left": 72, "top": 20, "width": 22, "height": 40 },
+      "images": { "default": "content/images/room/room-cabinet-default.png", "hover": "", "active": "" },
+      "action": "navigate",
+      "order": 5,
+      "visible": true
+    },
+    {
+      "id": "desk",
+      "title": "Desk",
+      "layerId": "layer-desk",
+      "hitClass": "hit-desk",
+      "go": "multimedia.html",
+      "label": "Desk · Hobby projects",
+      "transformOrigin": "80% 70%",
+      "hit": { "left": 66, "top": 52, "width": 28, "height": 36 },
+      "images": { "default": "content/images/room/room-desk.png", "hover": "", "active": "" },
+      "action": "navigate",
+      "order": 6,
+      "visible": true
+    },
+    {
+      "id": "bed",
+      "title": "Bed",
+      "layerId": "layer-bed",
+      "action": "decor",
+      "order": 7,
+      "visible": true,
+      "images": { "default": "content/images/room/room-bed.png" }
+    },
+    {
+      "id": "character",
+      "title": "Character",
+      "layerId": "layer-character",
+      "hitClass": "hit-character",
+      "go": "",
+      "label": "click to talk",
+      "transformOrigin": "14% 56%",
+      "hit": { "left": 7, "top": 40, "width": 16, "height": 50 },
+      "images": {
+        "default": "content/images/room/room-character-default.png",
+        "hover": "content/images/room/character-hover-and-click.png",
+        "active": ""
+      },
+      "action": "character",
+      "order": 8,
+      "visible": true
+    },
+    {
+      "id": "cat",
+      "title": "Cat",
+      "layerId": "layer-cat",
+      "hitClass": "hit-cat",
+      "go": "",
+      "label": "pet the cat",
+      "transformOrigin": "46% 85%",
+      "hit": { "left": 34, "top": 73, "width": 24, "height": 24 },
+      "images": {
+        "default": "content/images/room/room-cat-default.png",
+        "hover": "",
+        "active": "content/images/room/cat-click.png"
+      },
+      "action": "cat",
+      "order": 9,
+      "visible": true
+    },
+    {
+      "id": "lights",
+      "title": "Fairy lights",
+      "layerId": "layer-lights",
+      "action": "decor",
+      "order": 10,
+      "visible": true,
+      "images": { "default": "content/images/room/room-lights.png" }
+    }
+  ]
+}

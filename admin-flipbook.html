@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admin — New flipbook</title>
+  <link rel="stylesheet" href="assets/css/flipbook.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="assets/css/admin-responsive.css?v=1">
+  <script src="https://unpkg.com/page-flip/dist/js/page-flip.browser.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    .field-row { display: flex; gap: 12px; }
+    .field-row .field { flex: 1; }
+    .cover-preview {
+      display: flex; gap: 12px; align-items: center;
+      margin-bottom: 18px; padding: 12px;
+      border: 1px solid rgba(255,255,255,.12); border-radius: 10px;
+      background: rgba(255,255,255,.03);
+    }
+    .cover-preview img {
+      width: 70px; height: 94px; object-fit: cover; border-radius: 4px;
+      background: #1a1a1a; box-shadow: 0 6px 14px rgba(0,0,0,.5);
+    }
+    .cover-preview .ph {
+      width: 70px; height: 94px; border-radius: 4px; background: #1a1a1a;
+      display: flex; align-items: center; justify-content: center;
+      color: #666; font-size: 10px; text-align: center; padding: 6px;
+    }
+    .cover-preview p { margin: 0; font-size: 12px; color: #aaa; line-height: 1.5; }
+    .cover-preview.hidden { display: none; }
+    .quality-picker {
+      margin: 0 0 18px;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 10px;
+      background: rgba(255,255,255,.03);
+    }
+    .quality-picker > span {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      color: #aaa;
+    }
+    .quality-option {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 0;
+      border-top: 1px solid rgba(255,255,255,.08);
+      cursor: pointer;
+    }
+    .quality-option:first-of-type { border-top: 0; padding-top: 0; }
+    .quality-option input { margin-top: 3px; accent-color: #c9a962; }
+    .quality-option__body { flex: 1; min-width: 0; }
+    .quality-option__title {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+      color: #e0dcd4;
+    }
+    .quality-badge {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #121212;
+      background: #c9a962;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .quality-option small {
+      display: block;
+      margin-top: 4px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: #777;
+    }
+    #quality-hint {
+      margin: 10px 0 0;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #888;
+    }
+    #quality-hint em { color: #c9a962; font-style: normal; }
+  </style>
+</head>
+<body class="admin-body">
+  <aside class="admin-panel">
+    <h1>New flipbook</h1>
+    <p class="hint">
+      Pick the month, drop a PDF, preview the page-flip, then export. The export gives you the
+      flipbook pages, an auto-made cover, and updated catalog files so the book appears on the
+      practice shelf for that year.
+    </p>
+
+    <div class="field-row">
+      <label class="field">
+        <span>Month</span>
+        <input type="month" id="month" />
+        <small>Sets the shelf year &amp; book order.</small>
+      </label>
+      <label class="field">
+        <span>Slug (folder &amp; URL)</span>
+        <input type="text" id="slug" placeholder="2026-06" pattern="[a-z0-9-]+" readonly />
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Title</span>
+      <input type="text" id="title" placeholder="June 2026" />
+    </label>
+
+    <label class="field">
+      <span>Subtitle (optional)</span>
+      <input type="text" id="subtitle" placeholder="Monthly archive" />
+    </label>
+
+    <label class="upload-zone" id="drop-zone">
+      <input type="file" id="pdf-input" accept="application/pdf" hidden />
+      <span class="upload-icon">PDF</span>
+      <span id="file-label">Drop PDF here or click to browse</span>
+    </label>
+
+    <fieldset class="quality-picker">
+      <span>Export quality</span>
+      <label class="quality-option">
+        <input type="radio" name="export-quality" value="balanced" checked />
+        <span class="quality-option__body">
+          <span class="quality-option__title">
+            Balanced
+            <span class="quality-badge">Recommended</span>
+          </span>
+          <small>Default for monthly sketchbooks — sharp on screen, smaller ZIP.</small>
+        </span>
+      </label>
+      <label class="quality-option">
+        <input type="radio" name="export-quality" value="high" />
+        <span class="quality-option__body">
+          <span class="quality-option__title">High</span>
+          <small>Heavier painted pages, soft gradients, or fine paper texture.</small>
+        </span>
+      </label>
+      <label class="quality-option">
+        <input type="radio" name="export-quality" value="compact" />
+        <span class="quality-option__body">
+          <span class="quality-option__title">Compact</span>
+          <small>Long books (30+ pages) or when Balanced is still too large.</small>
+        </span>
+      </label>
+      <p id="quality-hint"></p>
+    </fieldset>
+
+    <div class="cover-preview hidden" id="cover-preview">
+      <div class="ph" id="cover-ph">cover</div>
+      <p id="cover-note">The first page becomes the shelf cover automatically.</p>
+    </div>
+
+    <div class="admin-actions">
+      <button type="button" id="btn-preview" disabled>Preview flipbook</button>
+      <button type="button" id="btn-load">Load current books</button>
+      <button type="button" id="btn-export" disabled>Export book package</button>
+    </div>
+
+    <details class="manifest-snippet">
+      <summary>Preview flipbooks/catalog.json → books</summary>
+      <pre id="json-books">Upload &amp; preview a PDF to generate.</pre>
+    </details>
+    <details class="manifest-snippet">
+      <summary>Preview flipbooks/catalog.json → shelf</summary>
+      <pre id="json-shelf">Pick a month and preview a PDF to generate.</pre>
+    </details>
+
+    <p class="framer-note">
+      <strong>How to publish:</strong><br>
+      1. Click <strong>Export book package</strong> — downloads a ZIP.<br>
+      2. Extract the ZIP into your <strong>flipbook-project</strong> folder (merge / overwrite).
+      It updates the <code>flipbooks/</code> folder only.<br>
+      3. Check <code>flipbooks/SLUG/page-001.jpg</code> exists, test with Open Site.bat,
+      then re-upload the whole project to Netlify.<br>
+      Full guide: <code>flipbooks/README.md</code>
+    </p>
+
+    <a class="back-link" href="admin.html">← Back to admin</a>
+  </aside>
+
+  <section class="admin-preview">
+    <header class="chrome compact">
+      <div class="book-meta">
+        <p class="label">Preview</p>
+        <h1 id="preview-title">—</h1>
+      </div>
+    </header>
+    <main class="flipbook-shell">
+      <div id="book"></div>
+    </main>
+    <div class="loading-overlay hidden" id="loading">
+      <p id="loading-msg">Rendering…</p>
+      <div class="progress-bar"><span></span></div>
+    </div>
+  </section>
+
+  <script src="assets/js/admin-upload.js?v=1"></script>
+  <script src="assets/js/pdf-renderer.js?v=2"></script>
+  <script src="assets/js/flipbook-app.js"></script>
+  <script src="assets/js/admin.js?v=6"></script>
+</body>
+</html>

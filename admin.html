@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="assets/css/admin-responsive.css?v=1">
+  <title>Admin — Your portfolio</title>
+  <style>
+    :root { --bg:#0b0f1a; --card:#141a2b; --line:#28324f; --accent:#8fa8ff; --text:#e8ecf4; --muted:#9aa8c4; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: ui-monospace, "Atkinson Hyperlegible Mono", monospace;
+      background: radial-gradient(ellipse at 50% -10%, #18203a, var(--bg) 60%); color: var(--text);
+      min-height:100vh; padding:48px 20px; }
+    .wrap { max-width: 880px; margin: 0 auto; }
+    h1 { font-size: 26px; margin: 0 0 6px; }
+    .sub { color: var(--muted); margin: 0 0 32px; font-size: 14px; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap:18px; }
+    .tool {
+      display:block; text-decoration:none; color:inherit; background:var(--card);
+      border:1px solid var(--line); border-radius:14px; padding:22px;
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+    }
+    .tool:hover { border-color:var(--accent); transform:translateY(-3px); box-shadow:0 10px 30px rgba(0,0,0,.35); }
+    .tool h2 { margin:0 0 8px; font-size:17px; }
+    .tool p { margin:0; color:var(--muted); font-size:13px; line-height:1.5; }
+    .tool .tag { display:inline-block; margin-bottom:12px; font-size:11px; letter-spacing:.12em;
+      text-transform:uppercase; color:var(--accent); }
+    .section-label { margin:36px 0 14px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+    .links a { color:var(--accent); text-decoration:none; font-size:13px; margin-right:18px; }
+    .links a:hover { text-decoration:underline; }
+    .note { margin-top:32px; padding:16px 18px; border:1px dashed var(--line); border-radius:10px;
+      color:var(--muted); font-size:13px; line-height:1.6; }
+    .note code { background:rgba(255,255,255,.06); padding:1px 6px; border-radius:4px; }
+  </style>
+</head>
+<body class="admin-hub">
+  <div class="wrap">
+    <h1>Portfolio admin</h1>
+    <p class="sub">Update your site without touching code. Pick a tool below.</p>
+
+    <div class="grid">
+      <a class="tool" href="admin-flipbook.html">
+        <span class="tag">Practice archive</span>
+        <h2>New flipbook</h2>
+        <p>Pick a month, upload a PDF, preview the page-flip. Exports the pages, an auto cover, and updated shelf catalogs in one package.</p>
+      </a>
+
+      <a class="tool" href="admin-sky.html">
+        <span class="tag">Worldbuilding</span>
+        <h2>Night sky &amp; projects</h2>
+        <p>Place star projects on the sky, write each project's description, and add gallery image cards with titles. Exports a ready-to-unzip package.</p>
+      </a>
+
+      <a class="tool" href="admin-photos.html">
+        <span class="tag">About me</span>
+        <h2>About page</h2>
+        <p>Edit bio sections, social links, character image, and polaroid photos — then export one package.</p>
+      </a>
+
+      <a class="tool" href="admin-illustration.html">
+        <span class="tag">Frame</span>
+        <h2>Illustration gallery</h2>
+        <p>Upload misc. illustrations with titles and tooltip descriptions. Export for the tetris gallery on the frame.</p>
+      </a>
+
+      <a class="tool" href="admin-hobbies.html">
+        <span class="tag">Desk &amp; chair</span>
+        <h2>Hobby projects</h2>
+        <p>Manage the drawer of hobbies — object illustrations plus a polaroid gallery of project images for each. Add new hobbies any time.</p>
+      </a>
+
+      <a class="tool" href="admin-music.html">
+        <span class="tag">CD player</span>
+        <h2>Music playlists</h2>
+        <p>CD ring overlay: crop disc art, title + description tooltip, MP3 tracks, centre play controls, and a larger mini player opposite the site logo.</p>
+      </a>
+
+      <a class="tool" href="admin-sounds.html">
+        <span class="tag">Whole site</span>
+        <h2>Site sounds</h2>
+        <p>Ambient rain &amp; room loops, plus interaction effects (hovers, clicks, page turns). Live mix preview and per-visitor volume controls.</p>
+      </a>
+
+      <a class="tool" href="admin-theme.html">
+        <span class="tag">Whole site</span>
+        <h2>Site theme</h2>
+        <p>Colours, intro screen, dialogue box, page titles, tooltips, and music UI — swatches, opacity sliders, and image uploads with live preview.</p>
+      </a>
+    </div>
+
+    <p class="section-label">Quick links</p>
+    <p class="links">
+      <a href="index.html">→ View the room (site home)</a>
+      <a href="HOW-TO-UPDATE.md">How-to guide</a>
+      <a href="viewer.html?book=2026-06&embed=1">Test a flipbook</a>
+    </p>
+
+    <div class="note">
+      <strong>How updating works:</strong> each tool gives you files to drop into your project,
+      plus a snippet of text to paste into a file in <code>content/</code>. After that, re-upload
+      your site folder to Netlify. Nothing here changes your live site by itself.
+    </div>
+  </div>
+</body>
+</html>
