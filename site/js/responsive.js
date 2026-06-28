@@ -31,4 +31,6 @@
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(measureContentTop).catch(() => {});
   }
+
+  document.addEventListener("site:enter", () => requestAnimationFrame(measureContentTop));
 })();

@@ -17,10 +17,12 @@
     }
   </style>
   <title>The Room — Portfolio</title>
-  <link rel="stylesheet" href="site/css/room.css?v=35">
+  <link rel="stylesheet" href="site/css/room.css?v=36">
   <link rel="stylesheet" href="site/css/music.css?v=23">
   <link rel="stylesheet" href="site/css/responsive.css?v=3">
   <link rel="stylesheet" href="site/css/sounds.css?v=5">
+  <link rel="preload" href="sounds/ambience/ambience-intro.mp3" as="fetch" crossorigin>
+  <link rel="preload" href="sounds/ambience/ambience-rain.mp3" as="fetch" crossorigin>
   <script src="site/js/page-nav-head.js"></script>
 </head>
 <body class="intro-active room-home room-has-art" data-page="room">
@@ -32,6 +34,7 @@
     <p class="intro__line" id="intro-line">
       the rain’s keeping me awake. you’re free to look around if you want.
     </p>
+    <button type="button" class="intro__unmute" id="intro-unmute" aria-label="Turn sound on and enter the room">Step Inside · Sound ON</button>
   </div>
 
   <a href="index.html" class="site-logo" title="Back to the room">Logo</a>
@@ -103,7 +106,7 @@
         <div class="vn-text">
           <p class="vn-line" id="vn-line">“Mm? Oh — you’re still up too.”</p>
           <div class="vn-actions">
-            <button type="button" id="vn-hints">Where do you want to go?</button>
+            <button type="button" id="vn-hints">Where should I go?</button>
             <button type="button" id="vn-about">Who are you?</button>
             <button type="button" id="vn-dismiss">Nevermind</button>
             <button type="button" id="vn-thanks" class="vn-thanks" hidden>Thanks, I'll keep that in mind.</button>
@@ -138,15 +141,16 @@
 
   <div class="mini-player" id="mini-player" aria-live="polite"></div>
 
-  <script src="site/js/core.js?v=10" defer></script>
-  <script src="site/js/sounds.js?v=5" defer></script>
+  <script src="site/js/core.js?v=13" defer></script>
+  <script src="site/js/site-nav.js?v=2" defer></script>
+  <script src="site/js/sounds.js?v=14" defer></script>
   <script src="site/js/theme-typography.js?v=6"></script>
   <script src="site/js/gradient-utils.js?v=22"></script>
   <script src="site/js/theme.js?v=25" defer></script>
   <script src="site/js/responsive.js?v=2" defer></script>
   <script src="site/js/room-loader.js?v=20" defer></script>
   <script src="site/js/music-icons.js?v=16" defer></script>
-  <script src="site/js/music-player.js?v=19" defer></script>
-  <script src="site/js/room.js?v=22" defer></script>
+  <script src="site/js/music-player.js?v=21" defer></script>
+  <script src="site/js/room.js?v=25" defer></script>
 </body>
 </html>

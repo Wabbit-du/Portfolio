@@ -1,5 +1,7 @@
 /* Shared section page behavior: enter animation. */
 (function () {
-  Site.initEnter();
   document.body.classList.add("section-body");
+  if (document.documentElement.classList.contains("site-nav-in")) {
+    Site.initEnter();
+  }
 })();

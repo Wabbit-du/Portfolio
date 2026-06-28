@@ -30,15 +30,16 @@
     </div>
   </main>
 
-  <script src="site/js/core.js?v=10"></script>
-  <script src="site/js/sounds.js?v=3"></script>
+  <script src="site/js/core.js?v=13"></script>
+  <script src="site/js/site-nav.js?v=2"></script>
+  <script src="site/js/sounds.js?v=14"></script>
   <script src="site/js/theme-typography.js?v=6"></script>
   <script src="site/js/gradient-utils.js?v=22"></script>
   <script src="site/js/theme.js?v=23"></script>
   <script src="site/js/page-titles.js?v=1"></script>
   <script src="site/js/responsive.js?v=2"></script>
   <script src="site/js/music-icons.js?v=16"></script>
-  <script src="site/js/music-player.js?v=19"></script>
+  <script src="site/js/music-player.js?v=20"></script>
   <script src="site/js/section.js"></script>
   <script>
     (function () {
@@ -130,6 +131,7 @@
         star.style.setProperty("--s", size);
         star.style.setProperty("--delay", (h1 * 4).toFixed(2) + "s");
         const ringId = "ring-" + (p.id || i);
+        star.setAttribute("data-project-id", p.id);
         star.setAttribute("aria-label", title);
         star.innerHTML = `
           <span class="star__glow"></span>
@@ -169,16 +171,24 @@
         });
 
         function openProject() {
-          SiteSounds?.play?.("sky.star.select");
-          // record the star's on-screen position so the project page can "match and move" it
+          if (!document.hidden) SiteSounds?.play?.("sky.star.select");
+          if (!window.__arriveSoundPreload) {
+            window.__arriveSoundPreload = fetch("sounds/project/project-star-arrive.mp3")
+              .then((r) => (r.ok ? r.arrayBuffer() : null))
+              .catch(() => null);
+          }
           const r = star.querySelector(".star__icon").getBoundingClientRect();
           try {
+            sessionStorage.setItem("skyProjectId", p.id);
             sessionStorage.setItem("skyStar", JSON.stringify({
-              id: p.id || String(i),
-              x: r.left, y: r.top, w: r.width, h: r.height
+              id: p.id,
+              x: r.left, y: r.top, w: r.width, h: r.height,
+              ts: Date.now()
             }));
           } catch (_) {}
-          Site.go("project.html?id=" + encodeURIComponent(p.id || String(i)));
+          const dest = "project.html?id=" + encodeURIComponent(p.id);
+          if (typeof Site?.go === "function") Site.go(dest);
+          else location.href = dest;
         }
 
         star.addEventListener("click", (e) => {
@@ -190,11 +200,28 @@
       }
 
       (async function () {
-        let projects = [];
         try {
-          const data = await Site.load("content/worldbuilding.json");
-          if (Array.isArray(data.projects)) projects = data.projects;
-        } catch (_) {}
+          const raw = sessionStorage.getItem("skyStar");
+          if (raw) {
+            const info = JSON.parse(raw);
+            if (!info?.ts || Date.now() - info.ts > 5000) sessionStorage.removeItem("skyStar");
+          }
+        } catch (_) {
+          sessionStorage.removeItem("skyStar");
+        }
+
+        const projects = typeof Site?.loadWorldbuildingProjects === "function"
+          ? await Site.loadWorldbuildingProjects()
+          : await (async () => {
+              let raw = [];
+              try {
+                const data = await Site.load("content/worldbuilding.json");
+                if (Array.isArray(data?.projects)) raw = data.projects;
+              } catch (_) {}
+              return Site?.normalizeWorldbuildingProjects
+                ? Site.normalizeWorldbuildingProjects(raw)
+                : raw;
+            })();
         // Whatever is in the file is what shows. Empty list = empty sky.
         projects.forEach((p, i) => inner.appendChild(makeStar(p, i, projects.length)));
         requestAnimationFrame(updateCompass);

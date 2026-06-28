@@ -2,6 +2,9 @@
 window.SiteSounds = (function () {
   const PREFS_KEY = "portfolioSoundPrefs";
   const SESSION_UNLOCK_KEY = "portfolioSoundsUnlocked";
+  const LOOP_STATE_KEY = "portfolioLoopPositions";
+  const LOOPS_ACTIVE_KEY = "portfolioLoopsActive";
+  const EPOCH_KEY = "portfolioAmbienceEpoch";
   const POOL_SIZE = 8;
 
   let catalog = null;
@@ -16,6 +19,7 @@ window.SiteSounds = (function () {
   let draftPrefs = null;
   let mixerDirty = false;
   let loopsPausedForTab = false;
+  let navigateHooked = false;
 
   function loadPrefs() {
     try {
@@ -87,6 +91,100 @@ window.SiteSounds = (function () {
     (data?.sounds || []).forEach((s) => soundMap.set(s.id, s));
   }
 
+  function readLoopState() {
+    try {
+      const raw = sessionStorage.getItem(LOOP_STATE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function computeResumeTime(saved) {
+    if (!saved || typeof saved.t !== "number") return 0;
+    const elapsed = (Date.now() - (saved.wall || 0)) / 1000;
+    if (saved.dur > 0) return (saved.t + elapsed) % saved.dur;
+    return saved.t + elapsed;
+  }
+
+  function startAmbienceEpoch() {
+    try {
+      if (!sessionStorage.getItem(EPOCH_KEY)) {
+        sessionStorage.setItem(EPOCH_KEY, String(Date.now()));
+      }
+      sessionStorage.setItem(LOOPS_ACTIVE_KEY, "1");
+    } catch (_) {}
+  }
+
+  function resolveLoopStartTime(saved, duration) {
+    try {
+      const epoch = parseInt(sessionStorage.getItem(EPOCH_KEY) || "0", 10);
+      if (epoch > 0) {
+        const elapsed = (Date.now() - epoch) / 1000;
+        if (duration > 0 && isFinite(duration)) return elapsed % duration;
+        return elapsed;
+      }
+    } catch (_) {}
+    return computeResumeTime(saved);
+  }
+
+  function saveLoopState() {
+    try {
+      const positions = {};
+      const wall = Date.now();
+      loopNodes.forEach((a, id) => {
+        if (!a.src) return;
+        positions[id] = {
+          t: a.currentTime || 0,
+          wall,
+          dur: a.duration && isFinite(a.duration) ? a.duration : 0,
+        };
+      });
+      sessionStorage.setItem(LOOP_STATE_KEY, JSON.stringify(positions));
+      if (Object.keys(positions).length) {
+        sessionStorage.setItem(LOOPS_ACTIVE_KEY, "1");
+      }
+    } catch (_) {}
+  }
+
+  function prepareNavigate() {
+    saveLoopState();
+  }
+
+  function loopsWantedOnPage() {
+    const ids = new Set();
+    if (!catalog) return ids;
+    (catalog.sounds || []).forEach((sound) => {
+      if (sound.loop && canPlay(sound) && pageMatches(sound.pages)) ids.add(sound.id);
+    });
+    return ids;
+  }
+
+  function restoreSession() {
+    try {
+      sessionStorage.removeItem("portfolioAmbienceHost");
+      if (sessionStorage.getItem(SESSION_UNLOCK_KEY)) {
+        ensureSoundEnabled();
+      }
+    } catch (_) {}
+  }
+
+  restoreSession();
+
+  function ensureSoundEnabled() {
+    unlocked = true;
+    try {
+      sessionStorage.setItem(SESSION_UNLOCK_KEY, "1");
+    } catch (_) {}
+    document.documentElement.classList.add("sounds-unlocked");
+  }
+
+  function grantGesture() {
+    ensureSoundEnabled();
+    startAmbienceEpoch();
+    syncLoopPlayback();
+  }
+
   async function load() {
     try {
       const path = "sounds/catalog.json";
@@ -99,9 +197,15 @@ window.SiteSounds = (function () {
           })();
       if (!catalog) catalog = { groups: {}, sounds: [] };
       buildMap(catalog);
+      preloadLoopAssets();
       ensureMixer();
-      resumeIfAllowed();
       wireUnlock();
+      wireNavigate();
+      wireTabLifecycle();
+      restoreSession();
+      if (sessionStorage.getItem(SESSION_UNLOCK_KEY)) {
+        syncLoopPlayback();
+      }
       return catalog;
     } catch (_) {
       catalog = { groups: {}, sounds: [] };
@@ -115,6 +219,7 @@ window.SiteSounds = (function () {
 
   function play(id, options) {
     options = options || {};
+    if (document.hidden && !options.allowHidden) return;
     if (!unlocked && !options.force) return;
     const sound = soundMap.get(id);
     if (!canPlay(sound)) return;
@@ -148,6 +253,7 @@ window.SiteSounds = (function () {
   }
 
   function stopLoops() {
+    saveLoopState();
     loopNodes.forEach((a) => {
       a.pause();
       a.removeAttribute("src");
@@ -155,19 +261,89 @@ window.SiteSounds = (function () {
     loopNodes.clear();
   }
 
-  function startLoops() {
-    if (!catalog || !unlocked) return;
-    stopLoops();
-    (catalog.sounds || []).forEach((sound) => {
-      if (!sound.loop || !canPlay(sound) || !pageMatches(sound.pages)) return;
-      const src = normalizeSrc(sound.src);
-      const a = new Audio(src);
-      a.loop = true;
-      a.preload = "auto";
-      a.volume = effectiveVolume(sound);
-      loopNodes.set(sound.id, a);
+  function playLoopNode(a, sound) {
+    if (!a || !sound) return;
+    a.volume = effectiveVolume(sound);
+    a.muted = false;
+    const tryPlay = () => {
       a.play().catch(() => {});
+    };
+    if (a.readyState >= 2) tryPlay();
+    else {
+      a.addEventListener("canplaythrough", tryPlay, { once: true });
+      a.addEventListener("loadeddata", tryPlay, { once: true });
+      try {
+        a.load();
+      } catch (_) {}
+    }
+  }
+
+  function preloadLoopAssets() {
+    if (!catalog) return;
+    (catalog.sounds || []).forEach((sound) => {
+      if (!sound.loop || !canPlay(sound)) return;
+      const src = normalizeSrc(sound.src);
+      if (!src) return;
+      const link = document.createElement("link");
+      link.rel = "preload";
+      link.as = "fetch";
+      link.href = src;
+      link.crossOrigin = "anonymous";
+      document.head.appendChild(link);
     });
+  }
+
+  function attachLoopNode(sound, saved) {
+    const a = new Audio();
+    a.loop = true;
+    a.preload = "auto";
+    a.muted = false;
+    a.src = normalizeSrc(sound.src);
+    loopNodes.set(sound.id, a);
+
+    const start = () => {
+      const resumeAt = resolveLoopStartTime(saved, a.duration);
+      if (resumeAt > 0) {
+        try {
+          const dur = a.duration;
+          a.currentTime = dur && isFinite(dur) ? resumeAt % dur : resumeAt;
+        } catch (_) {}
+      }
+      playLoopNode(a, sound);
+    };
+
+    a.addEventListener("loadedmetadata", start, { once: true });
+    a.addEventListener("error", start, { once: true });
+    try { a.load(); } catch (_) {}
+  }
+
+  function syncLoopsForPage() {
+    if (!catalog || !unlocked) return;
+    const want = loopsWantedOnPage();
+    const saved = readLoopState();
+
+    loopNodes.forEach((a, id) => {
+      if (!want.has(id)) {
+        a.pause();
+        loopNodes.delete(id);
+      }
+    });
+
+    want.forEach((id) => {
+      const sound = soundMap.get(id);
+      if (!sound) return;
+      if (loopNodes.has(id)) {
+        const node = loopNodes.get(id);
+        if (node.paused || node.muted) playLoopNode(node, sound);
+        else node.volume = effectiveVolume(sound);
+        return;
+      }
+      attachLoopNode(sound, saved[id]);
+    });
+  }
+
+  function startLoops() {
+    syncLoopsForPage();
   }
 
   function applyLoopVolumes() {
@@ -178,6 +354,11 @@ window.SiteSounds = (function () {
   }
 
   function pauseLoops() {
+    saveLoopState();
+    if (!loopNodes.size) {
+      loopsPausedForTab = true;
+      return;
+    }
     loopNodes.forEach((a) => {
       if (!a.paused) a.pause();
     });
@@ -185,42 +366,71 @@ window.SiteSounds = (function () {
   }
 
   function resumeLoops() {
-    if (!unlocked || !loopsPausedForTab) return;
+    if (!unlocked || document.hidden) return;
     loopsPausedForTab = false;
-    loopNodes.forEach((a) => {
-      a.play().catch(() => {});
-    });
-    if (!loopNodes.size) startLoops();
+    ensureLoopsRunning();
+  }
+
+  function canAutoplayLoopsNow() {
+    if (!unlocked || document.hidden) return false;
+    try {
+      return !!sessionStorage.getItem(SESSION_UNLOCK_KEY);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function syncLoopPlayback() {
+    if (!canAutoplayLoopsNow()) {
+      if (loopNodes.size) pauseLoops();
+      return;
+    }
+    loopsPausedForTab = false;
+    ensureLoopsRunning();
+  }
+
+  function ensureLoopsRunning() {
+    if (!catalog || !unlocked) return;
+    syncLoopsForPage();
   }
 
   function unlock() {
-    if (unlocked) return;
-    unlocked = true;
-    try {
-      sessionStorage.setItem(SESSION_UNLOCK_KEY, "1");
-    } catch (_) {}
-    startLoops();
-    document.documentElement.classList.add("sounds-unlocked");
-  }
-
-  function resumeIfAllowed() {
-    if (unlocked) return;
-    try {
-      if (!sessionStorage.getItem(SESSION_UNLOCK_KEY)) return;
-    } catch (_) {
-      return;
-    }
-    unlock();
+    grantGesture();
   }
 
   function wireUnlock() {
-    const once = () => {
-      unlock();
-      document.removeEventListener("pointerdown", once, true);
-      document.removeEventListener("keydown", once, true);
+    const onGesture = () => {
+      if (!unlocked) grantGesture();
+      else syncLoopPlayback();
     };
-    document.addEventListener("pointerdown", once, true);
-    document.addEventListener("keydown", once, true);
+    document.addEventListener("pointerdown", onGesture, { capture: true });
+    document.addEventListener("keydown", onGesture, { capture: true });
+  }
+
+  function wireNavigate() {
+    if (navigateHooked) return;
+    navigateHooked = true;
+    window.addEventListener("pagehide", saveLoopState);
+  }
+
+  function wireTabLifecycle() {
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        syncLoopPlayback();
+        return;
+      }
+      try {
+        if (sessionStorage.getItem("siteNavIn")) return;
+      } catch (_) {}
+      pauseLoops();
+    });
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted) {
+        loopsPausedForTab = false;
+        return;
+      }
+      if (!document.hidden) syncLoopPlayback();
+    });
   }
 
   function beginMixerDraft() {
@@ -344,7 +554,7 @@ window.SiteSounds = (function () {
       '<label class="sound-mixer__row"><span>Interactions</span><input type="range" min="0" max="100" data-pref="interactions"></label>' +
       '<label class="sound-mixer__row sound-mixer__row--check"><input type="checkbox" data-pref="muteInteractions"> Mute clicks &amp; hovers</label>' +
       '<button type="button" class="sound-mixer__save" id="sound-mixer-save" disabled>Saved</button>' +
-      '<p class="sound-mixer__hint">Rain and room ambience play across the site after your first tap or click. Adjust levels here, then save.</p>' +
+      '<p class="sound-mixer__hint">Rain and room ambience pick up where they left off as you browse. They pause when you leave this tab. First visit: Step Inside · Sound ON on the intro.</p>' +
       "</div>";
     document.body.appendChild(wrap);
     mixerEl = wrap;
@@ -411,7 +621,7 @@ window.SiteSounds = (function () {
   function setCatalog(data) {
     catalog = data;
     buildMap(catalog);
-    if (unlocked) startLoops();
+    if (unlocked) syncLoopPlayback();
   }
 
   function getPrefs() {
@@ -421,6 +631,14 @@ window.SiteSounds = (function () {
   function setPrefs(next) {
     prefs = { ...prefs, ...next };
     savePrefs();
+  }
+
+  function getLoopPlaybackState() {
+    const out = {};
+    loopNodes.forEach((a, id) => {
+      out[id] = { currentTime: a.currentTime, paused: a.paused };
+    });
+    return out;
   }
 
   load();
@@ -444,6 +662,12 @@ window.SiteSounds = (function () {
     normalizeSrc,
     pauseLoops,
     resumeLoops,
+    syncLoopPlayback,
+    grantGesture,
+    prepareNavigate,
+    saveLoopState,
+    startAmbienceEpoch,
     applyMixerIcon,
+    getLoopPlaybackState,
   };
 })();

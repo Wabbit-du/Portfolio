@@ -41,6 +41,11 @@
     document.addEventListener("site:theme", (e) => run(e.detail), { once: true });
   }
 
+  document.addEventListener("site:enter", () => {
+    if (window.SiteTheme?.data) run(window.SiteTheme.data);
+  });
+  document.addEventListener("site:theme", (e) => run(e.detail));
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", start);
   } else {

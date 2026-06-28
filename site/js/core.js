@@ -30,6 +30,16 @@ window.Site = (function () {
 
   function go(url) {
     if (!url) return;
+    const target = new URL(normalizePageUrl(url), window.location.href).href;
+    if (window.SiteNav?.canSoftNav?.(target)) {
+      try {
+        sessionStorage.setItem(NAV_KEY, "1");
+      } catch (_) {}
+      SiteNav.softNavigate(target);
+      return;
+    }
+    SiteSounds?.prepareNavigate?.();
+    SiteSounds?.grantGesture?.();
     SiteSounds?.play?.("ui.page.leave");
     SiteHistory.prepareNavigate();
     try {
@@ -37,7 +47,6 @@ window.Site = (function () {
     } catch (_) {}
     window.MusicPlayer?.fadeOutForNav?.(280);
     document.body.classList.add("page-leaving");
-    const target = new URL(normalizePageUrl(url), window.location.href).href;
     setTimeout(() => {
       window.location.href = target;
     }, 320);
@@ -85,7 +94,101 @@ window.Site = (function () {
     return String(s == null ? "" : s).replace(/"/g, "&quot;");
   }
 
-  return { go, initEnter, load, fetchJson, isDevHost, escapeHtml, escapeAttr };
+  function slugifyWorldbuildingId(s) {
+    return String(s || "")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+  }
+
+  /** Ensure every sky project has a stable, unique id for links and lookup. */
+  function normalizeWorldbuildingProjects(projects) {
+    if (!Array.isArray(projects)) return [];
+    const seen = new Set();
+    return projects.map((p, i) => {
+      let id =
+        String(p?.id || "").trim() ||
+        slugifyWorldbuildingId(p?.title) ||
+        `star-${i + 1}`;
+      const base = id;
+      let n = 2;
+      while (seen.has(id)) id = `${base}-${n++}`;
+      seen.add(id);
+      return { ...p, id };
+    });
+  }
+
+  function decodeWorldbuildingId(idParam) {
+    let id = String(idParam || "").trim();
+    if (!id) return "";
+    try {
+      id = decodeURIComponent(id);
+    } catch (_) {}
+    return id.trim();
+  }
+
+  function findWorldbuildingProject(projects, idParam) {
+    const id = decodeWorldbuildingId(idParam);
+    if (!id || !projects.length) return null;
+
+    const exact = projects.find((x) => x.id === id);
+    if (exact) return exact;
+
+    const lower = id.toLowerCase();
+    const byCase = projects.find((x) => String(x.id || "").toLowerCase() === lower);
+    if (byCase) return byCase;
+
+    const bySlug = projects.find(
+      (x) => slugifyWorldbuildingId(x.id) === lower || slugifyWorldbuildingId(x.title) === lower
+    );
+    if (bySlug) return bySlug;
+
+    if (/^\d+$/.test(id)) {
+      const idx = parseInt(id, 10);
+      if (idx >= 0 && idx < projects.length) return projects[idx];
+    }
+    return null;
+  }
+
+  function projectIdFromUrl() {
+    const params = new URLSearchParams(location.search);
+    return decodeWorldbuildingId(params.get("id") || params.get("project") || "");
+  }
+
+  async function loadWorldbuildingProjects() {
+    let raw = [];
+    try {
+      const url = new URL("content/worldbuilding.json", document.baseURI).href;
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      if (Array.isArray(data?.projects)) raw = data.projects;
+      else if (Array.isArray(data?.Projects)) raw = data.Projects;
+      else if (Array.isArray(data)) raw = data;
+    } catch (_) {
+      try {
+        const data = await load("content/worldbuilding.json");
+        if (Array.isArray(data?.projects)) raw = data.projects;
+      } catch (_) {}
+    }
+    return normalizeWorldbuildingProjects(raw);
+  }
+
+  return {
+    go,
+    initEnter,
+    normalizePageUrl,
+    load,
+    fetchJson,
+    isDevHost,
+    escapeHtml,
+    escapeAttr,
+    normalizeWorldbuildingProjects,
+    findWorldbuildingProject,
+    projectIdFromUrl,
+    loadWorldbuildingProjects,
+  };
 })();
 
 /** Browser back closes stacked overlays (music, flipbook, lightboxes, etc.). */

@@ -29,6 +29,8 @@ window.MusicPlayer = (function () {
   let dragStartFocus = 0;
 
   let overlayEl, tipEl, tipTitle, tipDesc, miniEl;
+  let pageAbort = null;
+  let configLoaded = false;
   let fadeRaf = null;
   let fadeToken = 0;
   const listeners = new Set();
@@ -478,7 +480,12 @@ window.MusicPlayer = (function () {
     }
   });
   audio.addEventListener("pause", () => {
-    if (pausedForTab) return;
+    if (pausedForTab) {
+      state.playing = false;
+      updatePlayButtons();
+      updateMini();
+      return;
+    }
     state.playing = false;
     updatePlayButtons();
     emit();
@@ -488,11 +495,16 @@ window.MusicPlayer = (function () {
     if (document.hidden) {
       pausedForTab = true;
       if (!audio.paused) audio.pause();
-      window.SiteSounds?.pauseLoops?.();
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(getPublicState()));
+      } catch (_) {}
+      updatePlayButtons();
+      updateMini();
       return;
     }
     pausedForTab = false;
-    window.SiteSounds?.resumeLoops?.();
+    updatePlayButtons();
+    updateMini();
   });
 
   window.addEventListener("pagehide", () => {
@@ -1040,8 +1052,18 @@ window.MusicPlayer = (function () {
   }
 
   async function init() {
-    await loadConfig();
+    if (!configLoaded) {
+      await loadConfig();
+      configLoaded = true;
+    }
     restoreSession();
+    bindPageControls();
+  }
+
+  function bindPageControls() {
+    pageAbort?.abort();
+    pageAbort = new AbortController();
+    const sig = pageAbort.signal;
 
     overlayEl = document.getElementById("music-overlay");
     ringEl = document.getElementById("cd-ring");
@@ -1054,34 +1076,54 @@ window.MusicPlayer = (function () {
     mountDeckControls();
     wireRing();
 
-    document.getElementById("cd-ring-prev")?.addEventListener("click", () => rotateFocus(-1));
-    document.getElementById("cd-ring-next")?.addEventListener("click", () => rotateFocus(1));
+    document.getElementById("cd-ring-prev")?.addEventListener(
+      "click",
+      () => rotateFocus(-1),
+      { signal: sig }
+    );
+    document.getElementById("cd-ring-next")?.addEventListener(
+      "click",
+      () => rotateFocus(1),
+      { signal: sig }
+    );
 
     overlayEl?.setAttribute("tabindex", "-1");
-    document.addEventListener("keydown", onMusicOverlayKeydown, true);
 
     miniEl = ensureMiniPlayer();
     buildMini(miniEl);
 
-    document.getElementById("music-back")?.addEventListener("click", closeOverlay);
-    document.getElementById("hs-music")?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      openOverlay();
-    });
-    overlayEl?.addEventListener("click", (e) => {
-      if (e.target === overlayEl) closeOverlay();
-    });
-    listeners.add(() => updatePlayButtons());
+    document.getElementById("music-back")?.addEventListener("click", closeOverlay, { signal: sig });
+    document.getElementById("hs-music")?.addEventListener(
+      "click",
+      (e) => {
+        e.stopPropagation();
+        openOverlay();
+      },
+      { signal: sig }
+    );
+    overlayEl?.addEventListener(
+      "click",
+      (e) => {
+        if (e.target === overlayEl) closeOverlay();
+      },
+      { signal: sig }
+    );
 
     if (state.playlistId) {
       showMini();
       loadTrack(false);
-      if (intentPlaying) tryResumePlayback();
+      if (intentPlaying && !document.hidden) tryResumePlayback();
       updatePlayButtons();
     }
   }
 
   document.addEventListener("site:theme", (e) => applyThemeIcons(e.detail));
+  document.addEventListener("keydown", onMusicOverlayKeydown, true);
+  document.addEventListener("site:enter", () => {
+    if (document.getElementById("music-overlay") || document.getElementById("hs-music")) {
+      init().catch(() => {});
+    }
+  });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", scheduleInit);
